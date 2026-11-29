@@ -105,29 +105,34 @@ final class AdhanScheduler {
         return out;
     }
 
-    /** Arms one alarm: the earliest of (next pre-adhan reminder, next prayer). */
+    /** Arms two independent alarms: the next prayer and the next pre-adhan reminder (a late reminder can no longer swallow the adhan). */
     static void scheduleNext(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         JSONArray a = list(c);
         long now = System.currentTimeMillis();
         int pre = prefs(c).getInt(KEY_PRE, 5);
-
-        long when = Long.MAX_VALUE;
-        JSONObject ev = null;
-        boolean isPre = false;
+        JSONObject evP = null, evR = null; long tP = Long.MAX_VALUE, tR = Long.MAX_VALUE;
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o == null) continue;
             long t = o.optLong("t");
-            if (t > now + 1500 && t < when) { when = t; ev = o; isPre = false; }
+            if (t > now + 1500 && t < tP) { tP = t; evP = o; }
             if (pre > 0 && o.optBoolean("a", true)) {
                 long p = t - pre * 60_000L;
-                if (p > now + 1500 && p < when) { when = p; ev = o; isPre = true; }
+                if (p > now + 1500 && p < tR) { tR = p; evR = o; }
             }
         }
+        try {   // alarm from older versions (one shared alarm without a data URI)
+            PendingIntent old = PendingIntent.getBroadcast(c, 1001, new Intent(c, AdhanReceiver.class).setAction(ACTION_FIRE), PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (old != null) { am.cancel(old); old.cancel(); }
+        } catch (Exception ignored) { }
+        arm(c, am, 1001, evP, tP, false);
+        arm(c, am, 1005, evR, tR, true);
+    }
 
-        Intent i = new Intent(c, AdhanReceiver.class).setAction(ACTION_FIRE);
+    private static void arm(Context c, AlarmManager am, int code, JSONObject ev, long when, boolean isPre) {
+        Intent i = new Intent(c, AdhanReceiver.class).setAction(ACTION_FIRE).setData(android.net.Uri.parse("zakkerni://" + (isPre ? "pre" : "adhan")));
         if (ev != null) {
             i.putExtra("name", ev.optString("n"));
             i.putExtra("time", ev.optString("s"));
@@ -135,13 +140,14 @@ final class AdhanScheduler {
             i.putExtra("file", ev.optString("f", "adhan.mp3"));
             i.putExtra("pre", isPre);
             i.putExtra("at", when);
+            i.putExtra("pt", ev.optLong("t"));
         }
-        PendingIntent pi = PendingIntent.getBroadcast(c, 1001, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        if (ev == null) { am.cancel(pi); AdhanLog.add(c, "لا توجد مواقيت محفوظة للجدولة"); return; }
+        PendingIntent pi = PendingIntent.getBroadcast(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (ev == null) { am.cancel(pi); if (!isPre) AdhanLog.add(c, "لا توجد مواقيت محفوظة للجدولة"); return; }
         setClock(c, am, when, pi);
-        String key = when + (isPre ? "p" : "");
-        if (!key.equals(prefs(c).getString("last_armed", ""))) {
-            prefs(c).edit().putString("last_armed", key).apply();
+        String k = isPre ? "last_armed_p" : "last_armed";
+        if (!String.valueOf(when).equals(prefs(c).getString(k, ""))) {
+            prefs(c).edit().putString(k, String.valueOf(when)).apply();
             AdhanLog.add(c, "تم ضبط " + (isPre ? "تنبيه قبل " : "أذان ") + ev.optString("n") + " على " + AdhanLog.hm(when)
                     + (ev.optBoolean("a", true) ? "" : " (الأذان مطفأ لهذه الصلاة)"));
         }
