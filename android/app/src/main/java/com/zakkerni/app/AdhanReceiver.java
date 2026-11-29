@@ -38,7 +38,9 @@ public class AdhanReceiver extends BroadcastReceiver {
                 return;
             }
             if (pre) {
-                AdhanScheduler.showPre(c, name, intent.getStringExtra("time"));
+                final PendingResult pr = goAsync();
+                final String nm = name, tm = intent.getStringExtra("time");
+                new Thread(() -> { try { AdhanScheduler.showPre(c, nm, tm); } finally { pr.finish(); } }).start();
             } else {
                 AdhanScheduler.scheduleSilence(c, name, intent.getLongExtra("at", System.currentTimeMillis())); // silent mode N minutes after the prayer time
             }

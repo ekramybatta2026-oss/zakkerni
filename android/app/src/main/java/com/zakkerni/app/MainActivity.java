@@ -46,6 +46,17 @@ public class MainActivity extends Activity implements SensorEventListener {
     WebView webView() { return web; }
 
     static final int REQ_ADHAN_BG = 7701;
+    static final int REQ_TONE = 7704;
+    private String toneKey = "";
+
+    void pickTone(String key) {
+        toneKey = key == null ? "" : key.replaceAll("[^a-zA-Z]", "");
+        try {
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"), REQ_TONE);
+        } catch (Exception e) {
+            try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("audio/*"), REQ_TONE); } catch (Exception ignored) { }
+        }
+    }
 
     void pickAdhanBg() {
         try {
@@ -68,6 +79,23 @@ public class MainActivity extends Activity implements SensorEventListener {
                 }).start();
             }
             photoFor = 0;
+            return;
+        }
+        if (req == REQ_TONE) {
+            String path = "", name = "";
+            if (res == RESULT_OK && data != null && data.getData() != null) {
+                android.net.Uri u = data.getData();
+                try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
+                    if (cu != null && cu.moveToFirst()) { int i = cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME); if (i >= 0) name = cu.getString(i); }
+                } catch (Exception ignored) { }
+                java.io.File out = new java.io.File(getFilesDir(), "tone_" + toneKey + ".snd");
+                try (java.io.InputStream in = getContentResolver().openInputStream(u); java.io.FileOutputStream os = new java.io.FileOutputStream(out)) {
+                    byte[] buf = new byte[16384]; int n;
+                    while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                    path = "file://" + out.getAbsolutePath();
+                } catch (Exception e) { path = ""; }
+            }
+            if (web != null) web.evaluateJavascript("window.onToneFile && window.onToneFile(" + org.json.JSONObject.quote(toneKey) + "," + org.json.JSONObject.quote(path) + "," + org.json.JSONObject.quote(name == null ? "" : name) + ")", null);
             return;
         }
         if (req != REQ_ADHAN_BG) return;

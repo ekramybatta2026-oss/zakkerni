@@ -241,6 +241,9 @@ public class Bridge {
     public void setAdhanBg(String v) { AdhanScheduler.prefs(ctx).edit().putString("adhan_bg", v).apply(); }
 
     @JavascriptInterface
+    public void pickTone(String key) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.pickTone(key)); }
+
+    @JavascriptInterface
     public void pickAdhanBg() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::pickAdhanBg); }
 
     @JavascriptInterface

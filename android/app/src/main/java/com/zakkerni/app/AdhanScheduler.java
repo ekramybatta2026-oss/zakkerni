@@ -187,12 +187,15 @@ final class AdhanScheduler {
                 .setCategory(Notification.CATEGORY_REMINDER);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         try { if (nm != null) nm.notify(PRE_ID, b.build()); } catch (SecurityException ignored) { }
+        String t = prefs(c).getString("pre_tone", "");
+        if (t.startsWith("file:") && new java.io.File(Uri.parse(t).getPath()).exists()) playShort(c, t, 8000);
     }
 
     /** Channel for the "prayer is near" reminder: default sound, no sound, or the user's tone (a channel keeps its sound, so one per tone). */
     static String preChannel(Context c) {
         String t = prefs(c).getString("pre_tone", "");
         if (Build.VERSION.SDK_INT < 26 || t.isEmpty() || t.startsWith("asset:")) return CHANNEL_PRE;
+        if (t.startsWith("file:")) t = "none"; // own file: played by showPre, the channel stays silent
         String id = CHANNEL_PRE + "_" + (t.equals("none") ? "none" : Integer.toHexString(t.hashCode()));
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm != null && nm.getNotificationChannel(id) == null) {
