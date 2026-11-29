@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.media.AudioManager;
+import android.net.Uri;
 import android.os.Build;
 
 import org.json.JSONArray;
@@ -61,6 +62,8 @@ final class AdhanScheduler {
                     .putInt(KEY_SILENT_DELAY, o.optInt("sdelay", 5))
                     .putString("silmap", o.optJSONObject("sil") != null ? o.optJSONObject("sil").toString() : "")
                     .putString("silmode", o.optString("silmode", "silent"))
+                    .putString("pre_tone", o.optString("pretone", ""))
+                    .putString("sil_tone", o.optString("siltone", ""))
                     .putBoolean(KEY_FULL, o.optBoolean("full", true))
                     .putString("fullmode", o.optString("fullmode", o.optBoolean("full", true) ? "auto" : "banner"))
                     .putString(KEY_CITY, o.optString("city", prefs(c).getString(KEY_CITY, "")))
@@ -174,7 +177,7 @@ final class AdhanScheduler {
         createChannels(c);
         int pre = prefs(c).getInt(KEY_PRE, 5);
         PendingIntent open = PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_PRE)
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, preChannel(c))
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#F28A32"))
                 .setContentTitle("اقترب موعد صلاة " + name)
@@ -184,6 +187,22 @@ final class AdhanScheduler {
                 .setCategory(Notification.CATEGORY_REMINDER);
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         try { if (nm != null) nm.notify(PRE_ID, b.build()); } catch (SecurityException ignored) { }
+    }
+
+    /** Channel for the "prayer is near" reminder: default sound, no sound, or the user's tone (a channel keeps its sound, so one per tone). */
+    static String preChannel(Context c) {
+        String t = prefs(c).getString("pre_tone", "");
+        if (Build.VERSION.SDK_INT < 26 || t.isEmpty() || t.startsWith("asset:")) return CHANNEL_PRE;
+        String id = CHANNEL_PRE + "_" + (t.equals("none") ? "none" : Integer.toHexString(t.hashCode()));
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null && nm.getNotificationChannel(id) == null) {
+            NotificationChannel ch = new NotificationChannel(id, "اقتراب موعد الصلاة", NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription("تنبيه قبل الأذان بدقائق");
+            if (t.equals("none")) ch.setSound(null, null);
+            else ch.setSound(Uri.parse(t), new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build());
+            nm.createNotificationChannel(ch);
+        }
+        return id;
     }
 
     /** At a prayer time: arm silent mode to start after the chosen delay (default 5 minutes). */
@@ -232,7 +251,10 @@ final class AdhanScheduler {
             // already quiet (silent, or vibrate when vibrate is the target): leave the phone as the user set it
             if (current == target || current == AudioManager.RINGER_MODE_SILENT) { prefs(c).edit().putInt(KEY_PREV_RINGER, -1).apply(); return; }
             prefs(c).edit().putInt(KEY_PREV_RINGER, current).putInt("sil_target", target).apply();
-            cue(c, false); try { Thread.sleep(900); } catch (InterruptedException ignored) { }
+            String st = prefs(c).getString("sil_tone", "");
+            if (st.equals("none")) { /* no sound */ }
+            else if (!st.isEmpty() && playShort(c, st, 3500)) { /* custom tone played */ }
+            else { cue(c, false); try { Thread.sleep(900); } catch (InterruptedException ignored) { } }
             au.setRingerMode(target);
         } catch (Exception ignored) { return; }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -240,6 +262,21 @@ final class AdhanScheduler {
         Intent r = new Intent(c, AdhanReceiver.class).setAction(ACTION_RESTORE);
         PendingIntent pi = PendingIntent.getBroadcast(c, 1002, r, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         setClock(c, am, System.currentTimeMillis() + min * 60_000L, pi);
+    }
+
+    /** Plays the user's tone for at most maxMs; true if it played. */
+    static boolean playShort(Context c, String tone, int maxMs) {
+        android.media.MediaPlayer mp = null;
+        try {
+            mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            mp.setDataSource(c, Uri.parse(tone));
+            mp.prepare(); mp.start();
+            Thread.sleep(Math.min(maxMs, Math.max(600, mp.getDuration())));
+            return true;
+        } catch (Exception e) { return false; }
+        finally { try { if (mp != null) mp.release(); } catch (Exception ignored) { } }
     }
 
     /** Soft chime + short buzz when the phone goes silent (falling tone) or back to ringing (rising tone). */
