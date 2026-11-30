@@ -1,0 +1,35 @@
+name: Free sports channels list
+
+# Rebuilds the free-to-air sports channels M3U (dead links removed) and publishes it at a fixed URL:
+# https://github.com/<owner>/<repo>/releases/download/free-sports-list/free_sports.m3u
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['iptv/tools/build_free_sports.py', '.github/workflows/free-sports.yml']
+  schedule:
+    - cron: '17 4 * * *'   # daily (scheduled runs only happen from the default branch)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test the list
+        run: python3 iptv/tools/build_free_sports.py free_sports.m3u
+      - name: Show result
+        run: cat free_sports.m3u
+      - name: Publish (fixed URL)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: free-sports-list
+          name: Free sports channels (auto-updated)
+          prerelease: true
+          make_latest: false
+          body: |
+            قائمة القنوات الرياضية المجانية (بث مفتوح) - تُحدَّث تلقائيًا وتُحذف منها الروابط المعطلة.
+            المصدر: فهرس iptv-org العلني للقنوات المتاحة مجانًا. لا تحتوي على أي قناة مدفوعة.
+          files: free_sports.m3u
