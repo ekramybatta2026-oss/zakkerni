@@ -77,15 +77,22 @@ jobs:
           name: ultimate-iptv
           path: iptv/out/
 
+      # main -> normal release; other branches -> pre-release (test build with a direct download link).
       - name: Publish release
-        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: iptv-v1.0.${{ github.run_number }}
-          name: Ultimate IPTV 1.0.${{ github.run_number }}
+          name: Ultimate IPTV 1.0.${{ github.run_number }}${{ github.ref != 'refs/heads/main' && ' (test)' || '' }}
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
           make_latest: false
+          body: |
+            Ultimate IPTV 1.0.${{ github.run_number }}
+            - UltimateIPTV.apk: التثبيت المباشر على الهاتف / Android TV
+            - UltimateIPTV-debug.apk: نسخة تشخيص (تُثبَّت بجانب النسخة العادية)
+            - UltimateIPTV.aab: للرفع على Google Play (بعد التوقيع بمفتاحك)
           files: |
             iptv/out/UltimateIPTV.apk
+            iptv/out/UltimateIPTV-debug.apk
             iptv/out/UltimateIPTV.aab
 
   # Downloads every built-in club crest into one labelled sheet, for review of the club <-> crest mapping.
