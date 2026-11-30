@@ -130,7 +130,7 @@ public class AdhanActivity extends Activity {
                 if (bm != null) {
                     ImageView iv = new ImageView(this);
                     android.graphics.drawable.BitmapDrawable bd = new android.graphics.drawable.BitmapDrawable(getResources(), bm);
-                    base = new CenterCrop(bd);
+                    base = new CenterCrop(bd, AdhanScheduler.prefs(this).getFloat("adhan_bg_z", 1f), AdhanScheduler.prefs(this).getFloat("adhan_bg_x", .5f), AdhanScheduler.prefs(this).getFloat("adhan_bg_y", .5f));
                     layer2 = new android.graphics.drawable.ColorDrawable(Color.parseColor("#80000000"));
                 }
             } catch (Exception ignored) { }
@@ -150,13 +150,15 @@ public class AdhanActivity extends Activity {
     /** Draws a bitmap scaled to cover the whole screen without stretching. */
     static class CenterCrop extends android.graphics.drawable.Drawable {
         private final android.graphics.drawable.BitmapDrawable d;
-        CenterCrop(android.graphics.drawable.BitmapDrawable d) { this.d = d; }
+        private final float z, cx, cy;
+        CenterCrop(android.graphics.drawable.BitmapDrawable d, float z, float cx, float cy) { this.d = d; this.z = Math.max(1f, z); this.cx = cx; this.cy = cy; }
         @Override public void draw(android.graphics.Canvas c) {
             android.graphics.Rect b = getBounds(); android.graphics.Bitmap bm = d.getBitmap();
-            float s = Math.max(b.width() / (float) bm.getWidth(), b.height() / (float) bm.getHeight());
-            int w = Math.round(bm.getWidth() * s), h = Math.round(bm.getHeight() * s);
-            int x = b.left + (b.width() - w) / 2, y = b.top + (b.height() - h) / 2;
-            c.drawBitmap(bm, null, new android.graphics.Rect(x, y, x + w, y + h), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
+            float s = Math.max(b.width() / (float) bm.getWidth(), b.height() / (float) bm.getHeight()) * z;
+            float w = bm.getWidth() * s, h = bm.getHeight() * s;
+            float x = b.width() / 2f - cx * w, y = b.height() / 2f - cy * h;
+            x = Math.max(b.width() - w, Math.min(0, x)); y = Math.max(b.height() - h, Math.min(0, y));
+            c.drawBitmap(bm, null, new android.graphics.RectF(b.left + x, b.top + y, b.left + x + w, b.top + y + h), new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG));
         }
         @Override public void setAlpha(int a) { }
         @Override public void setColorFilter(android.graphics.ColorFilter f) { }

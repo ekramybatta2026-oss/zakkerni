@@ -241,6 +241,38 @@ public class Bridge {
     public void setAdhanBg(String v) { AdhanScheduler.prefs(ctx).edit().putString("adhan_bg", v).apply(); }
 
     @JavascriptInterface
+    public String getAdhanBgData() {
+        try {
+            java.io.File f = new java.io.File(ctx.getFilesDir(), "adhan_bg.jpg");
+            byte[] b = java.nio.file.Files.readAllBytes(f.toPath());
+            return "data:image/jpeg;base64," + android.util.Base64.encodeToString(b, android.util.Base64.NO_WRAP);
+        } catch (Exception e) { return ""; }
+    }
+
+    @JavascriptInterface
+    public String getAdhanBgAdjust() {
+        android.content.SharedPreferences p = AdhanScheduler.prefs(ctx);
+        return "{\"z\":" + p.getFloat("adhan_bg_z", 1f) + ",\"x\":" + p.getFloat("adhan_bg_x", .5f) + ",\"y\":" + p.getFloat("adhan_bg_y", .5f) + "}";
+    }
+
+    @JavascriptInterface
+    public void setAdhanBgAdjust(double z, double x, double y) {
+        AdhanScheduler.prefs(ctx).edit().putFloat("adhan_bg_z", (float) z).putFloat("adhan_bg_x", (float) x).putFloat("adhan_bg_y", (float) y).apply();
+    }
+
+    @JavascriptInterface
+    public void previewToneVol(String u, int pct) {
+        toneH.post(() -> {
+            stopToneNow();
+            try {
+                String uri = (u == null || u.isEmpty() || u.equals("default")) ? android.provider.Settings.System.DEFAULT_NOTIFICATION_URI.toString() : u;
+                tonePlayer = RingService.player(ctx, uri, false);
+                if (tonePlayer != null) { float v = Math.max(0.05f, Math.min(1f, pct / 100f)); tonePlayer.setVolume(v, v); tonePlayer.start(); toneH.postDelayed(Bridge::stopToneNow, 6000); }
+            } catch (Exception ignored) { }
+        });
+    }
+
+    @JavascriptInterface
     public void pickTone(String key) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.pickTone(key)); }
 
     @JavascriptInterface

@@ -109,7 +109,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                     try (java.io.FileOutputStream os = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "adhan_bg.jpg"))) {
                         bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, os);
                     }
-                    AdhanScheduler.prefs(this).edit().putString("adhan_bg", "custom").apply();
+                    AdhanScheduler.prefs(this).edit().putString("adhan_bg", "custom").putFloat("adhan_bg_z", 1f).putFloat("adhan_bg_x", .5f).putFloat("adhan_bg_y", .5f).apply();
                     ok = true;
                 }
             } catch (Exception ignored) { }

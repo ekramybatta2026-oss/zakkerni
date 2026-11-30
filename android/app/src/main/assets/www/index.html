@@ -606,6 +606,12 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-orn .bl{fill:none;stroke:#A8875A;stroke-width:1}.q-orn .b2{fill:#F3E9D6;stroke:#A8875A;stroke-width:1.3}
 .q-orn .b0{fill:#E8DABD;stroke:#A8875A;stroke-width:1.4}
 .set-row.col{flex-direction:column;align-items:stretch;gap:10px}
+ #abgEd{position:fixed;inset:0;z-index:200;background:#120C1A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#abgEd .abe-t{color:#fff;font-weight:700;font-size:14px;text-align:center}
+#abgEd .abe-f{position:relative;overflow:hidden;border-radius:18px;background:#000;touch-action:none;box-shadow:0 0 0 2px #F28A32}
+#abgEd img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#abgEd .abe-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);pointer-events:none}
+#abgEd input{width:86%}#abgEd .abe-b{display:flex;gap:10px;width:86%}#abgEd .abe-b .btn{flex:1;padding:12px 8px}
 .abg{display:flex;gap:8px;justify-content:space-between}
 .abg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--text)}
 .abg i{width:100%;max-width:54px;aspect-ratio:.6;border-radius:10px;border:2px solid transparent;box-shadow:var(--shadow);display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:700;color:var(--purple)}
@@ -1668,7 +1674,7 @@ function scheduleNative() {
     if (p.k === 'sunrise') return;
     list.push({ t: p.at.getTime(), n: p.name, s: fmtTime(p.at), a: !!(S.prayer.on && p.adhan && S.prayer.per[p.k]), f: voiceFile(p.k) });
   });
-  try { AndroidBridge.setAdhanSettings && AndroidBridge.setAdhanSettings(JSON.stringify({ dig: S.settings.digits || 'ar', tz: city().tz, vol: S.prayer.vol, pre: S.prayer.pre, silent: S.prayer.silent ? 1 : 0, sil: S.prayer.sil, silmode: S.prayer.silmode || 'silent', pretone: (S.prayer.preTone || {}).u || '', siltone: (S.prayer.silTone || {}).u || '', fullmode: S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'), sdelay: S.prayer.sdelay ?? 5, full: S.prayer.full, city: city().name })); } catch (e) {}
+  try { AndroidBridge.setAdhanSettings && AndroidBridge.setAdhanSettings(JSON.stringify({ dig: S.settings.digits || 'ar', tz: city().tz, vol: S.prayer.vol, pre: S.prayer.pre, silent: S.prayer.silent ? 1 : 0, sil: S.prayer.sil, silmode: S.prayer.silmode || 'silent', pretone: (S.prayer.preTone || {}).u || '', prevol: S.prayer.preVol ?? 80, siltone: (S.prayer.silTone || {}).u || '', fullmode: S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'), sdelay: S.prayer.sdelay ?? 5, full: S.prayer.full, city: city().name })); } catch (e) {}
   try { AndroidBridge.scheduleAdhans(JSON.stringify(list), !!S.prayer.pin, city().name); } catch (e) {}
   try { const C = city(); if (AndroidBridge.setLocation && C.lat != null) AndroidBridge.setLocation(+C.lat, +C.lng); } catch (e) {}
 }
@@ -1721,7 +1727,39 @@ const ABG = [
   ['custom', 'صورتك', 'background:repeating-linear-gradient(45deg,#E9E1F3 0 6px,#F7F3FC 6px 12px)'],
 ];
 const adhanBg = () => { try { return AndroidBridge.getAdhanBg() || 'night'; } catch (e) { return 'night'; } };
-window.onAdhanBg = (ok) => { if (ok) { toast('تم تعيين صورتك خلفيةً لشاشة الأذان'); if (current === 'adhan') renderAdhan(); } };
+window.onAdhanBg = (ok) => { if (ok) { if (current === 'adhan') renderAdhan(); abgEditor(); } };
+function abgEditor() {
+  let data = '', adj = { z: 1, x: .5, y: .5 };
+  try { data = AndroidBridge.getAdhanBgData(); adj = JSON.parse(AndroidBridge.getAdhanBgAdjust()); } catch (e) {}
+  if (!data) { toast('اختر صورة أولًا'); return; }
+  const old = $('#abgEd'); if (old) old.remove();
+  const ov = document.createElement('div'); ov.id = 'abgEd';
+  ov.innerHTML = `<div class="abe-t">حرّك الصورة بإصبعك وكبّرها بإصبعين أو بالشريط</div><div class="abe-f"><img alt=""><div class="abe-dim"></div></div>
+    <input type="range" id="abeZ" min="100" max="400" step="1"><div class="abe-b"><button class="btn" id="abeR">إعادة ضبط</button><button class="btn" id="abeC">إلغاء</button><button class="btn primary" id="abeS">حفظ</button></div>`;
+  document.body.appendChild(ov);
+  const fr = ov.querySelector('.abe-f'), im = ov.querySelector('img'), zr = $('#abeZ');
+  const sa = screen.width / screen.height, maxH = innerHeight * .68, maxW = innerWidth * .86;
+  let fh = Math.min(maxH, maxW / sa), fw = fh * sa; fr.style.width = fw + 'px'; fr.style.height = fh + 'px';
+  let st = { z: Math.max(1, adj.z || 1), x: adj.x ?? .5, y: adj.y ?? .5 }, iw = 0, ih = 0;
+  const lay = () => {
+    if (!iw) return; const k = Math.max(fw / iw, fh / ih) * st.z, vw = fw / (iw * k) / 2, vh = fh / (ih * k) / 2;
+    st.x = Math.min(1 - vw, Math.max(vw, st.x)); st.y = Math.min(1 - vh, Math.max(vh, st.y));
+    im.style.width = iw * k + 'px'; im.style.height = ih * k + 'px'; im.style.left = (fw / 2 - st.x * iw * k) + 'px'; im.style.top = (fh / 2 - st.y * ih * k) + 'px'; zr.value = Math.round(st.z * 100);
+  };
+  im.onload = () => { iw = im.naturalWidth; ih = im.naturalHeight; lay(); }; im.src = data;
+  zr.oninput = () => { st.z = zr.value / 100; lay(); };
+  const P = new Map(); let d0 = 0, z0 = 1;
+  fr.onpointerdown = (e) => { fr.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); if (P.size === 2) { const [a, b] = [...P.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); z0 = st.z; } };
+  fr.onpointermove = (e) => {
+    if (!P.has(e.pointerId)) return; const pv = P.get(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]);
+    if (P.size === 2) { const [a, b] = [...P.values()]; st.z = Math.min(4, Math.max(1, z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / (d0 || 1))); lay(); return; }
+    const k = Math.max(fw / iw, fh / ih) * st.z; st.x -= (e.clientX - pv[0]) / (iw * k); st.y -= (e.clientY - pv[1]) / (ih * k); lay();
+  };
+  fr.onpointerup = fr.onpointercancel = (e) => { P.delete(e.pointerId); };
+  $('#abeR').onclick = () => { st = { z: 1, x: .5, y: .5 }; lay(); };
+  $('#abeC').onclick = () => ov.remove();
+  $('#abeS').onclick = () => { try { AndroidBridge.setAdhanBgAdjust(st.z, st.x, st.y); } catch (e) {} ov.remove(); toast('تم حفظ وضع الصورة'); };
+}
 function renderAdhan() {
   scheduleNative();
   const v = $('#v-adhan'), c = city(), n = nextPrayer(), list = dayTimes(0), now = Date.now();
@@ -1749,7 +1787,8 @@ function renderAdhan() {
       <div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>مستوى صوت الأذان <span class="vpct" id="pVolL">${ar(S.prayer.vol)}٪</span></b></div>
         <input type="range" id="pVol" min="10" max="100" step="5" value="${S.prayer.vol}"></div>
       <div class="set-row"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>تنبيه قبل الأذان</b><small>تذكير بقرب موعد الصلاة</small></div><select class="sel" id="pPre">${opts([[0, 'بدون'], [5, 'قبل ٥ دقائق'], [10, 'قبل ١٠ دقائق'], [15, 'قبل ١٥ دقيقة'], [20, 'قبل ٢٠ دقيقة'], [30, 'قبل ٣٠ دقيقة']], S.prayer.pre)}</select></div>
-      ${NATIVE && S.prayer.pre ? `<div class="set-row"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>صوت تنبيه الاقتراب</b><small>${esc((S.prayer.preTone || {}).n || 'الصوت الافتراضي')}</small></div><button class="pplay" id="pPreTone">تغيير</button></div>` : ''}
+      ${NATIVE && S.prayer.pre ? `<div class="set-row"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>صوت تنبيه الاقتراب</b><small>${esc((S.prayer.preTone || {}).n || 'الصوت الافتراضي')}</small></div><button class="pplay" id="pPreTone">تغيير</button></div>
+      <div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>مستوى صوت التنبيه <span class="vpct" id="pPreVolL">${ar(S.prayer.preVol ?? 80)}٪</span></b></div><input type="range" id="pPreVol" min="10" max="100" step="5" value="${S.prayer.preVol ?? 80}"></div>` : ''}
       ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('vib')}</div><div class="lbl"><b>الوضع الصامت بعد الأذان</b><small>يتحوّل الجوال للصامت تلقائيًا ثم يعود لوضعه السابق</small></div><button class="switch ${S.prayer.silent ? 'on' : ''}" id="pSil" aria-label="الوضع الصامت"></button></div>
       ${S.prayer.silent ? `<div class="set-row"><div class="ic2">${ico('vib')}</div><div class="lbl"><b>يتحوّل الجوال إلى</b><small>بعد الأذان طوال مدة الصامت</small></div><select class="sel" id="pSilM">${opts([['silent', 'صامت'], ['vibrate', 'اهتزاز']], S.prayer.silmode || 'silent')}</select></div>` : ''}
       ${S.prayer.silent ? `<div class="set-row"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>صوت التحويل للصامت</b><small>${esc((S.prayer.silTone || {}).n || 'الصوت الافتراضي')}</small></div><button class="pplay" id="pSilTone">تغيير</button></div>` : ''}
@@ -1758,6 +1797,7 @@ function renderAdhan() {
       <div class="set-row"><div class="ic2">${ico('mosque')}</div><div class="lbl"><b>طريقة ظهور الأذان</b></div><select class="sel" id="pFullM">${opts([['auto', 'تلقائي'], ['always', 'شاشة كاملة دائمًا'], ['banner', 'شريط علوي فقط']], S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'))}</select></div>
       <div class="set-row col"><div class="lbl"><b>خلفية شاشة الأذان</b><small>اختر لونًا أو صورة من جهازك</small></div>
         <div class="abg">${ABG.map(([k, n, css]) => `<button data-abg="${k}" class="${adhanBg() === k ? 'on' : ''}"><i style="${css}">${k === 'custom' ? '＋' : ''}</i>${n}</button>`).join('')}</div>
+        ${adhanBg() === 'custom' ? `<button class="btn" id="abgEdit">ضبط الصورة (تكبير وتحريك)</button>` : ''}
         <button class="btn" id="abgPrev">${ico('play')} معاينة الشاشة</button></div>` : ''}
       ${NATIVE ? `<div class="set-row" id="pLog"><div class="ic2">${ico('book')}</div><div class="lbl"><b>سجل الأذان</b><small>متى ضُبط كل أذان ومتى وصل — للتأكد من عمله</small></div>${ico('chev-l')}</div>` : ''}
       ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>مواقيت الصلاة في الإشعارات</b><small>إشعار دائم بالصلاة القادمة وعدّاد تنازلي</small></div><button class="switch ${S.prayer.pin ? 'on' : ''}" id="pPin" aria-label="إشعار المواقيت"></button></div>` : ''}
@@ -1782,6 +1822,7 @@ function renderAdhan() {
   const ps = $('#pSil'); if (ps) ps.onclick = () => { S.prayer.silent = S.prayer.silent ? 0 : 1; save(); renderAdhan(); if (S.prayer.silent && !AndroidBridge.hasDnd()) toast('اسمح للتطبيق بالتحكم في وضع عدم الإزعاج'); };
   const evTone = (id, key) => { const b = $(id); if (b) b.onclick = () => { const cur = (S.prayer[key] || {}).u || ''; const L = [['__file', '📁 اختيار ملف صوتي من الجوال'], ['', 'الصوت الافتراضي'], ['none', 'بدون صوت']].concat(toneList().filter(x => x[0] && !x[0].startsWith('asset:'))); sheet('اختر الصوت', L.map(([u, l]) => [u, l, cur === u]), (u) => { if (u === '__file') { try { AndroidBridge.pickTone(key); } catch (e) {} return; } const it = L.find(x => x[0] === u); S.prayer[key] = { u, n: it ? it[1].replace(/<[^>]+>/g, '').replace(/ · .*/, '').trim() : '' }; if (u && u !== 'none') previewTone(u); save(); scheduleNative(); renderAdhan(); }); }; };
   window.onToneFile = (key, path, name) => { if (!path) { toast('تعذّر قراءة الملف'); return; } S.prayer[key] = { u: path, n: name || 'ملف صوتي' }; previewTone(path); save(); scheduleNative(); if (current === 'adhan') renderAdhan(); toast('تم اختيار الملف'); };
+  const pq = $('#pPreVol'); if (pq) { pq.oninput = () => { $('#pPreVolL').textContent = ar(pq.value) + '٪'; }; pq.onchange = () => { S.prayer.preVol = +pq.value; save(); scheduleNative(); const u = (S.prayer.preTone || {}).u || ''; if (u !== 'none') { try { AndroidBridge.previewToneVol(u.startsWith('asset:') ? '' : u, +pq.value); } catch (e) {} } }; }
   evTone('#pPreTone', 'preTone'); evTone('#pSilTone', 'silTone');
   const psm = $('#pSilM'); if (psm) psm.onchange = () => { S.prayer.silmode = psm.value; save(); scheduleNative(); };
   document.querySelectorAll('[data-sil]').forEach(s => s.onchange = () => { S.prayer.sil[s.dataset.sil] = +s.value; save(); scheduleNative(); });
@@ -1793,6 +1834,7 @@ function renderAdhan() {
     try { AndroidBridge.setAdhanBg(k); } catch (e) {}
     renderAdhan(); toast('تم تغيير خلفية شاشة الأذان');
   });
+  const ae = $('#abgEdit'); if (ae) ae.onclick = abgEditor;
   const ap = $('#abgPrev'); if (ap) ap.onclick = () => { try { AndroidBridge.previewAdhanScreen(); } catch (e) {} };
   const pfm = $('#pFullM'); if (pfm) pfm.onchange = () => { S.prayer.fullmode = pfm.value; S.prayer.full = pfm.value !== 'banner'; save(); scheduleNative(); toast(pfm.value === 'auto' ? 'شاشة كاملة والجوال مقفول، وشريط علوي وهو مفتوح' : pfm.value === 'always' ? 'شاشة كاملة دائمًا' : 'شريط علوي فقط'); };
   $('#pVoice').onchange = (e) => { S.prayer.voice = e.target.value; save(); stopAdhan(); setVoiceSrc(); renderAdhan(); };

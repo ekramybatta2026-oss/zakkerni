@@ -63,6 +63,7 @@ final class AdhanScheduler {
                     .putString("silmap", o.optJSONObject("sil") != null ? o.optJSONObject("sil").toString() : "")
                     .putString("silmode", o.optString("silmode", "silent"))
                     .putString("pre_tone", o.optString("pretone", ""))
+                    .putInt("pre_vol", o.optInt("prevol", 80))
                     .putString("sil_tone", o.optString("siltone", ""))
                     .putBoolean(KEY_FULL, o.optBoolean("full", true))
                     .putString("fullmode", o.optString("fullmode", o.optBoolean("full", true) ? "auto" : "banner"))
@@ -188,22 +189,24 @@ final class AdhanScheduler {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         try { if (nm != null) nm.notify(PRE_ID, b.build()); } catch (SecurityException ignored) { }
         String t = prefs(c).getString("pre_tone", "");
-        if (t.startsWith("file:") && new java.io.File(Uri.parse(t).getPath()).exists()) playShort(c, t, 8000);
+        if (t.equals("none") || t.startsWith("asset:")) return;
+        if (t.startsWith("file:") && !new java.io.File(Uri.parse(t).getPath()).exists()) t = "";
+        if (t.isEmpty()) t = android.provider.Settings.System.DEFAULT_NOTIFICATION_URI.toString();
+        playShort(c, t, 8000, prefs(c).getInt("pre_vol", 80) / 100f);
     }
 
     /** Channel for the "prayer is near" reminder: default sound, no sound, or the user's tone (a channel keeps its sound, so one per tone). */
     static String preChannel(Context c) {
-        String t = prefs(c).getString("pre_tone", "");
-        if (Build.VERSION.SDK_INT < 26 || t.isEmpty() || t.startsWith("asset:")) return CHANNEL_PRE;
-        if (t.startsWith("file:")) t = "none"; // own file: played by showPre, the channel stays silent
-        String id = CHANNEL_PRE + "_" + (t.equals("none") ? "none" : Integer.toHexString(t.hashCode()));
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm != null && nm.getNotificationChannel(id) == null) {
-            NotificationChannel ch = new NotificationChannel(id, "اقتراب موعد الصلاة", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("تنبيه قبل الأذان بدقائق");
-            if (t.equals("none")) ch.setSound(null, null);
-            else ch.setSound(Uri.parse(t), new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION).build());
-            nm.createNotificationChannel(ch);
+        final String id = CHANNEL_PRE + "_q"; // silent channel: the tone is played by showPre so its volume can be set
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm != null && nm.getNotificationChannel(id) == null) {
+                NotificationChannel ch = new NotificationChannel(id, "اقتراب موعد الصلاة", NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription("تنبيه قبل الأذان بدقائق");
+                ch.setSound(null, null);
+                ch.enableVibration(true);
+                nm.createNotificationChannel(ch);
+            }
         }
         return id;
     }
@@ -268,14 +271,16 @@ final class AdhanScheduler {
     }
 
     /** Plays the user's tone for at most maxMs; true if it played. */
-    static boolean playShort(Context c, String tone, int maxMs) {
+    static boolean playShort(Context c, String tone, int maxMs) { return playShort(c, tone, maxMs, 1f); }
+
+    static boolean playShort(Context c, String tone, int maxMs, float vol) {
         android.media.MediaPlayer mp = null;
         try {
             mp = new android.media.MediaPlayer();
             mp.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
             mp.setDataSource(c, Uri.parse(tone));
-            mp.prepare(); mp.start();
+            mp.setVolume(vol, vol); mp.prepare(); mp.start();
             Thread.sleep(Math.min(maxMs, Math.max(600, mp.getDuration())));
             return true;
         } catch (Exception e) { return false; }
