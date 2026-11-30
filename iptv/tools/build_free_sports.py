@@ -22,6 +22,8 @@ SPORT = re.compile(r"sport|alkass|al kass|koora|رياضي", re.I)
 NOT_TV = re.compile(r"\bradio\b|\bfm\b", re.I)
 # Pay-TV brands: never included.
 PAID = re.compile(r"bein|\bssc\b|\btod\b|osn|starz|shahid|dazn|premium|ad sports prem|thmanyah", re.I)
+# Third-party relays (not the broadcaster's own servers): excluded.
+UNOFFICIAL_HOSTS = re.compile(r"andam\.uk|/ytlive/|youtube|ytb", re.I)
 UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36"
 
 
@@ -79,7 +81,7 @@ def main(out_path):
             print(f"{code}: playlist unavailable ({e})")
             continue
         for e in parse_m3u(raw.decode("utf-8", "replace")):
-            if SPORT.search(e["name"]) and not PAID.search(e["name"]) and not NOT_TV.search(e["name"]):
+            if SPORT.search(e["name"]) and not PAID.search(e["name"]) and not NOT_TV.search(e["name"]) and not UNOFFICIAL_HOSTS.search(e["url"]):
                 e["country"] = country
                 candidates.append(e)
 
