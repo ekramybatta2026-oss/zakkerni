@@ -51,7 +51,11 @@ class SmokeTest {
 
     @Test
     fun demoPlaylistPlays() {
-        // The app starts in Arabic by default; run the first part in English, Arabic is checked below.
+        // First launch must open in Arabic (default language).
+        waitFor(hasText("الرئيسية"), 20_000)
+        Thread.sleep(1000)
+        shot("00_first_launch_ar")
+        // Run the first part in English; Arabic is checked again below.
         rule.runOnUiThread { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en")) }
         waitFor(hasText("Try legal demo channels"), 20_000)
         shot("01_home_empty")

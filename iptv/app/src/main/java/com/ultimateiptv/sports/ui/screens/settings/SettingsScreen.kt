@@ -192,11 +192,10 @@ fun SettingsScreen(actions: AppActions, vm: SettingsViewModel = hiltViewModel())
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                         modifier = Modifier.fillMaxWidth().tvFocusBorder(),
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Button(onClick = { vm.saveKey(s.sportsProvider, key); key = "" }, enabled = key.isNotBlank() && !testingKey, modifier = Modifier.tvFocusBorder()) { Text(stringResource(R.string.save_and_test)) }
-                        if (s.hasSportsApiKey) OutlinedButton(onClick = { vm.removeKey(s.sportsProvider) }, modifier = Modifier.tvFocusBorder()) { Text(stringResource(R.string.remove)) }
-                        if (testingKey) CircularProgressIndicator(Modifier.width(20.dp))
+                    Button(onClick = { vm.saveKey(s.sportsProvider, key); key = "" }, enabled = key.isNotBlank() && !testingKey, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
+                        if (testingKey) CircularProgressIndicator(Modifier.width(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.save_and_test))
                     }
+                    if (s.hasSportsApiKey) OutlinedButton(onClick = { vm.removeKey(s.sportsProvider) }, modifier = Modifier.fillMaxWidth().tvFocusBorder()) { Text(stringResource(R.string.remove)) }
                     keyTest?.let { r ->
                         if (r.isSuccess) Text(stringResource(R.string.api_key_ok), color = Pitch)
                         else Text(stringResource(ErrorMapper.messageRes(r.exceptionOrNull()!!)) + " (${r.exceptionOrNull()?.message?.take(120)})", color = LiveRed)

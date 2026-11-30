@@ -6,6 +6,8 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -280,6 +282,7 @@ class SubscriptionEditViewModel @Inject constructor(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SubscriptionEditScreen(actions: AppActions, vm: SubscriptionEditViewModel = hiltViewModel()) {
     val s by vm.state.collectAsState()
@@ -303,7 +306,7 @@ fun SubscriptionEditScreen(actions: AppActions, vm: SubscriptionEditViewModel = 
         ScreenHeader(stringResource(if (s.id == 0L) R.string.add_subscription else R.string.edit_subscription), onBack = { actions.back() })
         if (!s.loaded) { CircularProgressIndicator(Modifier.padding(24.dp)); return@Column }
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(SubscriptionType.XTREAM, SubscriptionType.M3U_URL, SubscriptionType.M3U_FILE).forEach { t ->
                     FilterChip(selected = s.type == t, onClick = { vm.update { it.copy(type = t) } }, label = { Text(typeLabel(t)) }, modifier = Modifier.tvFocusBorder())
                 }
@@ -325,7 +328,7 @@ fun SubscriptionEditScreen(actions: AppActions, vm: SubscriptionEditViewModel = 
                         modifier = Modifier.fillMaxWidth().tvFocusBorder(),
                     )
                     Text(stringResource(R.string.output_format), style = MaterialTheme.typography.labelLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf("m3u8" to "HLS (m3u8)", "ts" to "MPEG-TS (ts)").forEach { (v, l) ->
                             FilterChip(selected = s.outputFormat == v, onClick = { vm.update { it.copy(outputFormat = v) } }, label = { Text(l) }, modifier = Modifier.tvFocusBorder())
                         }
@@ -341,7 +344,7 @@ fun SubscriptionEditScreen(actions: AppActions, vm: SubscriptionEditViewModel = 
             Field(s.epgUrl, { v -> vm.update { it.copy(epgUrl = v) } }, R.string.field_epg_url, KeyboardType.Uri, hint = stringResource(R.string.field_epg_hint))
             Field(s.userAgent, { v -> vm.update { it.copy(userAgent = v) } }, R.string.field_user_agent, hint = stringResource(R.string.field_user_agent_hint))
             Text(stringResource(R.string.auto_refresh), style = MaterialTheme.typography.labelLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0, 6, 12, 24, 72).forEach { h ->
                     FilterChip(selected = s.autoRefreshHours == h, onClick = { vm.update { it.copy(autoRefreshHours = h) } },
                         label = { Text(if (h == 0) stringResource(R.string.off) else stringResource(R.string.hours, h)) }, modifier = Modifier.tvFocusBorder())
@@ -358,11 +361,11 @@ fun SubscriptionEditScreen(actions: AppActions, vm: SubscriptionEditViewModel = 
                 } else stringResource(r.error?.let { ErrorMapper.messageRes(it) } ?: R.string.error_format) + (r.error?.let { " (${ErrorMapper.detail(it)})" } ?: "")
                 Text(text, color = if (r.ok) Pitch else LiveRed, style = MaterialTheme.typography.bodyMedium)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
-                OutlinedButton(onClick = { vm.test() }, enabled = vm.valid(s) && !testing, modifier = Modifier.tvFocusBorder()) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
+                Button(onClick = { vm.save() }, enabled = vm.valid(s) && !saving, modifier = Modifier.fillMaxWidth().tvFocusBorder()) { Text(stringResource(R.string.save)) }
+                OutlinedButton(onClick = { vm.test() }, enabled = vm.valid(s) && !testing, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
                     if (testing) CircularProgressIndicator(Modifier.width(18.dp).height(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.test_connection))
                 }
-                Button(onClick = { vm.save() }, enabled = vm.valid(s) && !saving, modifier = Modifier.tvFocusBorder()) { Text(stringResource(R.string.save)) }
             }
             Spacer(Modifier.height(32.dp))
         }

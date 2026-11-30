@@ -160,6 +160,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           working-directory: iptv
           script: |
+            adb shell settings put system font_scale 1.3
             ./gradlew connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch tests_failed
             mkdir -p out/screens && for n in $(adb shell run-as com.ultimateiptv.sports.debug ls files/screenshots | tr -d '\r'); do adb exec-out run-as com.ultimateiptv.sports.debug cat files/screenshots/$n > out/screens/$n; done || true
             adb logcat -d > out/logcat.txt || true

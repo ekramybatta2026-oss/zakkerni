@@ -50,8 +50,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splash = installSplashScreen()
-        applyDefaultLanguageOnce()
         super.onCreate(savedInstanceState)
+        // After super.onCreate: the AppCompat delegate exists, so the change applies (recreates) immediately.
+        applyDefaultLanguageOnce()
         splash.setKeepOnScreenCondition { !viewModel.ready.value }
         enableEdgeToEdge()
         viewModel.openMatch(intent?.getStringExtra(EXTRA_MATCH_ID))

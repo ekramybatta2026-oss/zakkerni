@@ -35,6 +35,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -120,6 +123,14 @@ class ChannelBrowserViewModel @Inject constructor(
 
     fun toggleFavorite(uid: String) = viewModelScope.launch { channels.toggleFavorite(uid) }
 
+    val addingDemo = MutableStateFlow(false)
+
+    fun addDemo() {
+        if (addingDemo.value) return
+        addingDemo.value = true
+        viewModelScope.launch { try { subscriptionRepo.addDemo() } finally { addingDemo.value = false } }
+    }
+
     fun context(): ChannelContext = filter.value.let { ChannelContext.Group(it.subscriptionId, it.group, it.sportsOnly) }
 
     fun refreshAll(context: android.content.Context) = viewModelScope.launch {
@@ -162,9 +173,19 @@ fun ChannelBrowserScreen(actions: AppActions, sportsOnly: Boolean, wide: Boolean
             EmptyState(
                 Icons.Filled.LiveTv, stringResource(R.string.empty_channels_title), stringResource(R.string.empty_channels_message),
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = { actions.open(Routes.subEdit()) }, modifier = Modifier.tvFocusBorder()) { Text(stringResource(R.string.add_subscription)) }
-                    OutlinedButton(onClick = { actions.open(Routes.SUBSCRIPTIONS) }, modifier = Modifier.tvFocusBorder()) { Text(stringResource(R.string.subscriptions)) }
+                val addingDemo by vm.addingDemo.collectAsState()
+                // Stacked full-width buttons: no awkward wrapping with large system font sizes.
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { actions.open(Routes.subEdit()) }, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
+                        Text(stringResource(R.string.add_subscription), textAlign = TextAlign.Center)
+                    }
+                    OutlinedButton(onClick = { vm.addDemo() }, enabled = !addingDemo, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
+                        if (addingDemo) CircularProgressIndicator(Modifier.width(18.dp).height(18.dp), strokeWidth = 2.dp)
+                        else Text(stringResource(R.string.try_demo), textAlign = TextAlign.Center)
+                    }
+                    TextButton(onClick = { actions.open(Routes.SUBSCRIPTIONS) }, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
+                        Text(stringResource(R.string.subscriptions))
+                    }
                 }
             }
             return@Column
