@@ -131,6 +131,14 @@ class ChannelBrowserViewModel @Inject constructor(
         viewModelScope.launch { try { subscriptionRepo.addDemo() } finally { addingDemo.value = false } }
     }
 
+    val addingFree = MutableStateFlow(false)
+
+    fun addFreeSports() {
+        if (addingFree.value) return
+        addingFree.value = true
+        viewModelScope.launch { try { subscriptionRepo.addFreeSports() } finally { addingFree.value = false } }
+    }
+
     fun context(): ChannelContext = filter.value.let { ChannelContext.Group(it.subscriptionId, it.group, it.sportsOnly) }
 
     fun refreshAll(context: android.content.Context) = viewModelScope.launch {
@@ -178,6 +186,11 @@ fun ChannelBrowserScreen(actions: AppActions, sportsOnly: Boolean, wide: Boolean
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(onClick = { actions.open(Routes.subEdit()) }, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
                         Text(stringResource(R.string.add_subscription), textAlign = TextAlign.Center)
+                    }
+                    val addingFree by vm.addingFree.collectAsState()
+                    Button(onClick = { vm.addFreeSports() }, enabled = !addingFree, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
+                        if (addingFree) CircularProgressIndicator(Modifier.width(18.dp).height(18.dp), strokeWidth = 2.dp)
+                        else Text(stringResource(R.string.add_free_sports), textAlign = TextAlign.Center)
                     }
                     OutlinedButton(onClick = { vm.addDemo() }, enabled = !addingDemo, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
                         if (addingDemo) CircularProgressIndicator(Modifier.width(18.dp).height(18.dp), strokeWidth = 2.dp)

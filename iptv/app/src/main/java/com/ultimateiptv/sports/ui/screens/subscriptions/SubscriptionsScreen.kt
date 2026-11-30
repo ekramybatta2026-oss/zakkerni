@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
@@ -105,6 +106,7 @@ class SubscriptionsViewModel @Inject constructor(private val repo: SubscriptionR
     }
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
     fun addDemo() = viewModelScope.launch { repo.addDemo() }
+    fun addFreeSports() = viewModelScope.launch { repo.addFreeSports() }
 }
 
 @Composable
@@ -122,10 +124,17 @@ fun SubscriptionsScreen(actions: AppActions, vm: SubscriptionsViewModel = hiltVi
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            ScreenHeader(stringResource(R.string.subscriptions), onBack = { actions.back() })
+            ScreenHeader(stringResource(R.string.subscriptions), onBack = { actions.back() }) {
+                IconButton(onClick = { vm.addFreeSports() }, modifier = Modifier.tvFocusBorder()) {
+                    Icon(Icons.Filled.SportsSoccer, contentDescription = stringResource(R.string.add_free_sports), tint = MaterialTheme.colorScheme.primary)
+                }
+            }
             if (subs.isEmpty()) {
                 EmptyState(Icons.AutoMirrored.Filled.PlaylistPlay, stringResource(R.string.empty_subs_title), stringResource(R.string.empty_subs_message)) {
-                    OutlinedButton(onClick = { vm.addDemo() }, modifier = Modifier.tvFocusBorder()) { Text(stringResource(R.string.try_demo)) }
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(onClick = { vm.addFreeSports() }, modifier = Modifier.fillMaxWidth().tvFocusBorder()) { Text(stringResource(R.string.add_free_sports)) }
+                        OutlinedButton(onClick = { vm.addDemo() }, modifier = Modifier.fillMaxWidth().tvFocusBorder()) { Text(stringResource(R.string.try_demo)) }
+                    }
                 }
                 return@Column
             }

@@ -116,6 +116,14 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { matches.refreshDay(LocalDate.now()) }
     }
 
+    val addingFree = MutableStateFlow(false)
+
+    fun addFreeSports() {
+        if (addingFree.value) return
+        addingFree.value = true
+        viewModelScope.launch { try { subscriptions.addFreeSports() } finally { addingFree.value = false } }
+    }
+
     fun addDemo() {
         if (addingDemo.value) return
         addingDemo.value = true
@@ -148,7 +156,10 @@ fun HomeScreen(actions: AppActions, vm: HomeViewModel = hiltViewModel()) {
         }
 
         if (state.loaded && state.subscriptionCount == 0) {
-            item { WelcomeCard(addingDemo, onAdd = { actions.open(Routes.subEdit()) }, onDemo = vm::addDemo) }
+            item {
+                val addingFree by vm.addingFree.collectAsState()
+                WelcomeCard(addingDemo, addingFree, onAdd = { actions.open(Routes.subEdit()) }, onDemo = vm::addDemo, onFree = vm::addFreeSports)
+            }
         }
 
         item {
@@ -189,7 +200,7 @@ private fun MatchesRow(list: List<MatchEntity>, demo: Boolean, onClick: (MatchEn
 }
 
 @Composable
-private fun WelcomeCard(addingDemo: Boolean, onAdd: () -> Unit, onDemo: () -> Unit) {
+private fun WelcomeCard(addingDemo: Boolean, addingFree: Boolean, onAdd: () -> Unit, onDemo: () -> Unit, onFree: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().padding(16.dp)
             .background(Brush.linearGradient(listOf(Color(0xFF003B22), Color(0xFF0D2547), Night)), RoundedCornerShape(20.dp))
@@ -206,6 +217,10 @@ private fun WelcomeCard(addingDemo: Boolean, onAdd: () -> Unit, onDemo: () -> Un
                 Button(onClick = onAdd, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
                     Icon(Icons.Filled.Add, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.add_subscription))
                 }
+                Button(onClick = onFree, enabled = !addingFree, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
+                    if (addingFree) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.add_free_sports))
+                }
+                Text(stringResource(R.string.free_sports_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(onClick = onDemo, enabled = !addingDemo, modifier = Modifier.fillMaxWidth().tvFocusBorder()) {
                     if (addingDemo) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp) else Text(stringResource(R.string.try_demo))
                 }

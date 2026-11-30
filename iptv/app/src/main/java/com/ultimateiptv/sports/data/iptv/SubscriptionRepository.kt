@@ -336,7 +336,22 @@ class SubscriptionRepository @Inject constructor(
         return id
     }
 
+    /** Adds (or refreshes) the auto-updated free-to-air sports channels list. */
+    suspend fun addFreeSports(): Long {
+        val existing = subscriptionDao.getAll().firstOrNull { it.type == SubscriptionType.M3U_URL && secretsOf(it).url == FREE_SPORTS_URL }
+        val id = existing?.id ?: add(
+            SubscriptionInput(
+                name = context.getString(com.ultimateiptv.sports.R.string.free_sports_name),
+                type = SubscriptionType.M3U_URL, url = FREE_SPORTS_URL, autoRefreshHours = 24,
+            )
+        )
+        refresh(id)
+        return id
+    }
+
     companion object {
+        /** Built and link-checked daily by .github/workflows/free-sports.yml. */
+        const val FREE_SPORTS_URL = "https://github.com/ekramybatta2026-oss/zakkerni/releases/download/free-sports-list/free_sports.m3u"
         const val DEMO_ASSET = "demo/demo_playlist.m3u"
         const val UNCATEGORIZED = "Uncategorized"
         private const val BATCH = 1000

@@ -216,4 +216,7 @@
     <string name="welcome_message">Add the subscription from your IPTV provider to watch your channels, or start with the demo channels (public test streams) to explore the app.</string>
     <string name="welcome_title">Welcome to Ultimate IPTV</string>
     <string name="yesterday">Yesterday</string>
+    <string name="free_sports_name">Free sports channels</string>
+    <string name="add_free_sports">Add free sports channels</string>
+    <string name="free_sports_hint">Free-to-air sports channels from Arab broadcasters (Kuwait, Bahrain, Oman, Iraq, Jordan, UAE…). Updated daily; no paid channels.</string>
 </resources>

@@ -215,4 +215,7 @@
     <string name="welcome_message">أضف اشتراكك من مزود خدمة IPTV لمشاهدة قنواتك، أو ابدأ بالقنوات التجريبية (بث اختباري عام) لاستكشاف التطبيق.</string>
     <string name="welcome_title">مرحبًا بك في Ultimate IPTV</string>
     <string name="yesterday">أمس</string>
+    <string name="free_sports_name">قنوات رياضية مجانية</string>
+    <string name="add_free_sports">إضافة القنوات الرياضية المجانية</string>
+    <string name="free_sports_hint">قنوات رياضية مفتوحة من قنوات عربية رسمية (الكويت، البحرين، عُمان، العراق، الأردن، الإمارات…). تُحدَّث يوميًا ولا تحتوي على قنوات مدفوعة.</string>
 </resources>
