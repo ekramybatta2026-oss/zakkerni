@@ -38,6 +38,7 @@ final class AdhanScheduler {
 
     static final String CHANNEL = "adhan_v2";
     static final String CHANNEL_TIMES = "prayer_times";
+    static final String CHANNEL_KEEP = "keepalive";
     static final String CHANNEL_PRE = "prayer_pre";
     static final String ACTION_FIRE = "com.zakkerni.app.ADHAN";
     static final String ACTION_RESTORE = "com.zakkerni.app.RESTORE_RINGER";
@@ -64,6 +65,7 @@ final class AdhanScheduler {
                     .putString("silmode", o.optString("silmode", "silent"))
                     .putString("pre_tone", o.optString("pretone", ""))
                     .putInt("pre_vol", o.optInt("prevol", 80))
+                    .putBoolean("keepalive", o.optBoolean("keepalive", true))
                     .putString("sil_tone", o.optString("siltone", ""))
                     .putBoolean(KEY_FULL, o.optBoolean("full", true))
                     .putString("fullmode", o.optString("fullmode", o.optBoolean("full", true) ? "auto" : "banner"))
@@ -316,24 +318,15 @@ final class AdhanScheduler {
     }
 
     /** The always-on notification: next prayer, live countdown, and the day's times. */
-    static void updatePinned(Context c) {
-        WidgetRenderer.updateAll(c);
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        if (nm == null) return;
-        if (!prefs(c).getBoolean(KEY_PIN, false)) { nm.cancel(PIN_ID); return; }
+    /** The pinned "next prayer" notification, or null when it is off or there is no next prayer. */
+    static Notification pinnedNotification(Context c) {
+        if (!prefs(c).getBoolean(KEY_PIN, false)) return null;
         createChannels(c);
         JSONArray a = list(c);
         JSONObject n = next(a, System.currentTimeMillis());
-        if (n == null) { nm.cancel(PIN_ID); return; }
-
-        StringBuilder line = new StringBuilder();
-        for (JSONObject o : dayOf(a, n)) {
-            if (line.length() > 0) line.append("  •  ");
-            line.append(o.optString("n")).append(' ').append(o.optString("s"));
-        }
+        if (n == null) return null;
         PendingIntent open = PendingIntent.getActivity(c, 2,
                 new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
-        String city = prefs(c).getString(KEY_CITY, "");
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_TIMES)
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_LOW);
         String title = "الصلاة القادمة: " + n.optString("n") + " " + n.optString("s");
@@ -350,7 +343,30 @@ final class AdhanScheduler {
         } else {
             b.setShowWhen(true).setWhen(n.optLong("t")).setUsesChronometer(true);
         }
-        try { nm.notify(PIN_ID, b.build()); } catch (SecurityException ignored) { }
+        return b.build();
+    }
+
+    /** Tiny, silent notification that the keep-alive service shows when the pinned one is off. */
+    static Notification keepNotification(Context c) {
+        createChannels(c);
+        PendingIntent open = PendingIntent.getActivity(c, 2,
+                new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_KEEP)
+                : new Notification.Builder(c).setPriority(Notification.PRIORITY_MIN);
+        b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
+                .setContentTitle("ذَكِّرني يعمل لضمان الأذان في موعده")
+                .setContentIntent(open).setOngoing(true).setShowWhen(false).setOnlyAlertOnce(true);
+        return b.build();
+    }
+
+    static void updatePinned(Context c) {
+        WidgetRenderer.updateAll(c);
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) return;
+        Notification n = pinnedNotification(c);
+        if (n == null && KeepAliveService.running) n = keepNotification(c);
+        if (n == null) { nm.cancel(PIN_ID); return; }
+        try { nm.notify(PIN_ID, n); } catch (SecurityException ignored) { }
     }
 
     static void createChannel(Context c) { createChannels(c); }
@@ -372,6 +388,12 @@ final class AdhanScheduler {
             NotificationChannel p = new NotificationChannel(CHANNEL_PRE, "اقتراب موعد الصلاة", NotificationManager.IMPORTANCE_HIGH);
             p.setDescription("تنبيه قبل الأذان بدقائق");
             nm.createNotificationChannel(p);
+        }
+        if (nm.getNotificationChannel(CHANNEL_KEEP) == null) {
+            NotificationChannel k = new NotificationChannel(CHANNEL_KEEP, "ضمان الأذان", NotificationManager.IMPORTANCE_MIN);
+            k.setDescription("إشعار صغير يبقي التطبيق نشطًا حتى لا يتأخر الأذان");
+            k.setShowBadge(false); k.setSound(null, null);
+            nm.createNotificationChannel(k);
         }
         if (nm.getNotificationChannel(CHANNEL_TIMES) == null) {
             NotificationChannel t = new NotificationChannel(CHANNEL_TIMES, "مواقيت الصلاة", NotificationManager.IMPORTANCE_LOW);

@@ -147,6 +147,7 @@ public class Bridge {
     @JavascriptInterface
     public void setAdhanSettings(String json) {
         AdhanScheduler.saveSettings(ctx, json);
+        KeepAliveService.sync(ctx);
         AdhanScheduler.updatePinned(ctx);
         AdhanScheduler.scheduleNext(ctx);
     }

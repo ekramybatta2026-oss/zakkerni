@@ -434,6 +434,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onResume() {
         super.onResume();
+        KeepAliveService.sync(this);
         if (compassWanted) startCompass();
         AdhanScheduler.updatePinned(this);
         if (web != null) web.evaluateJavascript("window.onNativeResume && window.onNativeResume()", null);

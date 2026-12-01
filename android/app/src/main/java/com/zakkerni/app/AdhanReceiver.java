@@ -56,7 +56,8 @@ public class AdhanReceiver extends BroadcastReceiver {
             }
         }
         // after any event, boot, time change or update: refresh notification/widget, arm the next event
-        AdhanScheduler.updatePinned(c);
         AdhanScheduler.scheduleNext(c);
+        KeepAliveService.sync(c);
+        AdhanScheduler.updatePinned(c);
     }
 }
