@@ -65,6 +65,7 @@ final class AdhanScheduler {
                     .putString("silmode", o.optString("silmode", "silent"))
                     .putString("pre_tone", o.optString("pretone", ""))
                     .putInt("pre_vol", o.optInt("prevol", 80))
+                    .putBoolean("flipstop", o.optBoolean("flipstop", true))
                     .putBoolean("keepalive", o.optBoolean("keepalive", true))
                     .putString("sil_tone", o.optString("siltone", ""))
                     .putBoolean(KEY_FULL, o.optBoolean("full", true))

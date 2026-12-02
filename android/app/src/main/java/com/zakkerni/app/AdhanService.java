@@ -88,6 +88,7 @@ public class AdhanService extends Service {
 
         wakeScreen();
         startVolumeKeyStop();
+        startFlipStop();
         play(file);
         return START_NOT_STICKY;
     }
@@ -101,6 +102,31 @@ public class AdhanService extends Service {
             screenLock = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP
                     | PowerManager.ON_AFTER_RELEASE, "zakkerni:adhan");
             screenLock.acquire(15_000);
+        } catch (Exception ignored) { }
+    }
+
+    private android.hardware.SensorManager sensors;
+    private android.hardware.SensorEventListener flipL;
+
+    /** Turning the phone face-down stops the adhan (setting "flipstop", default on). */
+    private void startFlipStop() {
+        if (!AdhanScheduler.prefs(this).getBoolean("flipstop", true)) return;
+        try {
+            sensors = (android.hardware.SensorManager) getSystemService(Context.SENSOR_SERVICE);
+            android.hardware.Sensor acc = sensors == null ? null : sensors.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
+            if (acc == null) return;
+            final long t0 = System.currentTimeMillis();
+            final long[] since = {0};
+            flipL = new android.hardware.SensorEventListener() {
+                @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+                    long now = System.currentTimeMillis();
+                    if (now - t0 < 1500) return;
+                    if (e.values[2] < -7f) { if (since[0] == 0) since[0] = now; else if (now - since[0] > 400) { AdhanLog.add(AdhanService.this, "أُوقف الأذان بقلب الجوال"); stopSelf(); } }
+                    else since[0] = 0;
+                }
+                @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) { }
+            };
+            sensors.registerListener(flipL, acc, android.hardware.SensorManager.SENSOR_DELAY_NORMAL);
         } catch (Exception ignored) { }
     }
 
@@ -165,6 +191,7 @@ public class AdhanService extends Service {
         if (!finished) {
             finished = true;
             release();
+            if (sensors != null && flipL != null) { try { sensors.unregisterListener(flipL); } catch (Exception ignored) { } }
             if (session != null) { try { session.setActive(false); session.release(); } catch (Exception ignored) { } }
             if (screenLock != null && screenLock.isHeld()) { try { screenLock.release(); } catch (Exception ignored) { } }
             AudioManager au = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
