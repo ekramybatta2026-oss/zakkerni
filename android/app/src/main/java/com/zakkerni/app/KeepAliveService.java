@@ -22,6 +22,7 @@ public class KeepAliveService extends Service {
     };
 
     static void sync(Context c) {
+        if (AdhanScheduler.quranOnly(c)) return;
         boolean on = AdhanScheduler.prefs(c).getBoolean("keepalive", true);
         Intent i = new Intent(c, KeepAliveService.class);
         try {

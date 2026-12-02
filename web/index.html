@@ -612,6 +612,7 @@ body.qfull .topbar,body.qfull .nav{display:none}
 #abgEd img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #abgEd .abe-dim{position:absolute;inset:0;background:rgba(0,0,0,.5);pointer-events:none}
 #abgEd input{width:86%}#abgEd .abe-b{display:flex;gap:10px;width:86%}#abgEd .abe-b .btn{flex:1;padding:12px 8px}
+.qapp .nav,.qapp #qBack{display:none!important}
 .abg{display:flex;gap:8px;justify-content:space-between}
 .abg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--text)}
 .abg i{width:100%;max-width:54px;aspect-ratio:.6;border-radius:10px;border:2px solid transparent;box-shadow:var(--shadow);display:grid;place-items:center;font-style:normal;font-size:24px;font-weight:700;color:var(--purple)}
@@ -1175,6 +1176,7 @@ $('#themeQuick').onclick = () => { S.settings.theme = effTheme() === 'dark' ? 'l
 /* ---------- Router ---------- */
 let current = 'home';
 function go(view, push = true) {
+  if (QAPP) view = 'quran';
   rollDay();
   current = view;
   document.body.classList.remove('sec');
@@ -1667,8 +1669,10 @@ audio.addEventListener('ended', () => { $('#adhanModal').classList.remove('show'
 $('#aStop').onclick = stopAdhan;
 $('#aPlay').onclick = () => { $('#aPlay').style.display = 'none'; playAdhan(); };
 const NATIVE = !!(window.AndroidBridge && window.AndroidBridge.scheduleAdhans);
+const QAPP = (() => { try { return NATIVE && !!AndroidBridge.isQuranApp && !!AndroidBridge.isQuranApp(); } catch (e) { return false; } })();
+if (QAPP) { document.body.classList.add('qapp'); try { const sp = document.querySelector('#splash'); sp.querySelector('h1').textContent = 'القرآن'; sp.querySelector('.en').textContent = 'QURAN'; sp.querySelector('.tag').textContent = 'المصحف الشريف'; } catch (e) {} }
 function scheduleNative() {
-  if (!NATIVE) return;
+  if (!NATIVE || QAPP) return;
   const list = [];
   for (let d = 0; d < 30; d++) dayTimes(d).forEach(p => {
     if (p.k === 'sunrise') return;
@@ -1680,8 +1684,9 @@ function scheduleNative() {
 }
 function dayCheck() { if (S.date !== todayKey()) { rollDay(); if (current !== 'quran') go(current, false); } }
 setInterval(dayCheck, 60000);
-window.onNativeResume = () => { dayCheck(); autoLocateIfStale(); scheduleNative(); if (current === 'adhan') renderAdhan(); };
+window.onNativeResume = () => { dayCheck(); if (QAPP) return; autoLocateIfStale(); scheduleNative(); if (current === 'adhan') renderAdhan(); };
 function checkAdhan() {
+  if (QAPP) return;
   if (NATIVE) return; // Android plays the adhan itself (works with the app closed)
   if (!S.prayer.on) return;
   const now = Date.now();
@@ -3097,8 +3102,8 @@ function ckCal() {
 load(); applySettings();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.settings.theme === 'auto' && applySettings()); } catch (e) {}
 window.onSystemTheme = () => { if (S.settings.theme === 'auto') applySettings(); };
-if (S.prayer.city === 'auto') setTimeout(() => locate(false), 1500);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) autoLocateIfStale(); });
+if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !QAPP) autoLocateIfStale(); });
 setTimeout(scheduleNative, 800);
 // installable web app (iPhone / any browser)
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }

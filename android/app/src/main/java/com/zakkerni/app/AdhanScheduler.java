@@ -49,6 +49,8 @@ final class AdhanScheduler {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
+    static boolean quranOnly(Context c) { return c.getPackageName().endsWith(".quran"); }
+
     static void save(Context c, String json, boolean pinned, String city) {
         prefs(c).edit().putString(KEY, json).putBoolean(KEY_PIN, pinned).putString(KEY_CITY, city).apply();
     }

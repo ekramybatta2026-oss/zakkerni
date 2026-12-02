@@ -51,13 +51,14 @@ jobs:
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
           KS_ALIAS: ${{ secrets.KS_ALIAS }}
-        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
+        run: gradle assembleFullRelease assembleQuranRelease bundleFullRelease --no-daemon --stacktrace
 
       - name: Collect outputs
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/Zakkerni.apk
-          cp android/app/build/outputs/bundle/release/app-release.aab out/Zakkerni.aab
+          cp android/app/build/outputs/apk/full/release/app-full-release.apk out/Zakkerni.apk
+          cp android/app/build/outputs/apk/quran/release/app-quran-release.apk out/Quran.apk
+          cp android/app/build/outputs/bundle/fullRelease/app-full-release.aab out/Zakkerni.aab
 
       - uses: actions/upload-artifact@v4
         with:
@@ -73,9 +74,11 @@ jobs:
           body: |
             ذَكِّرني — Zakkerni
             - Zakkerni.apk: للتثبيت المباشر على أندرويد
+            - Quran.apk: تطبيق القرآن المنفصل
             - Zakkerni.aab: للرفع على Google Play
           files: |
             out/Zakkerni.apk
+            out/Quran.apk
             out/Zakkerni.aab
 
   web:

@@ -193,7 +193,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
         maybePickPhotos(getIntent());
 
-        if (Build.VERSION.SDK_INT >= 33
+        if (Build.VERSION.SDK_INT >= 33 && !AdhanScheduler.quranOnly(this)
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
         }

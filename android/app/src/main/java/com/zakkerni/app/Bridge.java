@@ -242,6 +242,9 @@ public class Bridge {
     public void setAdhanBg(String v) { AdhanScheduler.prefs(ctx).edit().putString("adhan_bg", v).apply(); }
 
     @JavascriptInterface
+    public boolean isQuranApp() { return AdhanScheduler.quranOnly(ctx); }
+
+    @JavascriptInterface
     public String getAdhanBgData() {
         try {
             java.io.File f = new java.io.File(ctx.getFilesDir(), "adhan_bg.jpg");
@@ -338,7 +341,7 @@ public class Bridge {
             java.io.File f = new java.io.File(dir, "zakkerni-" + System.currentTimeMillis() + ".png");
             try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) { out.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, os); }
             snaps.clear();
-            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx, "com.zakkerni.app.files", f);
+            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".files", f);
             Intent s = new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             s.setClipData(android.content.ClipData.newRawUri("", u));
             Context a = MainActivity.current != null ? MainActivity.current : ctx;
@@ -372,7 +375,7 @@ public class Bridge {
             java.io.File dir = new java.io.File(ctx.getCacheDir(), "share"); dir.mkdirs();
             java.io.File f = new java.io.File(dir, "zakkerni-" + (multi.size() + 1) + "-" + System.currentTimeMillis() + ".png");
             try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) { os.write(bytes); }
-            multi.add(androidx.core.content.FileProvider.getUriForFile(ctx, "com.zakkerni.app.files", f));
+            multi.add(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".files", f));
             return true;
         } catch (Exception e) { return false; }
     }
@@ -407,7 +410,7 @@ public class Bridge {
             boolean jpg = dataUrl.startsWith("data:image/jpeg");
             java.io.File f = new java.io.File(dir, "zakkerni-" + System.currentTimeMillis() + (jpg ? ".jpg" : ".png"));
             try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) { os.write(bytes); }
-            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx, "com.zakkerni.app.files", f);
+            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".files", f);
             Intent s = new Intent(Intent.ACTION_SEND).setType(jpg ? "image/jpeg" : "image/png").putExtra(Intent.EXTRA_STREAM, u)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (text != null && !text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
