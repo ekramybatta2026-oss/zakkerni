@@ -76,6 +76,11 @@ public class AdhanService extends Service {
                 .addAction(new Notification.Action.Builder(null, "إيقاف الأذان", stop).build());
         if (full) b.setFullScreenIntent(fullPi, true); // locked: full screen; in use: heads-up banner
         Notification n = b.build();
+        try {
+            boolean ov = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this);
+            android.app.KeyguardManager k0 = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            AdhanLog.add(this, "عرض الأذان: " + mode + (k0 != null && k0.isKeyguardLocked() ? " — الجوال مقفول" : " — الجوال مفتوح") + " — فوق التطبيقات: " + (ov ? "مسموح" : "غير مسموح"));
+        } catch (Exception ignored) { }
         if ("always".equals(mode)) {
             try {
                 android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);

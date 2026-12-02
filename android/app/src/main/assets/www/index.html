@@ -1714,6 +1714,9 @@ function permRows() {
   try {
     if (B.canExact && !B.canExact()) h += row('pExact', 'اسمح بالمنبّهات الدقيقة', 'ليُرفع الأذان في وقته تمامًا والتطبيق مغلق');
     if (S.prayer.full && B.canFullScreen && !B.canFullScreen()) h += row('pFS', 'اسمح بالشاشة الكاملة', 'لتظهر شاشة الأذان والجوال مقفول');
+    const fm = S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto');
+    if (fm !== 'banner' && B.canOverlay && !B.canOverlay()) h += row('pOv', 'اسمح بالظهور فوق التطبيقات', 'مطلوب لتفتح شاشة الأذان كاملة والجوال مفتوح');
+    if (fm !== 'banner') h += `<button class="set-row" id="pVen" style="width:100%;text-align:right"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>أذونات الجهاز (فيفو وغيرها)</b><small>لو الأذان لسه بيظهر شريط فقط: فعّل «النوافذ المنبثقة في الخلفية» و«الشاشة على القفل»</small></div></button>`;
     if (S.prayer.silent > 0 && B.hasDnd && !B.hasDnd()) h += row('pDnd', 'اسمح بالتحكم في وضع عدم الإزعاج', 'مطلوب لتحويل الجوال إلى الصامت بعد الأذان');
     if (B.isIgnoringBattery && !B.isIgnoringBattery()) h += row('pBat', 'استثنِ ذَكِّرني من توفير البطارية', 'ليبقى الأذان يعمل في الخلفية دائمًا');
   } catch (e) {}
@@ -1816,7 +1819,7 @@ function renderAdhan() {
     save(); renderAdhan(); toast(S.prayer.per[k] ? 'سيُرفع الأذان لهذه الصلاة' : 'تم إيقاف الأذان لهذه الصلاة');
   });
   const bindP = (id, fn) => { const el = $('#' + id); if (el) el.onclick = () => { try { AndroidBridge[fn](); } catch (e) {} }; };
-  bindP('pExact', 'openExactAlarmSettings'); bindP('pFS', 'openFullScreenSettings'); bindP('pDnd', 'openDndSettings'); bindP('pBat', 'openBatterySettings');
+  bindP('pExact', 'openExactAlarmSettings'); bindP('pFS', 'openFullScreenSettings'); bindP('pDnd', 'openDndSettings'); bindP('pBat', 'openBatterySettings'); bindP('pOv', 'openOverlaySettings'); bindP('pVen', 'openVendorPermissions');
   $('#pPrevF').onclick = () => { stopAdhan(); playAdhan('fajr'); };
   const pv = $('#pVol'); pv.oninput = () => { S.prayer.vol = +pv.value; $('#pVolL').textContent = ar(S.prayer.vol) + '٪'; audio.volume = S.prayer.vol / 100; save(); };
   pv.onchange = () => scheduleNative();
