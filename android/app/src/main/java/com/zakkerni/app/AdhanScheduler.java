@@ -69,6 +69,7 @@ final class AdhanScheduler {
                     .putInt("pre_vol", o.optInt("prevol", 80))
                     .putBoolean("flipstop", o.optBoolean("flipstop", true))
                     .putBoolean("keepalive", o.optBoolean("keepalive", true))
+                    .putBoolean("bkfajr", o.optBoolean("bkfajr", true))
                     .putString("sil_tone", o.optString("siltone", ""))
                     .putBoolean(KEY_FULL, o.optBoolean("full", true))
                     .putString("fullmode", o.optString("fullmode", o.optBoolean("full", true) ? "auto" : "banner"))
@@ -138,6 +139,7 @@ final class AdhanScheduler {
         } catch (Exception ignored) { }
         arm(c, am, 1001, evP, tP, false);
         arm(c, am, 1005, evR, tR, true);
+        BackupAlarm.ensure(c, a);
     }
 
     private static void arm(Context c, AlarmManager am, int code, JSONObject ev, long when, boolean isPre) {

@@ -388,6 +388,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onPause() {
         super.onPause();
+        BackupAlarm.fg = false;
         if (sensors != null) sensors.unregisterListener(this);
     }
 
@@ -434,7 +435,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onResume() {
         super.onResume();
+        BackupAlarm.fg = true;
         KeepAliveService.sync(this);
+        try { AdhanScheduler.scheduleNext(this); } catch (Exception ignored) { }
         if (compassWanted) startCompass();
         AdhanScheduler.updatePinned(this);
         if (web != null) web.evaluateJavascript("window.onNativeResume && window.onNativeResume()", null);

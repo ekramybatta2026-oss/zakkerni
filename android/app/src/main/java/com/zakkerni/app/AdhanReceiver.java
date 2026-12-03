@@ -44,6 +44,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             } else {
                 AdhanScheduler.scheduleSilence(c, name, intent.getLongExtra("at", System.currentTimeMillis())); // silent mode N minutes after the prayer time
             }
+            if (!pre && name.contains("فجر")) BackupAlarm.cancel(c);
             if (!pre && intent.getBooleanExtra("adhan", true)) {
                 Intent s = new Intent(c, AdhanService.class)
                         .putExtra("name", name)
