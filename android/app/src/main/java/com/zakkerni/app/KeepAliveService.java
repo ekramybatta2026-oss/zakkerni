@@ -1,6 +1,8 @@
 package com.zakkerni.app;
 
 import android.app.Notification;
+import android.app.ActivityManager;
+import android.app.ApplicationExitInfo;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -21,6 +23,38 @@ public class KeepAliveService extends Service {
         }
     };
 
+    /** Logs why the previous process of the app died (system kill, user force-stop, battery manager ...), once per death. */
+    static void logLastExit(Context c) {
+        if (Build.VERSION.SDK_INT < 30) return;
+        try {
+            ActivityManager am = (ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
+            java.util.List<ApplicationExitInfo> l = am.getHistoricalProcessExitReasons(c.getPackageName(), 0, 3);
+            long seen = AdhanScheduler.prefs(c).getLong("exit_seen", 0);
+            long max = seen;
+            for (int k = l.size() - 1; k >= 0; k--) {
+                ApplicationExitInfo e = l.get(k);
+                if (e.getTimestamp() <= seen) continue;
+                max = Math.max(max, e.getTimestamp());
+                String r;
+                switch (e.getReason()) {
+                    case ApplicationExitInfo.REASON_USER_REQUESTED: r = "إيقاف إجباري من المستخدم/النظام"; break;
+                    case ApplicationExitInfo.REASON_USER_STOPPED: r = "إيقاف المستخدم للتطبيق"; break;
+                    case ApplicationExitInfo.REASON_LOW_MEMORY: r = "قتل لنقص الذاكرة"; break;
+                    case ApplicationExitInfo.REASON_FREEZER: r = "تجميد من النظام"; break;
+                    case ApplicationExitInfo.REASON_OTHER: r = "قتل من النظام (مدير البطارية غالبًا)"; break;
+                    case ApplicationExitInfo.REASON_SIGNALED: r = "إشارة قتل"; break;
+                    case ApplicationExitInfo.REASON_CRASH: case ApplicationExitInfo.REASON_CRASH_NATIVE: r = "انهيار"; break;
+                    case ApplicationExitInfo.REASON_DEPENDENCY_DIED: r = "سقوط تبعية"; break;
+                    case ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE: r = "استهلاك مفرط"; break;
+                    default: r = "سبب " + e.getReason();
+                }
+                String t = new java.text.SimpleDateFormat("dd/MM HH:mm:ss", java.util.Locale.US).format(new java.util.Date(e.getTimestamp()));
+                AdhanLog.add(c, "آخر إغلاق للتطبيق: " + t + " — " + r + (e.getDescription() != null ? " (" + e.getDescription() + ")" : ""));
+            }
+            if (max > seen) AdhanScheduler.prefs(c).edit().putLong("exit_seen", max).apply();
+        } catch (Exception ignored) { }
+    }
+
     static void sync(Context c) {
         if (AdhanScheduler.quranOnly(c)) return;
         boolean on = AdhanScheduler.prefs(c).getBoolean("keepalive", true);
@@ -39,7 +73,7 @@ public class KeepAliveService extends Service {
             if (Build.VERSION.SDK_INT >= 34) startForeground(AdhanScheduler.PIN_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
             else startForeground(AdhanScheduler.PIN_ID, n);
         } catch (Exception e) { AdhanLog.add(this, "تعذّر تشغيل خدمة الثبات"); stopSelf(); return START_NOT_STICKY; }
-        if (!running) { running = true; AdhanLog.add(this, "خدمة الثبات تعمل"); }
+        if (!running) { running = true; AdhanLog.add(this, "خدمة الثبات تعمل"); logLastExit(this); }
         h.removeCallbacks(tick);
         h.postDelayed(tick, 10 * 60_000L);
         return START_STICKY;
