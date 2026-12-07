@@ -3,6 +3,9 @@ name: Build Zakkerni
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'mahfazti/**'
+      - '.github/workflows/mahfazti.yml'
   workflow_dispatch:
 
 permissions:
