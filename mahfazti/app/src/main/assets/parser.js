@@ -201,42 +201,163 @@
     };
   }
 
-  // ===== التصنيف التلقائي =====
-  var CATEGORY_KEYWORDS = {
-    food: /(restaurant|مطعم|مطاعم|cafe|coffee|كافيه|قهوة|starbucks|ستاربكس|barn|بارنز|dunkin|kudu|كودو|albaik|البيك|mcdonald|ماكدونالدز|kfc|burger|برجر|pizza|بيتزا|shawarma|شاورما|herfy|هرفي|maestro|مايسترو|hungerstation|هنقرستيشن|jahez|جاهز|keeta|كيتا|marsool|مرسول|toyou|تويو|careem\s*food|chefz|ذا\s*شفز|tim\s*hortons|half\s*million|dr\.?\s*cafe|كرسبي|subway|domino|دومينوز|shake|bakery|مخبز|حلويات|sweets|juice|عصير|tea|شاي)/i,
-    groceries: /(panda|بنده|بندة|carrefour|كارفور|danube|الدانوب|tamimi|التميمي|othaim|العثيمين|lulu|لولو|nesto|نستو|farm|المزرعة|سوبر\s*ماركت|supermarket|hyper|هايبر|بقالة|grocery|market|ماركت|nana|نعناع|bin\s*dawood|بن\s*داود|manuel|مانويل|ninja|نينجا|sprouts|اسواق)/i,
-    transport: (/(petrol|aldrees|الدريس|sasco|ساسكو|naft|نفط|محطة|fuel|وقود|بنزين|gas\s*station|uber|اوبر|careem|كريم|bolt|jeeny|جيني|parking|مواقف|toll|darb|درب|saptco|سابتكو|riyadh\s*metro|مترو|car\s*wash|مغسلة|tyre|كفرات|taxi|تاكسي|yelo|يلو|budget\s*rent|theeb|ذيب|ksa\s*rail|سار)/i),
-    bills: /(stc|اس\s*تي\s*سي|mobily|موبايلي|zain|زين|salam|سلام|virgin|فيرجن|lebara|ليبارا|electric|الكهرباء|كهرباء|sec\b|water|المياه|مياه|nwc|فاتورة|سداد|sadad|internet|انترنت|fiber|فايبر|absher|ابشر|muqeem|مقيم|ejar|ايجار|ejar|نفاذ|جوازات|مرور|traffic|بلدية|balady|بلدي|gosi|تامينات|zakat|زكاة)/i,
-    shopping: /(amazon|امازون|noon|نون|jarir|جرير|extra|اكسترا|ikea|ايكيا|centrepoint|سنتربوينت|max\b|ماكس|h&m|zara|زارا|shein|شي\s*ان|namshi|نمشي|nike|adidas|mall|مول|ساكو|saco|home\s*centre|هوم\s*سنتر|abyat|ابيات|ali\s*express|temu|تيمو|store|متجر|redtag|ريدتاغ|lc\s*waikiki|apple\.com|apple\s*store|virgin\s*megastore|danat|العطور|عطور|perfume|abdul\s*samad|عبدالصمد|arabian\s*oud|العربية\s*للعود)/i,
-    health: /(pharmac|صيدلية|صيدليات|nahdi|النهدي|aldawaa|الدواء|whites|وايتس|hospital|مستشفى|clinic|عيادة|مجمع\s*طبي|medical|طبي|dental|اسنان|lab|مختبر|optic|نظارات|تامين\s*طبي|bupa|بوبا|tawuniya|التعاونية|dr\s*sulaiman|الحبيب|habib|mouwasat|المواساة)/i,
-    education: /(school|مدرسة|مدارس|university|جامعة|كلية|college|course|دورة|udemy|coursera|book|مكتبة|كتب|library|tuition|رسوم\s*دراسية|نور|madrasati|مدرستي|قرطاسية|stationery)/i,
-    entertainment: /(netflix|نتفلكس|shahid|شاهد|osn|youtube|يوتيوب|spotify|سبوتيفاي|anghami|انغامي|apple\.com\/bill|itunes|google\s*play|playstation|بلايستيشن|xbox|steam|cinema|سينما|vox|muvi|amc|boulevard|بوليفارد|riyadh\s*season|موسم|webook|ويبوك|تذاكر|tickets|disney|ديزني|starzplay|ستارز|chatgpt|openai|claude|anthropic|canva|adobe|ادوبي|capcut)/i,
-    travel: /(saudia|السعودية\s*للطيران|flynas|طيران\s*ناس|flyadeal|طيران\s*اديل|airline|طيران|hotel|فندق|فنادق|booking|بوكينج|agoda|اجودا|airbnb|almosafer|المسافر|flyin|فلاي\s*ان|tajawal|تجول|marriott|hilton|hyatt|visa\s*fee|تاشيرة|airport|مطار)/i,
-    cash: /(atm|صراف|سحب\s*نقدي|cash\s*withdrawal)/i,
-    transfer: /(تحويل|حوالة|transfer|stc\s*pay|urpay)/i
-  };
+  // ===== المتاجر المعروفة: اسم موحّد + فئة =====
+  // كل فروع/صيغ نفس المتجر بتتجمع تحت اسم واحد (PANDA RETAIL CO 0123 = بنده)
+  var BRANDS = [
+    // سوبرماركت وبقالة
+    [/panda|بنده|بندة/, 'بنده', 'groceries'], [/carrefour|كارفور/, 'كارفور', 'groceries'], [/danube|الدانوب/, 'الدانوب', 'groceries'],
+    [/tamimi|التميمي/, 'أسواق التميمي', 'groceries'], [/othaim|العثيم/, 'أسواق العثيم', 'groceries'], [/lulu|لولو/, 'لولو', 'groceries'],
+    [/nesto|نستو/, 'نستو', 'groceries'], [/\bfarm\b|المزرعة/, 'أسواق المزرعة', 'groceries'], [/bin\s*dawood|بن\s*داود/, 'بن داود', 'groceries'],
+    [/manuel|مانويل/, 'مانويل', 'groceries'], [/\bnana\b|نعناع/, 'نعناع', 'groceries'], [/ninja|نينجا/, 'نينجا', 'groceries'],
+    [/hyper\s*panda|هايبر\s*بنده/, 'بنده', 'groceries'], [/sprouts/, 'Sprouts', 'groceries'], [/al\s*raya|الراية/, 'الراية', 'groceries'],
+    // مطاعم وقهوة
+    [/albaik|al\s*baik|البيك/, 'البيك', 'food'], [/kudu|كودو/, 'كودو', 'food'], [/herfy|هرفي/, 'هرفي', 'food'],
+    [/mcdonald|ماكدونالد/, 'ماكدونالدز', 'food'], [/\bkfc\b|كنتاكي/, 'KFC', 'food'], [/burger\s*king|برجر\s*كنج/, 'برجر كنج', 'food'],
+    [/starbucks|ستاربكس/, 'ستاربكس', 'food'], [/barn'?s|بارنز/, 'بارنز', 'food'], [/dunkin|دانكن/, 'دانكن', 'food'],
+    [/tim\s*hortons|تيم\s*هورتنز/, 'تيم هورتنز', 'food'], [/half\s*million|هاف\s*مليون/, 'هاف مليون', 'food'],
+    [/dr\.?\s*cafe|د\.?\s*كيف/, 'د. كيف', 'food'], [/hunger\s*station|هنقرستيشن|هنقر/, 'هنقرستيشن', 'food'],
+    [/jahez|جاهز/, 'جاهز', 'food'], [/keeta|كيتا/, 'كيتا', 'food'], [/marsool|مرسول/, 'مرسول', 'food'], [/toyou|تويو/, 'ToYou', 'food'],
+    [/chefz|ذا\s*شفز/, 'ذا شفز', 'food'], [/domino|دومينوز/, 'دومينوز', 'food'], [/pizza\s*hut|بيتزا\s*هت/, 'بيتزا هت', 'food'],
+    [/shawarmer|شاورمر/, 'شاورمر', 'food'], [/maestro|مايسترو/, 'مايسترو بيتزا', 'food'], [/al\s*romansiah|الرومانسية/, 'الرومانسية', 'food'],
+    [/kfc|popeyes|بوبايز/, 'بوبايز', 'food'], [/subway|صب\s*واي/, 'صب واي', 'food'], [/krispy|كرسبي/, 'كرسبي كريم', 'food'],
+    // السيارة
+    [/aldrees|al\s*drees|الدريس/, 'الدريس', 'car'], [/sasco|ساسكو/, 'ساسكو', 'car'], [/petromin|بترومين/, 'بترومين', 'car'],
+    [/naft|نفط/, 'نفط', 'car'], [/maraya|مرايا/, 'مرايا', 'car'], [/\bgas\s*station|محطة\s*وقود/, 'محطة وقود', 'car'],
+    [/najm|نجم\s*لخدمات/, 'نجم', 'car'], [/saher|ساهر/, 'مخالفات ساهر', 'car'], [/muroor|المرور/, 'المرور', 'car'],
+    [/abdul\s*latif\s*jameel|عبداللطيف\s*جميل|toyota|تويوتا/, 'تويوتا / ALJ', 'car'], [/mawgif|موقف|parking|مواقف/, 'مواقف', 'car'],
+    [/car\s*wash|مغسلة\s*سيارات/, 'مغسلة سيارات', 'car'], [/tyre|tire|كفرات|اطارات/, 'إطارات', 'car'],
+    // مواصلات
+    [/uber|اوبر/, 'أوبر', 'transport'], [/careem|كريم/, 'كريم', 'transport'], [/bolt\b/, 'Bolt', 'transport'], [/jeeny|جيني/, 'جيني', 'transport'],
+    [/riyadh\s*metro|مترو\s*الرياض|\bmetro\b/, 'مترو الرياض', 'transport'], [/saptco|سابتكو/, 'سابتكو', 'transport'], [/\bsar\b\s*rail|قطار/, 'القطار', 'transport'],
+    // إيجار وسكن
+    [/ejar|ايجار/, 'إيجار', 'rent'], [/\brent\b|real\s*estate|عقار/, 'إيجار', 'rent'],
+    // كهرباء ومياه
+    [/saudi\s*electric|\bsec\b|الكهرباء|كهرباء/, 'الكهرباء', 'utilities'], [/\bnwc\b|المياه|مياه/, 'المياه', 'utilities'], [/غاز|gas\s*co/, 'الغاز', 'utilities'],
+    // اتصالات
+    [/stc\s*pay|stc\s*bank|urpay/, 'محفظة رقمية', 'transfer'],
+    [/\bstc\b|اس\s*تي\s*سي|الاتصالات\s*السعودية/, 'STC', 'telecom'], [/mobily|موبايلي/, 'موبايلي', 'telecom'], [/\bzain\b|زين/, 'زين', 'telecom'],
+    [/salam\s*mobile|سلام/, 'سلام', 'telecom'], [/virgin\s*mobile|فيرجن\s*موبايل/, 'فيرجن موبايل', 'telecom'], [/lebara|ليبارا/, 'ليبارا', 'telecom'],
+    // اشتراكات
+    [/netflix|نتفلكس/, 'نتفلكس', 'subscriptions'], [/shahid|شاهد/, 'شاهد', 'subscriptions'], [/\bosn\b/, 'OSN+', 'subscriptions'],
+    [/youtube|يوتيوب/, 'يوتيوب', 'subscriptions'], [/spotify|سبوتيفاي/, 'سبوتيفاي', 'subscriptions'], [/anghami|انغامي/, 'أنغامي', 'subscriptions'],
+    [/apple\.com|itunes|icloud/, 'Apple', 'subscriptions'], [/google\s*\*|google\s*play|google\s*one/, 'Google', 'subscriptions'],
+    [/chatgpt|openai/, 'ChatGPT', 'subscriptions'], [/anthropic|claude\.ai/, 'Claude', 'subscriptions'], [/canva/, 'Canva', 'subscriptions'],
+    [/adobe|ادوبي/, 'Adobe', 'subscriptions'], [/capcut/, 'CapCut', 'subscriptions'], [/microsoft|msft/, 'Microsoft', 'subscriptions'],
+    [/disney|ديزني/, 'ديزني+', 'subscriptions'], [/starz|ستارز/, 'STARZPLAY', 'subscriptions'], [/playstation|بلايستيشن|\bpsn\b/, 'PlayStation', 'subscriptions'],
+    // تسوق أونلاين
+    [/amazon|امازون/, 'أمازون', 'online'], [/\bnoon\b|نون/, 'نون', 'online'], [/aliexpress/, 'AliExpress', 'online'], [/temu|تيمو/, 'Temu', 'online'],
+    [/shein|شي\s*ان/, 'شي إن', 'clothes'], [/namshi|نمشي/, 'نمشي', 'clothes'], [/trendyol|ترينديول/, 'Trendyol', 'clothes'],
+    // ملابس
+    [/zara|زارا/, 'زارا', 'clothes'], [/h\s*&\s*m|اتش\s*اند\s*ام/, 'H&M', 'clothes'], [/centrepoint|centerpoint|سنتربوينت/, 'سنتربوينت', 'clothes'],
+    [/\bmax\b|ماكس/, 'ماكس', 'clothes'], [/redtag|red\s*tag|ريدتاغ/, 'ريدتاغ', 'clothes'], [/waikiki|وايكيكي/, 'LC Waikiki', 'clothes'],
+    [/nike|نايكي/, 'نايكي', 'clothes'], [/adidas|اديداس/, 'أديداس', 'clothes'], [/splash|سبلاش/, 'سبلاش', 'clothes'], [/shoe|احذية/, 'أحذية', 'clothes'],
+    // إلكترونيات
+    [/jarir|جرير/, 'جرير', 'electronics'], [/extra|اكسترا/, 'إكسترا', 'electronics'], [/apple\s*store|apple\s*riyadh/, 'Apple Store', 'electronics'],
+    [/samsung|سامسونج/, 'سامسونج', 'electronics'], [/virgin\s*megastore/, 'فيرجن ميجاستور', 'electronics'], [/vivo|فيفو/, 'vivo', 'electronics'],
+    // البيت
+    [/ikea|ايكيا/, 'ايكيا', 'home'], [/home\s*centre|home\s*center|هوم\s*سنتر/, 'هوم سنتر', 'home'], [/saco|ساكو/, 'ساكو', 'home'],
+    [/abyat|ابيات/, 'أبيات', 'home'], [/pan\s*home|بان\s*هوم/, 'بان هوم', 'home'], [/home\s*box|هوم\s*بوكس/, 'هوم بوكس', 'home'], [/\bace\b/, 'ACE', 'home'],
+    // صحة
+    [/nahdi|النهدي/, 'صيدلية النهدي', 'health'], [/aldawaa|al\s*dawaa|الدواء/, 'صيدلية الدواء', 'health'], [/whites|وايتس/, 'صيدلية وايتس', 'health'],
+    [/habib|الحبيب/, 'د. سليمان الحبيب', 'health'], [/mouwasat|المواساة/, 'المواساة', 'health'], [/bupa|بوبا/, 'بوبا', 'health'], [/tawuniya|التعاونية/, 'التعاونية', 'health'],
+    // عناية شخصية
+    [/salon|صالون|barber|حلاق|spa\b|سبا/, 'صالون / حلاق', 'personal'], [/perfume|عطور|arabian\s*oud|العربية\s*للعود|abdul\s*samad|عبدالصمد/, 'عطور', 'personal'],
+    // رسوم حكومية
+    [/absher|ابشر/, 'أبشر', 'government'], [/muqeem|مقيم/, 'مقيم', 'government'], [/jawazat|الجوازات/, 'الجوازات', 'government'],
+    [/balady|بلدي/, 'بلدي', 'government'], [/gosi|التامينات/, 'التأمينات', 'government'], [/مدفوعات\s*حكومية|government\s*payment|sadad\s*gov/, 'مدفوعات حكومية', 'government'],
+    // أقساط
+    [/tabby|تابي/, 'تابي', 'installments'], [/tamara|تمارا/, 'تمارا', 'installments'], [/emkan|امكان/, 'إمكان', 'installments'],
+    // صدقات
+    [/ehsan|احسان/, 'منصة إحسان', 'charity'], [/جود\s*الاسكان|jood/, 'جود الإسكان', 'charity'], [/charity|donation|تبرع|جمعية|صدقة|زكاة|zakat/, 'تبرعات وصدقات', 'charity'],
+    // سفر
+    [/saudia|السعودية\s*للطيران/, 'الخطوط السعودية', 'travel'], [/flynas|طيران\s*ناس/, 'طيران ناس', 'travel'], [/flyadeal|طيران\s*اديل/, 'طيران أديل', 'travel'],
+    [/booking\.com|بوكينج/, 'Booking', 'travel'], [/agoda|اجودا/, 'أجودا', 'travel'], [/airbnb/, 'Airbnb', 'travel'], [/almosafer|المسافر/, 'المسافر', 'travel'],
+    // ترفيه
+    [/\bvox\b/, 'VOX Cinemas', 'entertainment'], [/muvi|موفي/, 'موفي سينما', 'entertainment'], [/\bamc\b/, 'AMC', 'entertainment'],
+    [/webook|ويبوك/, 'ويبوك', 'entertainment'], [/boulevard|بوليفارد/, 'بوليفارد', 'entertainment'],
+    // تعليم
+    [/udemy/, 'Udemy', 'education'], [/coursera/, 'Coursera', 'education'], [/مدارس|school/, 'مدارس', 'education']
+  ];
+
+  // كلمات عامة لو المتجر مش معروف
+  var CATEGORY_KEYWORDS = [
+    ['groceries', /(supermarket|super\s*market|hyper|سوبر\s*ماركت|هايبر|بقالة|تموينات|grocery|market|ماركت|اسواق|خضار|مخبز|bakery|لحوم|ملحمة|butcher|دواجن)/],
+    ['food', /(restaurant|مطعم|مطاعم|cafe|caf[eé]|coffee|كافيه|كوفي|قهوة|burger|برجر|pizza|بيتزا|shawarma|شاورما|grill|مشويات|كباب|sweets|حلويات|juice|عصير|بوفيه|food|فول|مندي|بخاري)/],
+    ['car', /(petrol|fuel|وقود|بنزين|محطة|station|auto|سيارات|ورشة|workshop|قطع\s*غيار|spare\s*parts|زيوت|oil\s*change|car\s*care|تشليح|سمكرة|ميكانيكا|تظليل)/],
+    ['transport', /(taxi|تاكسي|ride|توصيل\s*ركاب|bus|باص)/],
+    ['rent', /(rent|ايجار|إيجار|عقار|سكن|شقة)/],
+    ['utilities', /(electric|كهرباء|water|مياه|gas|غاز)/],
+    ['telecom', /(telecom|اتصالات|mobile|جوال|internet|انترنت|fiber|فايبر|data|باقة|recharge|شحن\s*رصيد)/],
+    ['health', /(pharmac|صيدلي|hospital|مستشفى|clinic|عيادة|مجمع\s*طبي|medical|طبي|dental|اسنان|lab\b|مختبر|optic|نظارات|تحاليل)/],
+    ['education', /(university|جامعة|كلية|college|academy|اكاديمية|course|دورة|book|مكتبة|كتب|library|قرطاسية|stationery|tuition|رسوم\s*دراسية)/],
+    ['clothes', /(fashion|ازياء|clothing|ملابس|boutique|بوتيك|عبايات|abaya|tailor|خياط)/],
+    ['electronics', /(electronic|الكترونيات|mobile\s*shop|جوالات|computer|كمبيوتر)/],
+    ['home', /(furniture|اثاث|مفروشات|home|منزل|ادوات\s*منزلية|سباكة|كهربائيات|hardware|عدد)/],
+    ['personal', /(salon|صالون|حلاق|barber|cosmetic|تجميل|makeup|ميكب|عطر|perfume)/],
+    ['entertainment', /(cinema|سينما|ticket|تذاكر|park|ملاهي|games|العاب|bowling|ترفيه)/],
+    ['travel', /(hotel|فندق|فنادق|airline|طيران|airport|مطار|travel|سفر|سياحة|تاشيرة|visa\s*fee)/],
+    ['government', /(حكومي|government|رسوم|fees|غرامة|مخالفة)/],
+    ['charity', /(صدقة|تبرع|زكاة|charity|donat)/]
+  ];
+
+  var AR_LETTER = /[\u0621-\u064a]/;
+  function lowerNorm(s) { return normalize(s || '').toLowerCase(); }
+
+  function brandOf(merchant) {
+    var m = lowerNorm(merchant);
+    if (!m) return null;
+    for (var i = 0; i < BRANDS.length; i++) {
+      var re = new RegExp(BRANDS[i][0].source, 'g'), x;
+      while ((x = re.exec(m))) {
+        if (!x[0]) { re.lastIndex++; continue; }
+        // الكلمات العربية لازم تكون كلمة كاملة (عشان "عبدالكريم" ما تبقاش "كريم")
+        if (/[\u0621-\u064a]/.test(x[0])) {
+          var bf = m.charAt(x.index - 1), af = m.charAt(x.index + x[0].length);
+          if (AR_LETTER.test(bf) || AR_LETTER.test(af)) continue;
+        }
+        return { name: BRANDS[i][1], cat: BRANDS[i][2] };
+      }
+    }
+    return null;
+  }
+
+  // اسم موحّد للمتجر: المعروف بالاسم العربي، والباقي بعد تنظيف أرقام الفروع والمدينة
+  function storeName(merchant) {
+    var b = brandOf(merchant);
+    if (b) return b.name;
+    var s = normalize(merchant || '')
+      .replace(/https?:\/\/|www\./gi, '')
+      .replace(/\.(com|sa|net)\b.*$/i, '')
+      .replace(/[#*]+\s*\d*/g, ' ')
+      .replace(/\b\d{2,}\b/g, ' ')
+      .replace(/\b(llc|co|ltd|est|inc|company|trading|branch|br|ksa|sa|sau|riyadh|riyad|jeddah|dammam|khobar|makkah|madinah|olaya|branch\s*\d*)\b\.?/gi, ' ')
+      .replace(/(شركة|مؤسسة|فرع|الرياض|جدة|الدمام)/g, ' ')
+      .replace(/[_\-–|]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+    return s || String(merchant || '').trim();
+  }
 
   function autoCategory(tx) {
-    var hay = normalize((tx.merchant || '') + ' ' + (tx.kind || '') + ' ' + (tx.note || ''));
+    var hay = lowerNorm((tx.merchant || '') + ' ' + (tx.note || ''));
     if (tx.type === 'income') {
-      if (/راتب|salary|payroll/i.test(hay)) return 'salary';
-      if (/استرداد|refund|reversal/i.test(hay)) return 'refund';
+      if (/راتب|salary|payroll/.test(hay + ' ' + lowerNorm(tx.kind))) return 'salary';
+      if (/استرداد|refund|reversal/.test(hay + ' ' + lowerNorm(tx.kind))) return 'refund';
       return 'other_income';
     }
     if (tx.kind === 'سحب نقدي') return 'cash';
-    var order = ['food', 'groceries', 'transport', 'health', 'entertainment', 'travel', 'shopping', 'education', 'bills', 'cash', 'transfer'];
-    for (var i = 0; i < order.length; i++) if (CATEGORY_KEYWORDS[order[i]].test(hay)) return order[i];
-    if (tx.kind === 'سداد') return 'bills';
+    var b = brandOf(tx.merchant);
+    if (b) return b.cat;
+    for (var i = 0; i < CATEGORY_KEYWORDS.length; i++) if (CATEGORY_KEYWORDS[i][1].test(hay)) return CATEGORY_KEYWORDS[i][0];
+    if (tx.kind === 'سداد') return 'utilities';
     if (tx.kind === 'تحويل') return 'transfer';
     return 'other';
   }
 
-  // مفتاح ثابت للتاجر عشان نكشف المتكرر ونحفظ قواعد التصنيف
+  // مفتاح ثابت للمتجر (لتجميع كل الفروع والصيغ وكشف المتكرر وحفظ قواعد الفئات)
   function merchantKey(m) {
-    return normalize(m || '').toLowerCase()
-      .replace(/[^a-zء-ي]+/g, ' ')
-      .replace(/\b(llc|co|ltd|est|company|شركة|مؤسسة|ksa|sa|riyadh|الرياض|branch|فرع)\b/g, ' ')
-      .replace(/\s+/g, ' ').trim().split(' ').slice(0, 3).join(' ');
+    return lowerNorm(storeName(m))
+      .replace(/[^a-z0-9&ء-ي]+/g, ' ')
+      .replace(/\s+/g, ' ').trim();
   }
 
   function hash(str) {
@@ -245,7 +366,7 @@
     return (h >>> 0).toString(36);
   }
 
-  var api = { parse: parse, normalize: normalize, autoCategory: autoCategory, merchantKey: merchantKey, hash: hash, bankName: bankName, FX: FX };
+  var api = { parse: parse, normalize: normalize, autoCategory: autoCategory, merchantKey: merchantKey, storeName: storeName, brandOf: brandOf, hash: hash, bankName: bankName, FX: FX };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.SmsParser = api;
 })(typeof window !== 'undefined' ? window : this);
