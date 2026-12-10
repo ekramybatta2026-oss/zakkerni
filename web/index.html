@@ -601,8 +601,8 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-sp{position:absolute;inset:0;background:var(--qbg)}
 [data-theme="dark"] .q-sp{background:#1B1524}
 .q-lines.q-sub{inset:auto;top:0;bottom:0;width:50%}
-.q-sub.r{right:0;padding-right:8px;padding-left:14px}.q-sub.l{left:0;padding-left:8px;padding-right:14px}
-.q-sp::after{content:"";position:absolute;top:1%;bottom:1%;left:calc(50% - 7px);width:14px;background:linear-gradient(to right,rgba(70,50,25,0),rgba(70,50,25,.18) 50%,rgba(70,50,25,0));pointer-events:none}
+.q-sub.r{right:0;padding-right:10px;padding-left:24px}.q-sub.l{left:0;padding-left:10px;padding-right:24px}
+.q-sp::after{content:"";position:absolute;top:1%;bottom:1%;left:calc(50% - 9px);width:18px;background:linear-gradient(to right,rgba(70,50,25,0),rgba(70,50,25,.18) 50%,rgba(70,50,25,0));pointer-events:none}
 [data-theme="dark"] .q-sp::after{background:linear-gradient(to right,rgba(0,0,0,0),rgba(0,0,0,.45) 50%,rgba(0,0,0,0))}
 .q-frame.q-spread{padding:4px 8px}.q-frame.q-spread .q-stack,.q-frame.q-spread .q-spine{display:none}
 .q-lines.q-land{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;padding-top:6px;padding-bottom:96px}
@@ -2681,8 +2681,23 @@ function qFit(el, box, count, force) {
   const H = el.clientHeight, rows = 15;
   const lh = Math.max(18, H / rows);
   box.style.setProperty('--lh', lh + 'px');
-  const fs = Math.min(byW, lh * 0.72, open ? 34 : 44);
+  const fs = Math.min(byW, lh * (force ? 0.66 : 0.72), open ? 34 : 44);
   box.style.fontSize = fs + 'px'; centre(fs);
+  if (force) qNoOverflow(box, fs, centre);
+}
+/* facing pages: make sure no line spills past its page edge into the gutter / the other page */
+function qNoOverflow(box, fs, centre) {
+  for (let k = 0; k < 4; k++) {
+    let worst = 1;
+    box.querySelectorAll('.ql:not(.qh)').forEach(l => {
+      const r = l.getBoundingClientRect(), c = [...l.children]; if (!c.length || !r.width) return;
+      let a = Infinity, b = -Infinity; c.forEach(x => { const q = x.getBoundingClientRect(); a = Math.min(a, q.left); b = Math.max(b, q.right); });
+      if (b - a > r.width + 0.5) worst = Math.min(worst, r.width / (b - a));
+    });
+    if (worst >= 1) break;
+    fs *= worst * 0.985; box.style.fontSize = fs + 'px';
+  }
+  centre(fs);
 }
 let qLastWH = '', qRelaying = false;
 window.addEventListener('resize', () => {
