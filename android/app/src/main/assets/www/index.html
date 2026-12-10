@@ -598,6 +598,13 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-frame{padding-right:22px}.q-frame.q-even{padding-right:8px;padding-left:22px}
 [data-theme="dark"] .q-stack{--pl:rgba(230,210,255,.22);--ps:rgba(0,0,0,.6);--pb:#1B1524}
 [data-theme="dark"] .q-spine{background:linear-gradient(to right,rgba(0,0,0,.45),transparent)}[data-theme="dark"] .q-frame.q-even .q-spine{background:linear-gradient(to left,rgba(0,0,0,.45),transparent)}
+.q-sp{position:absolute;inset:0;background:var(--qbg)}
+[data-theme="dark"] .q-sp{background:#1B1524}
+.q-lines.q-sub{inset:auto;top:0;bottom:0;width:50%}
+.q-sub.r{right:0;padding-right:8px;padding-left:14px}.q-sub.l{left:0;padding-left:8px;padding-right:14px}
+.q-sp::after{content:"";position:absolute;top:1%;bottom:1%;left:calc(50% - 7px);width:14px;background:linear-gradient(to right,rgba(70,50,25,0),rgba(70,50,25,.18) 50%,rgba(70,50,25,0));pointer-events:none}
+[data-theme="dark"] .q-sp::after{background:linear-gradient(to right,rgba(0,0,0,0),rgba(0,0,0,.45) 50%,rgba(0,0,0,0))}
+.q-frame.q-spread{padding:4px 8px}.q-frame.q-spread .q-stack,.q-frame.q-spread .q-spine{display:none}
 .q-lines.q-land{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;padding-top:6px;padding-bottom:96px}
 .q-lines.q-land .qr{flex:none}
 .q-lines.q-open{padding:22px 22px}
@@ -1180,6 +1187,7 @@ function go(view, push = true) {
   if (QAPP) view = 'quran';
   rollDay();
   current = view;
+  qKeepApply();
   document.body.classList.remove('sec');
   const wasQ = document.body.classList.contains('qfull');
   document.body.classList.toggle('qfull', view === 'quran');
@@ -2382,7 +2390,9 @@ function renderQuran() {
       <div class="qset">${[['marks', 'العلامات', 'bookmark', 'الصفحات والآيات المحفوظة'], ['khatma', 'الختمة', 'done-all', 'وِرد الختمة والتقدّم'], ['theme', 'الألوان', 'palette', 'لون صفحات المصحف']].map(([k, l, i, d]) => `<button data-k="${k}">${ico(i)}<span><b>${l}</b><small>${d}</small></span>${ico('chev-l')}</button>`).join('')}
       <div class="qset-sp"><span>${ico('play')}<b>سرعة التمرير التلقائي</b><small>في الوضع الأفقي</small></span><button class="pb sm" data-sp="-">−</button><b id="qSpV">${nd(qSpeed())}</b><button class="pb sm" data-sp="+">+</button></div>
       <button data-k="taj">${ico('book')}<span><b>مصحف التجويد</b><small>${S.qtajweed ? 'ملوّن بأحكام التجويد' : 'المصحف العادي بدون ألوان'}</small></span><i class="switch ${S.qtajweed ? 'on' : ''}"></i></button>
-      <button data-k="dark">${ico('moon')}<span><b>الوضع الليلي للمصحف</b><small>${S.qdark ? 'يتبع الوضع الليلي للتطبيق' : 'المصحف بألوان النهار دائمًا'}</small></span><i class="switch ${S.qdark ? 'on' : ''}"></i></button></div></div>`;
+      <button data-k="dark">${ico('moon')}<span><b>الوضع الليلي للمصحف</b><small>${S.qdark ? 'يتبع الوضع الليلي للتطبيق' : 'المصحف بألوان النهار دائمًا'}</small></span><i class="switch ${S.qdark ? 'on' : ''}"></i></button>
+      <button data-k="spread">${ico('book')}<span><b>صفحتان متجاورتان (للتابلت)</b><small>${S.qspread ? 'صفحتان كالمصحف في الوضع الأفقي' : 'صفحة واحدة بعرض الشاشة'}</small></span><i class="switch ${S.qspread ? 'on' : ''}"></i></button>
+      <button data-k="keep">${ico('sun')}<span><b>إبقاء الشاشة مضاءة</b><small>${S.qkeepon !== false ? 'لا تنطفئ الشاشة أثناء القراءة' : 'تنطفئ حسب إعدادات الجوال'}</small></span><i class="switch ${S.qkeepon !== false ? 'on' : ''}"></i></button></div></div>`;
     $('#qSheet').classList.add('show');
     $('#qsX').onclick = () => $('#qSheet').classList.remove('show');
     $('#qSheet').querySelectorAll('[data-sp]').forEach(x => x.onclick = () => { S.qspeed = Math.max(1, Math.min(10, qSpeed() + (x.dataset.sp === '+' ? 1 : -1))); save(); $('#qSpV').textContent = nd(qSpeed()); if (qAutoOn) qAutoUi(); });
@@ -2391,7 +2401,15 @@ function renderQuran() {
       b.querySelector('.switch').classList.toggle('on', !!S.qtajweed); b.querySelector('small').textContent = S.qtajweed ? 'ملوّن بأحكام التجويد' : 'المصحف العادي بدون ألوان';
       if (S.qtajweed) toast('جارٍ تجهيز مصحف التجويد…');
       qCache.forEach(x => x.remove()); qCache.clear(); qCur = null; qShow(S.qpage || 1);
-    } else if (k === 'dark') { S.qdark = !S.qdark; save(); applySettings(); b.querySelector('.switch').classList.toggle('on', !!S.qdark); b.querySelector('small').textContent = S.qdark ? 'يتبع الوضع الليلي للتطبيق' : 'المصحف بألوان النهار دائمًا'; try { AndroidBridge.setImmersive(true, document.documentElement.dataset.theme === 'dark' ? '#1B1524' : qBg()); } catch (e) {} } else if (k === 'theme') qThemePick(); else { $('#qSheet').classList.remove('show'); qPanel(k); } });
+    } else if (k === 'dark') { S.qdark = !S.qdark; save(); applySettings(); b.querySelector('.switch').classList.toggle('on', !!S.qdark); b.querySelector('small').textContent = S.qdark ? 'يتبع الوضع الليلي للتطبيق' : 'المصحف بألوان النهار دائمًا'; try { AndroidBridge.setImmersive(true, document.documentElement.dataset.theme === 'dark' ? '#1B1524' : qBg()); } catch (e) {} } else if (k === 'spread') {
+      S.qspread = !S.qspread; save();
+      b.querySelector('.switch').classList.toggle('on', !!S.qspread); b.querySelector('small').textContent = S.qspread ? 'صفحتان كالمصحف في الوضع الأفقي' : 'صفحة واحدة بعرض الشاشة';
+      if (!(Math.min(innerWidth, innerHeight) >= 600)) toast('يظهر أثره على التابلت في الوضع الأفقي');
+      qCache.forEach(x => x.remove()); qCache.clear(); qCur = null; qShow(S.qpage || 1);
+    } else if (k === 'keep') {
+      S.qkeepon = S.qkeepon === false; save(); qKeepApply();
+      b.querySelector('.switch').classList.toggle('on', S.qkeepon !== false); b.querySelector('small').textContent = S.qkeepon !== false ? 'لا تنطفئ الشاشة أثناء القراءة' : 'تنطفئ حسب إعدادات الجوال';
+    } else if (k === 'theme') qThemePick(); else { $('#qSheet').classList.remove('show'); qPanel(k); } });
   };
   $('#qShareP').onclick = () => {
     const p = S.qpage || 1;
@@ -2421,7 +2439,7 @@ function renderQuran() {
     if (!qTouch || !qCur) return; const t = e.touches[0], dx = t.clientX - qTouch[0], dy = t.clientY - qTouch[1];
     if (qTouch[2] === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) qTouch[2] = Math.abs(dx) > Math.abs(dy);
     if (!qTouch[2]) return;
-    const p = S.qpage || 1, np = p + (dx > 0 ? 1 : -1), W = $('#qPage').clientWidth;
+    const p = S.qpage || 1, np = p + (dx > 0 ? 1 : -1) * qStep(), W = $('#qPage').clientWidth;
     const nb = qCache.get(np) || null, edge = np < 1 || np > 604 || !nb;
     qDragX = edge ? dx * 0.25 : dx;
     if (qNb && qNb !== nb) { qNb.style.transition = 'none'; qNb.style.transform = 'translateX(200%)'; }
@@ -2434,7 +2452,7 @@ function renderQuran() {
     if (!horiz) { qDragX = 0; return; }
     qTouchEnd = Date.now();
     e.preventDefault();
-    const dx = qDragX, p = S.qpage || 1, dir = dx > 0 ? 1 : -1, np = p + dir, W = $('#qPage').clientWidth;
+    const dx = qDragX, p = S.qpage || 1, dir = dx > 0 ? 1 : -1, np = p + dir * qStep(), W = $('#qPage').clientWidth;
     if (qNb && Math.abs(dx) > W * 0.18) { qNb = null; qShow(np, -1, dir); return; }
     qDragX = 0;
     if (qCur) qSlide(qCur, 0);
@@ -2485,6 +2503,7 @@ function qAutoPeek() {   // show the speed control, then hide it 5 s after the l
 }
 document.addEventListener('click', (e) => { if (qAutoOn && current === 'quran' && !e.target.closest('#qAutoCtl')) qAutoPeek(); }, true);
 function qAutoStart() {
+  if (qSpreadOn()) { toast('التمرير التلقائي يعمل مع صفحة واحدة، غيّرها من الإعدادات'); return; }
   if (!document.body.classList.contains('q-landmode')) { toast('أدر الجوال للوضع الأفقي لتشغيل التمرير'); return; }
   qAutoOn = true; qAutoLast = 0; qAutoAcc = 0; qAutoWait = 0;
   try { AndroidBridge.keepScreenOn && AndroidBridge.keepScreenOn(true); } catch (e) {}
@@ -2493,7 +2512,7 @@ function qAutoStart() {
 }
 function qAutoStop() {
   qAutoOn = false; cancelAnimationFrame(qAutoRaf);
-  try { AndroidBridge.keepScreenOn && AndroidBridge.keepScreenOn(false); } catch (e) {}
+  qKeepApply();
   qAutoUi();
 }
 async function qAutoStep(ts) {
@@ -2519,15 +2538,16 @@ async function qAutoStep(ts) {
 }
 async function qShow(n, hv = -1, dir = 0) {
   if (!Q) return;
-  n = Math.max(1, Math.min(604, n)); S.qpage = n;
+  n = qBase(Math.max(1, Math.min(604, n))); S.qpage = n;
+  const spread = qSpreadOn();
   const K = S.khatma; if (K && n === K.done + 1) K.done = n;   // reading in order advances the khatma
   save();
   const el = $('#qPage'); if (!el) return;
   const [fi, lines] = Q.pg[n - 1], fam = QF(fi);
-  $('#qNum').textContent = nd(n);
+  $('#qNum').textContent = spread ? nd(n) + ' – ' + nd(n + 1) : nd(n);
   { const sk = $('#qSeek'); if (sk && !sk.dataset.drag) { sk.value = n; sk.style.setProperty('--p', ((n - 1) / 6.03) + '%'); } }
-  const ft = document.querySelector('.q-ft'); if (ft) ft.classList.toggle('left', n % 2 === 0);
-  const fr = $('#qFrame'); if (fr) fr.classList.toggle('q-even', n % 2 === 0);   // odd = right-hand page, even = left-hand page
+  const ft = document.querySelector('.q-ft'); if (ft) ft.classList.toggle('left', !spread && n % 2 === 0);
+  const fr = $('#qFrame'); if (fr) { fr.classList.toggle('q-even', !spread && n % 2 === 0); fr.classList.toggle('q-spread', spread); }   // odd = right-hand page, even = left-hand page
   const firstRun = (lines.find(l => l[0] === 2) || [0, '', [[-1]]])[2].find(r => r[0] >= 0);
   const firstV = firstRun ? firstRun[0] : -1;
   const sura = firstV >= 0 ? vKey(firstV)[0] : (lines.find(l => l[0] === 0) || [0, 1])[1];
@@ -2559,8 +2579,9 @@ async function qShow(n, hv = -1, dir = 0) {
   if (hv >= 0) qSelect(hv, false);
   clearTimeout(qPre);
   qPre = setTimeout(() => {   // keep the neighbours ready so swipes start instantly
-    for (const [k, v] of qCache) if (Math.abs(k - n) > 1) { v.remove(); qCache.delete(k); }
-    [n + 1, n - 1].forEach(k => { if (k >= 1 && k <= 604) qBuild(k).catch(() => {}); });
+    const st = qStep();
+    for (const [k, v] of qCache) if (Math.abs(k - n) > st) { v.remove(); qCache.delete(k); }
+    [n + st, n - st].forEach(k => { if (k >= 1 && k <= 604) qBuild(k).catch(() => {}); });
   }, Math.max(380, qNoPrebuild - Date.now()));
 }
 function qSlide(box, x) {
@@ -2587,8 +2608,38 @@ function qHtml(n) {
     return `<div class="qr"><div class="qm">${note}</div>${body}</div>`;
   }).join('');
 }
+/* tablet: two facing pages like the printed mushaf (right = odd page) instead of one page across the width */
+const qSpreadOn = () => !!S.qspread && Math.min(innerWidth, innerHeight) >= 600 && innerWidth > innerHeight * 1.15;
+const qBase = (n) => qSpreadOn() ? (n % 2 ? n : n - 1) : n;
+const qStep = () => qSpreadOn() ? 2 : 1;
+let qWake = null;
+function qKeepApply() {   // keep the screen on while reading the mushaf
+  try {
+    const on = (current === 'quran' && S.qkeepon !== false) || (typeof qAutoOn !== 'undefined' && qAutoOn);
+    try { AndroidBridge.keepScreenOn && AndroidBridge.keepScreenOn(!!on); } catch (e) {}
+    if (!NATIVE && navigator.wakeLock) {
+      if (on && !qWake) navigator.wakeLock.request('screen').then(w => { qWake = w; w.addEventListener('release', () => { qWake = null; }); }).catch(() => {});
+      else if (!on && qWake) { qWake.release().catch(() => {}); qWake = null; }
+    }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) qKeepApply(); });
 async function qBuild(n) {
+  n = qBase(n);
   if (qCache.has(n)) return qCache.get(n);
+  if (qSpreadOn()) {
+    const pair = [n, n + 1];
+    await Promise.all([...pair.map(k => qPageFont(Q.pg[k - 1][0])), qHeadFont(), ...pair.map(k => qTajPrep(k))]);
+    const el0 = $('#qPage'); if (!el0) return null;
+    if (qCache.has(n)) return qCache.get(n);
+    const sp = document.createElement('div');
+    sp.className = 'q-sp'; sp.dataset.n = n; sp.style.transform = 'translateX(200%)';
+    pair.forEach((k, i) => { const sub = document.createElement('div'); sub.className = 'q-lines q-sub ' + (i ? 'l' : 'r') + (k <= 2 ? ' q-open' : ''); sub.dataset.n = k; sub.innerHTML = qHtml(k); sp.appendChild(sub); });
+    el0.appendChild(sp);
+    sp.querySelectorAll('.q-sub').forEach(sub => qFit(el0, sub, Q.pg[+sub.dataset.n - 1][1].length, true));
+    qCache.set(n, sp);
+    return sp;
+  }
   const [fi, lines] = Q.pg[n - 1];
   await Promise.all([qPageFont(fi), qHeadFont(), qTajPrep(n)]);
   const el = $('#qPage'); if (!el) return null;
@@ -2603,9 +2654,9 @@ async function qBuild(n) {
   qCache.set(n, box);
   return box;
 }
-function qFit(el, box, count) {
+function qFit(el, box, count, force) {
   const open = box.classList.contains('q-open');
-  const land = el.clientWidth > el.clientHeight * 1.15;   // phone turned sideways: fit by width, scroll vertically
+  const land = !force && el.clientWidth > el.clientHeight * 1.15;   // phone turned sideways: fit by width, scroll vertically
   box.classList.toggle('q-land', land);
   document.body.classList.toggle('q-landmode', land);
   if (!land && qAutoOn) qAutoStop();
