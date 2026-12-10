@@ -1373,7 +1373,7 @@ function bindSectionPlayer(key) {
 function playPage(page) {
   while (page && !ZIKR_AUDIO[page.querySelector('.zcard').dataset.id]) page = page.nextElementSibling;
   if (!page) { chain = null; syncSay(); toast('انتهى التسجيل، تقبّل الله'); return; }
-  goPage(page);
+  autoNav = true; goPage(page); autoNav = false;
   const id = page.querySelector('.zcard').dataset.id;
   playZikr(id);
 }
@@ -1410,10 +1410,22 @@ let PG = null; // { zl, track, pages, i }
 function showPage(i, animate = true) {
   if (!PG) return;
   i = Math.max(0, Math.min(i, PG.pages.length - 1));
+  const moved = PG.i !== i;
   PG.i = i;
   PG.track.style.transition = animate ? 'transform .42s cubic-bezier(.2,.8,.2,1)' : 'none';
   PG.track.style.transform = `translate3d(${i * 100}%,0,0)`;
   PG.pages.forEach((p, k) => p.classList.toggle('cur', k === i));
+  if (moved && !autoNav) followAudio(PG.pages[i]);
+}
+let autoNav = false;
+/* while a recording is playing, moving to another zikr (swipe or auto-advance) makes the recording follow it */
+function followAudio(page) {
+  try {
+    if (!page || !(zPlaying || chain) || zAudio.paused) return;
+    const card = page.querySelector('.zcard'); if (!card) return;
+    const id = card.dataset.id;
+    if (ZIKR_AUDIO[id]) playZikr(id); else { zAudio.pause(); zPlaying = null; syncSay(); }
+  } catch (e) {}
 }
 function setupPager(root, startIndex) {
   const zl = root.querySelector('#zl'); if (!zl) { PG = null; return; }

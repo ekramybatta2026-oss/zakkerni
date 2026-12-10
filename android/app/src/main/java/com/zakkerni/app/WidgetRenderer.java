@@ -194,6 +194,10 @@ final class WidgetRenderer {
         int hi = auto ? 0xFFFFFFFF : orangeBg(g.style) ? (dark ? 0xFF7137A8 : 0xFF4A1C78) : (g.style == 6 ? 0xFF7137A8 : dark ? 0xFFC2580C : 0xFFFFB066);
         float f = g.font == 0 ? 0.85f : g.font == 2 ? 1.2f : 1f;
 
+        // the next-prayer widget grows with its size: 0 small, 1 + weather & bigger text, 2 + date and the day's five prayers
+        int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
+        int tier = type != T_NEXT ? 0 : (hh >= 200 && g.wdp >= 120) ? 2 : (hh >= 125 || g.wdp >= 190) ? 1 : 0;
+        float grow = tier == 0 ? 1f : Math.min(1.4f, Math.max(1f, Math.min(g.wdp > 0 ? g.wdp / 140f : 1f, hh > 0 ? hh / 120f : 1f)));
         JSONArray a = AdhanScheduler.list(c);
         long now = System.currentTimeMillis();
         JSONObject n = AdhanScheduler.next(a, now);
@@ -231,7 +235,7 @@ final class WidgetRenderer {
             setText(v, R.id.w_hijri, g.hijri ? hijri(c) : "", sub, 11 * f);
             v.setViewVisibility(R.id.w_hijri, g.hijri ? View.VISIBLE : View.GONE);
         }
-        String wx = (g.weather || type == T_FULL) ? Weather.text(c) : "";
+        String wx = (g.weather || type == T_FULL || tier >= 1) ? Weather.text(c) : "";
         setText(v, R.id.w_weather, wx, main, (type == T_FULL ? 13 : type == T_DAY && g.design != 2 ? 12 : 11) * f);
         v.setViewVisibility(R.id.w_weather, wx.isEmpty() ? View.GONE : View.VISIBLE);
 
@@ -240,10 +244,10 @@ final class WidgetRenderer {
             v.setViewVisibility(R.id.w_cd, View.GONE);
             return v;
         }
-        float bigSize = type == T_NEXT ? 20 : type == T_LIST ? 17 : type == T_FULL ? 17 : 18;
+        float bigSize = (type == T_NEXT ? 20 * grow : type == T_LIST ? 17 : type == T_FULL ? 17 : 18);
         if (type == T_FULL) setText(v, R.id.w_next, (since ? "الصلاة الحالية: " : "الصلاة القادمة: ") + n.optString("n"), main, 14.5f * f);
         else setText(v, R.id.w_next, n.optString("n") + "  " + fmtTime(c, n.optLong("t"), g.fmt), main, bigSize * f);
-        setText(v, R.id.w_cd, since ? sinceText(c, now - n.optLong("t")) : countdown(c, n.optLong("t") - now), hi, (type == T_NEXT ? 15 : type == T_FULL ? 13 : 14) * f);
+        setText(v, R.id.w_cd, since ? sinceText(c, now - n.optLong("t")) : countdown(c, n.optLong("t") - now), hi, (type == T_NEXT ? 15 * grow : type == T_FULL ? 13 : 14) * f);
         v.setViewVisibility(R.id.w_cd, g.cd ? View.VISIBLE : View.GONE);
         if (type == T_FULL) { v.setTextColor(R.id.w_cd, 0xFFFFB066); v.setViewVisibility(R.id.w_cd, View.VISIBLE); }
 
@@ -272,7 +276,13 @@ final class WidgetRenderer {
             if (g.design == 2) setText(v, R.id.w_label, since ? "الصلاة الحالية" : "الصلاة القادمة", sub, 11 * f);
             if (!g.cd && g.design != 2) setText(v, R.id.w_next, n.optString("n") + "  " + fmtTime(c, n.optLong("t"), g.fmt), main, 14 * f);
         }
-        if (type != T_NEXT) {
+        if (type == T_NEXT) {
+            v.setViewVisibility(R.id.w_rows, tier >= 2 ? View.VISIBLE : View.GONE);
+            String greg = tier >= 2 ? digits(c, new java.text.SimpleDateFormat("EEEE d MMMM", new java.util.Locale("ar")).format(new java.util.Date())) : "";
+            setText(v, R.id.w_greg, greg, sub, 11 * f);
+            v.setViewVisibility(R.id.w_greg, tier >= 2 ? View.VISIBLE : View.GONE);
+        }
+        if (type != T_NEXT || tier >= 2) {
             List<JSONObject> day = AdhanScheduler.dayOf(a, n);
             for (int i = 0; i < NAMES.length; i++) {
                 if (i < day.size()) {
@@ -299,7 +309,7 @@ final class WidgetRenderer {
                             v.setInt(TIMES[i], "setBackgroundResource", isNext ? (auto ? R.drawable.w_pill_auto : purplePill ? R.drawable.w_pill_purple : R.drawable.w_pill) : 0);
                         }
                     } else {
-                        float fit = type == T_LIST ? sz : Math.min(sz, Math.min(timeDp, (colDp - 6) / 3.3f));
+                        float fit = (type == T_LIST || type == T_NEXT) ? sz : Math.min(sz, Math.min(timeDp, (colDp - 6) / 3.3f));
                         setText(v, NAMES[i], o.optString("n"), col, fit);
                         setText(v, TIMES[i], fmtTime(c, o.optLong("t"), g.fmt), col, fit);
                     }
