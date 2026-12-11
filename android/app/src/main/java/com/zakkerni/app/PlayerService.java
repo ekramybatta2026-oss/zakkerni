@@ -227,7 +227,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
     void play() {
         if (queue.length == 0) return;
         if (!prepared) { wantPlay = true; if (curId < 0) load(true); return; }
-        if (!requestFocus()) return;
+        if (!requestFocus()) { AdhanLog.add(this, "المشغّل: لم يُمنح تركيز الصوت"); return; }
         try {
             if (Build.VERSION.SDK_INT >= 23 && Math.abs(speed - 1f) > 0.01f) mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(speed));
             mp.setVolume(1f, 1f);
@@ -507,7 +507,20 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
 
     private void postNotification() {
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-        try { if (nm != null) nm.notify(NID, buildNotification()); } catch (SecurityException ignored) { }
+        try { if (nm != null) nm.notify(NID, buildNotification()); }
+        catch (Throwable e) { AdhanLog.add(this, "المشغّل: فشل نشر الإشعار — " + e); }
+        diag(nm);
+    }
+
+    private boolean diagDone = false;
+    private void diag(NotificationManager nm) {   // once per service run: why would the media card be missing?
+        if (diagDone || nm == null) return;
+        diagDone = true;
+        try {
+            String ch = "?";
+            if (Build.VERSION.SDK_INT >= 26) { NotificationChannel c = nm.getNotificationChannel(CH); ch = c == null ? "غير موجودة" : "أهمية " + c.getImportance(); }
+            AdhanLog.add(this, "المشغّل: الإشعارات " + (nm.areNotificationsEnabled() ? "مفعّلة" : "مغلقة للتطبيق") + " — القناة: " + ch + " — الجلسة " + (ms != null && ms.isActive() ? "نشطة" : "غير نشطة") + " — أندرويد " + Build.VERSION.SDK_INT);
+        } catch (Throwable e) { AdhanLog.add(this, "المشغّل: تشخيص فشل — " + e); }
     }
 
     private void goForeground() {
@@ -516,7 +529,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
             else startForeground(NID, n);
             foreground = true;
-        } catch (Exception ignored) { }
+        } catch (Throwable e) { AdhanLog.add(this, "المشغّل: فشل التشغيل كخدمة أمامية — " + e); }
     }
 
     private void stopFg(boolean remove) {
