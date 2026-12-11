@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Logo Motion</title>
+<style>
+  html,body{margin:0;height:100%;background:#0d0b24;display:flex;align-items:center;justify-content:center}
+  canvas{width:min(100vw,100vh);height:min(100vw,100vh);display:block}
+  #replay{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font:600 14px system-ui;
+    background:#ff7a00;color:#1a1440;border:0;border-radius:999px;padding:10px 22px;cursor:pointer}
+  body.export #replay{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<button id="replay">إعادة التشغيل ↻</button>
+<script>
+const W = 1080, S = W / 1024;           // design in 1024 space (same as the logo file)
+const DURATION = 5.5;
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOutCubic = k => 1 - Math.pow(1 - k, 3);
+const eOutExpo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const eOutBack = (k, s = 1.70158) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
+const eOutBounce = k => {
+  const n = 7.5625, d = 2.75;
+  if (k < 1 / d) return n * k * k;
+  if (k < 2 / d) return n * (k -= 1.5 / d) * k + 0.75;
+  if (k < 2.5 / d) return n * (k -= 2.25 / d) * k + 0.9375;
+  return n * (k -= 2.625 / d) * k + 0.984375;
+};
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+const ORANGE_HI = '#ffa040', ORANGE = '#ff7a00', ORANGE_LO = '#e85d00', ORANGE_SIDE = '#a84000';
+const CX = 512, CY = 560;
+
+// ---------- logo geometry (1024 space) ----------
+// left "ⵎ" block: outer rect with a notch open to the left
+const LEFT  = { x: 160, y: 425, w: 280, h: 225, notch: { x: 160, y: 505, w: 195, h: 60 } };
+const MID   = { x: 467, y: 425, w: 90,  h: 313 };
+const RIGHT = { x: 583, y: 425, w: 280, h: 225, notch: { x: 668, y: 505, w: 195, h: 60 } };
+
+function blockPath(b, open) {           // open: 'left' | 'right' | null
+  const p = new Path2D();
+  const { x, y, w, h } = b;
+  if (!b.notch) { p.rect(x, y, w, h); return p; }
+  const n = b.notch;
+  if (open === 'left') {
+    p.moveTo(x, y); p.lineTo(x + w, y); p.lineTo(x + w, y + h); p.lineTo(x, y + h);
+    p.lineTo(x, n.y + n.h); p.lineTo(n.x + n.w, n.y + n.h); p.lineTo(n.x + n.w, n.y); p.lineTo(x, n.y);
+  } else {
+    p.moveTo(x, y); p.lineTo(x + w, y); p.lineTo(x + w, n.y); p.lineTo(n.x, n.y);
+    p.lineTo(n.x, n.y + n.h); p.lineTo(x + w, n.y + n.h); p.lineTo(x + w, y + h); p.lineTo(x, y + h);
+  }
+  p.closePath(); return p;
+}
+const P_LEFT = blockPath(LEFT, 'left'), P_MID = blockPath(MID), P_RIGHT = blockPath(RIGHT, 'right');
+
+function drawBlock(path, b, glow) {
+  // extruded side
+  ctx.save(); ctx.translate(-6, 7); ctx.fillStyle = ORANGE_SIDE; ctx.fill(path); ctx.restore();
+  // front face
+  const g = ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
+  g.addColorStop(0, ORANGE_HI); g.addColorStop(0.45, ORANGE); g.addColorStop(1, ORANGE_LO);
+  ctx.save();
+  ctx.shadowColor = `rgba(255,120,20,${0.55 * glow})`; ctx.shadowBlur = 40 * glow;
+  ctx.fillStyle = g; ctx.fill(path);
+  ctx.restore();
+  // top-edge highlight
+  ctx.save(); ctx.clip(path);
+  ctx.fillStyle = 'rgba(255,220,170,0.55)'; ctx.fillRect(b.x, b.y, b.w, 4);
+  ctx.restore();
+}
+
+// ---------- static decorations ----------
+const particles = Array.from({ length: 70 }, () => ({
+  x: rnd() * 1024, y: rnd() * 1024, r: 0.8 + rnd() * 2.4, sp: 6 + rnd() * 18,
+  ph: rnd() * 6.28, a: 0.25 + rnd() * 0.5, sq: rnd() < 0.4
+}));
+const streaks = Array.from({ length: 14 }, (_, i) => ({
+  ang: (i / 14) * Math.PI * 2 + rnd() * 0.3, r0: 330 + rnd() * 60, len: 60 + rnd() * 110, w: 1.5 + rnd() * 2.5
+}));
+
+function background(t) {
+  const g = ctx.createRadialGradient(CX, 500, 40, CX, 500, 760);
+  g.addColorStop(0, '#2e2678'); g.addColorStop(0.55, '#1f1a55'); g.addColorStop(1, '#110e30');
+  ctx.fillStyle = g; ctx.fillRect(-40, -40, 1104, 1104);
+  // faint orbit rings
+  ctx.save(); ctx.lineWidth = 2;
+  [[600, 0.08], [470, 0.06]].forEach(([r, a], i) => {
+    ctx.strokeStyle = `rgba(150,120,255,${a * prog(t, 0.2, 1.2)})`;
+    const rot = t * (i ? -0.08 : 0.05);
+    ctx.beginPath(); ctx.arc(CX, CY, r, rot + 2.6, rot + 3.5); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CX, CY, r, rot + 5.7, rot + 6.5); ctx.stroke();
+  });
+  ctx.restore();
+  // particles
+  particles.forEach(p => {
+    const a = p.a * prog(t, 0.1, 1.0) * (0.6 + 0.4 * Math.sin(t * 2 + p.ph));
+    const y = (p.y - t * p.sp + 1024) % 1024, x = p.x + Math.sin(t + p.ph) * 6;
+    ctx.fillStyle = `rgba(170,140,255,${a})`;
+    if (p.sq) ctx.fillRect(x, y, p.r * 2, p.r * 2);
+    else { ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.28); ctx.fill(); }
+  });
+}
+
+function streaksFx(t) {
+  const k = prog(t, 1.55, 2.6); if (k <= 0 || k >= 1) return;
+  const e = eOutCubic(k), fade = 1 - k;
+  ctx.save(); ctx.lineCap = 'round';
+  streaks.forEach(s => {
+    const r1 = s.r0 + e * 120, r2 = r1 + s.len * (0.3 + e);
+    ctx.strokeStyle = `rgba(140,110,255,${0.75 * fade})`; ctx.lineWidth = s.w;
+    ctx.beginPath();
+    ctx.moveTo(CX + Math.cos(s.ang) * r1, CY + Math.sin(s.ang) * r1 * 0.75);
+    ctx.lineTo(CX + Math.cos(s.ang) * r2, CY + Math.sin(s.ang) * r2 * 0.75);
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function shockwave(t) {
+  const k = prog(t, 1.58, 2.3); if (k <= 0 || k >= 1) return;
+  const r = 80 + eOutCubic(k) * 520;
+  ctx.save();
+  ctx.strokeStyle = `rgba(255,170,90,${0.6 * (1 - k)})`; ctx.lineWidth = 10 * (1 - k) + 1;
+  ctx.beginPath(); ctx.ellipse(CX, CY, r, r * 0.7, 0, 0, 6.28); ctx.stroke();
+  ctx.strokeStyle = `rgba(160,130,255,${0.4 * (1 - k)})`; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(CX, CY, r * 0.8, r * 0.56, 0, 0, 6.28); ctx.stroke();
+  ctx.restore();
+}
+
+// audio-wave bars on both sides
+function waveBars(t) {
+  const k = prog(t, 2.2, 3.0); if (k <= 0) return;
+  const reveal = eOutCubic(k);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineWidth = 3;
+  const N = 22;
+  for (let side = -1; side <= 1; side += 2) {
+    for (let i = 0; i < N; i++) {
+      const d = i / N;                         // 0 near logo -> 1 far
+      if (d > reveal) continue;
+      const x = side < 0 ? 150 - i * 6.6 : 875 + i * 6.6;
+      const env = Math.pow(1 - d, 1.4);
+      const osc = 0.55 + 0.45 * Math.abs(Math.sin(t * 7 + i * 0.9 + side) * Math.cos(t * 3.1 + i * 0.37));
+      const h = 8 + 95 * env * osc;
+      ctx.strokeStyle = `rgba(130,100,240,${0.25 + 0.55 * env})`;
+      ctx.beginPath(); ctx.moveTo(x, 515 - h / 2); ctx.lineTo(x, 515 + h / 2); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// microphone
+function mic(t) {
+  const k = prog(t, 1.9, 2.7); if (k <= 0) return;
+  const y = lerp(-120, 0, eOutBounce(k));
+  const mx = 720, my = 335 + y;
+  ctx.save();
+  ctx.translate(mx, my);
+  ctx.shadowColor = 'rgba(255,120,20,0.7)'; ctx.shadowBlur = 18;
+  ctx.fillStyle = ORANGE; ctx.strokeStyle = ORANGE; ctx.lineWidth = 4; ctx.lineCap = 'round';
+  // capsule
+  ctx.beginPath(); ctx.roundRect(-17, -40, 34, 52, 17); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#3a1c00'; ctx.lineWidth = 3;
+  [-26, -18, -10].forEach(yy => { ctx.beginPath(); ctx.moveTo(-8, yy); ctx.lineTo(8, yy); ctx.stroke(); });
+  // holder + stand
+  ctx.strokeStyle = ORANGE; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(0, -6, 26, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 20); ctx.lineTo(0, 46); ctx.moveTo(-12, 46); ctx.lineTo(12, 46); ctx.stroke();
+  // pulsing side waves
+  const wk = prog(t, 2.4, 2.9);
+  if (wk > 0) {
+    for (let j = 0; j < 2; j++) {
+      const pulse = 0.5 + 0.5 * Math.sin(t * 6 - j * 1.2);
+      ctx.globalAlpha = wk * (0.55 + 0.45 * pulse);
+      ctx.lineWidth = 3.5;
+      const off = 38 + j * 13;
+      for (let s = -1; s <= 1; s += 2) {
+        ctx.beginPath(); ctx.moveTo(s * off, -30 + j * 2); ctx.lineTo(s * off, 0 - j * 2); ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// light sweep across the letters
+function shine(t, clipPath) {
+  const k = prog(t, 3.0, 3.8); if (k <= 0 || k >= 1) return;
+  const x = lerp(80, 1000, eOutCubic(k));
+  ctx.save(); ctx.clip(clipPath);
+  ctx.translate(x, 0); ctx.transform(1, 0, -0.35, 1, 0, 0);
+  const g = ctx.createLinearGradient(-60, 0, 60, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.5, 'rgba(255,245,225,0.7)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g; ctx.fillRect(-60, 300, 120, 600);
+  ctx.restore();
+}
+
+// ---------- main render ----------
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, W);
+  ctx.setTransform(S, 0, 0, S, 0, 0);
+
+  // camera shake at impact
+  const sk = prog(t, 1.58, 1.85);
+  if (sk > 0 && sk < 1) {
+    const amp = 9 * (1 - sk);
+    ctx.translate(Math.sin(t * 95) * amp, Math.cos(t * 83) * amp);
+  }
+
+  ctx.globalAlpha = eOutCubic(prog(t, 0, 0.6));
+  background(t);
+  streaksFx(t);
+  shockwave(t);
+  waveBars(t);
+
+  // whole-logo scale: impact pop + soft breathing
+  const pop = t > 1.58 ? Math.sin(prog(t, 1.58, 1.95) * Math.PI) * 0.035 : 0;
+  const breathe = t > 3.8 ? Math.sin((t - 3.8) * 2.2) * 0.008 : 0;
+  const sc = 1 + pop + breathe;
+  ctx.save();
+  ctx.translate(CX, CY); ctx.scale(sc, sc); ctx.translate(-CX, -CY);
+
+  const glow = 0.35 + 0.65 * prog(t, 1.6, 2.4) + (t > 3.8 ? 0.15 * Math.sin((t - 3.8) * 2.2) : 0);
+
+  // middle bar rises from the bottom
+  const km = prog(t, 0.3, 1.0);
+  if (km > 0) {
+    const hgt = MID.h * eOutBack(km, 1.4);
+    ctx.save();
+    if (km < 1) { ctx.beginPath(); ctx.rect(MID.x - 60, MID.y + MID.h - hgt - 4, MID.w + 120, hgt + 80); ctx.clip(); }
+    drawBlock(P_MID, MID, glow);
+    ctx.restore();
+    // energy trail under it
+    if (km < 1) {
+      ctx.fillStyle = `rgba(255,140,40,${0.5 * (1 - km)})`;
+      ctx.fillRect(MID.x + 30, MID.y + MID.h, MID.w - 60, 160 * (1 - km));
+    }
+  }
+
+  // side blocks slide in with motion-blur ghosts
+  const slide = (path, b, dir, a, bEnd) => {
+    const k = prog(t, a, bEnd); if (k <= 0) return;
+    const off = (1 - eOutExpo(k)) * 720 * dir;
+    if (k < 1) {
+      for (let g = 4; g >= 1; g--) {
+        ctx.save(); ctx.globalAlpha *= 0.12 * (1 - k);
+        ctx.translate(off + dir * g * 38 * (1 - k), 0); ctx.fillStyle = ORANGE; ctx.fill(path);
+        ctx.restore();
+      }
+    }
+    ctx.save(); ctx.translate(off, 0); drawBlock(path, b, glow); ctx.restore();
+  };
+  slide(P_LEFT, LEFT, -1, 0.85, 1.6);
+  slide(P_RIGHT, RIGHT, 1, 0.95, 1.6);
+
+  const all = new Path2D(); all.addPath(P_LEFT); all.addPath(P_MID); all.addPath(P_RIGHT);
+  shine(t, all);
+  ctx.restore();
+
+  mic(t);
+
+  // impact flash
+  const fk = prog(t, 1.58, 1.9);
+  if (fk > 0 && fk < 1) {
+    ctx.fillStyle = `rgba(255,220,180,${0.35 * (1 - fk)})`;
+    ctx.fillRect(-20, -20, 1064, 1064);
+  }
+
+  // vignette
+  ctx.globalAlpha = 1;
+  const v = ctx.createRadialGradient(CX, 512, 380, CX, 512, 760);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(5,3,20,0.55)');
+  ctx.fillStyle = v; ctx.fillRect(-20, -20, 1064, 1064);
+
+  // fade-in from black
+  const fin = prog(t, 0, 0.5);
+  if (fin < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fin})`; ctx.fillRect(-20, -20, 1064, 1064); }
+}
+
+window.render = render;
+window.DURATION = DURATION;
+
+// live preview (skipped when exporting frames)
+if (!location.search.includes('export')) {
+  let start = performance.now();
+  const loop = now => {
+    const t = (now - start) / 1000;
+    render(Math.min(t, DURATION + 1.5) % (DURATION + 1.5));
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  document.getElementById('replay').onclick = () => start = performance.now();
+} else {
+  document.body.classList.add('export');
+}
+</script>
+</body>
+</html>
