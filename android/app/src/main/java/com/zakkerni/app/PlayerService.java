@@ -93,6 +93,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             @Override public void onSeekTo(long pos) { seek(pos); }
             @Override public void onStop() { stopAll(); }
         });
+        try { ms.setSessionActivity(PendingIntent.getActivity(this, 69, new Intent(this, MainActivity.class).putExtra("go", "player").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE)); } catch (Exception ignored) { }
         ms.setActive(true);
         restore();
         h.post(ticker);
@@ -233,6 +234,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             mp.start();
         } catch (Exception ignored) { }
         goForeground();
+        try { ms.setActive(true); } catch (Exception ignored) { }
         changed(false);
     }
 

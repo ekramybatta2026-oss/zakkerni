@@ -522,7 +522,12 @@ public class Bridge {
 
     private double num(String s) { try { return Double.parseDouble(s); } catch (Exception e) { return 0; } }
 
-    private void send(Intent i) { try { ctx.startService(i); } catch (Exception e) { try { if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i.putExtra("fg", true)); } catch (Exception ignored) { } } }
+    private void send(Intent i) {
+        String a = i.getAction();   // playback commands start it as a foreground service at once, so the media card is posted immediately
+        if (Build.VERSION.SDK_INT >= 26 && a != null && (a.equals(PlayerService.A_QUEUE) || a.equals(PlayerService.A_PLAY) || a.equals(PlayerService.A_TOGGLE) || a.equals(PlayerService.A_JUMP))) {
+            try { ctx.startForegroundService(i.putExtra("fg", true)); return; } catch (Exception ignored) { }
+        }
+        try { ctx.startService(i); } catch (Exception e) { try { if (Build.VERSION.SDK_INT >= 26) ctx.startForegroundService(i.putExtra("fg", true)); } catch (Exception ignored) { } } }
 
     private void open(Intent i) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
