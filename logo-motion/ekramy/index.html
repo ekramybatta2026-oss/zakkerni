@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>Ekramy Farouk — Logo Motion</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center}
+  canvas{width:min(100vw,177.78vh);height:auto;display:block}
+  #replay{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font:600 14px system-ui;
+    background:#efe3d6;color:#7a3b10;border:0;border-radius:999px;padding:10px 22px;cursor:pointer}
+  body.export #replay{display:none}
+</style>
+<script src="geometry.js"></script>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<button id="replay">إعادة التشغيل ↻</button>
+<script>
+const W = 1920, H = 1080, DURATION = 6.5;
+const ALPHA = location.search.includes('alpha');
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const layer = document.createElement('canvas'); layer.width = W; layer.height = H;
+const lx = layer.getContext('2d');
+
+const CREAM = '#efe3d6', CREAM_HI = '#fffaf2';
+const G = window.GEO, K = 0.68;                     // logo units -> pixels
+const OX = (W - G.W * K) / 2, OY = (H - G.H * K) / 2 + 10;
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOutCubic = k => 1 - Math.pow(1 - k, 3);
+const eInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const ePen = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;   // quad in-out: pen accelerates then lands
+let seed = 21; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- the kufic strokes, in drawing order (right to left, like the writing) ----------
+// [x, y, w, h, direction the pen travels, pen lift before this stroke?]
+const RAW = [
+  [1560, 0, 104, 612, 'D'],          // alef
+  [842, 0, 700, 108, 'L', 1],        // top band, right
+  [842, 0, 101, 234, 'D'],           // down
+  [842, 126, 700, 108, 'R'],         // second band, right
+  [1437, 126, 105, 234, 'D'],        // down the right side
+  [240, 252, 1302, 108, 'L'],        // long middle band
+  [531, 0, 293, 108, 'L', 1],        // top band, middle
+  [716, 0, 108, 234, 'D'],
+  [531, 0, 86, 234, 'D'],
+  [122, 126, 702, 108, 'L'],         // second band, left
+  [122, 126, 100, 360, 'D'],         // down the left
+  [122, 378, 391, 108, 'R'],         // fourth band, left
+  [531, 378, 1011, 108, 'R', 1],     // fourth band, right
+  [531, 378, 101, 234, 'D'],
+  [334, 504, 298, 108, 'L'],         // bottom band
+  [230, 504, 86, 108, 'U', 1],       // teeth
+  [122, 504, 90, 108, 'U'],
+  [122, 0, 391, 108, 'R', 1],        // top-left block
+  [0, 0, 104, 612, 'U', 1],          // closing bar
+];
+// timing: each stroke's duration grows with its length; the next one starts before it lands
+const STROKES = []; {
+  let t = 0.55;
+  RAW.forEach(([x, y, w, h, dir, lift], i) => {
+    const len = (dir === 'L' || dir === 'R') ? w : h;
+    if (lift && i) t += 0.06;
+    const dur = 0.13 + len / 3800;
+    STROKES.push({ x, y, w, h, dir, len, t0: t, dur });
+    t += dur * 0.5;
+  });
+}
+const BUILD_END = Math.max(...STROKES.map(s => s.t0 + s.dur));      // ≈ 3.5 s
+const NAME_T = BUILD_END + 0.1;
+const WIN = { x: 650, y: 504, w: 892, h: 108 };                     // window that holds the name
+
+function strokeRect(s, k) {
+  const e = ePen(k);
+  switch (s.dir) {
+    case 'R': return [s.x, s.y, s.w * e, s.h, s.x + s.w * e, null];
+    case 'L': return [s.x + s.w * (1 - e), s.y, s.w * e, s.h, s.x + s.w * (1 - e), null];
+    case 'D': return [s.x, s.y, s.w, s.h * e, null, s.y + s.h * e];
+    case 'U': return [s.x, s.y + s.h * (1 - e), s.w, s.h * e, null, s.y + s.h * (1 - e)];
+  }
+}
+
+// ---------- background texture (warm plaster, like the original photo) ----------
+const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+(function paintBg() {
+  const b = bg.getContext('2d');
+  const g = b.createRadialGradient(W * .45, H * .42, 60, W * .5, H * .5, W * .75);
+  g.addColorStop(0, '#d98c45'); g.addColorStop(.55, '#bf6a28'); g.addColorStop(1, '#7e3a12');
+  b.fillStyle = g; b.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) {                       // soft mottling
+    const x = rnd() * W, y = rnd() * H, r = 40 + rnd() * 220;
+    const m = b.createRadialGradient(x, y, 0, x, y, r);
+    const light = rnd() < .5;
+    m.addColorStop(0, light ? 'rgba(255,200,140,.06)' : 'rgba(90,35,5,.07)'); m.addColorStop(1, 'rgba(0,0,0,0)');
+    b.fillStyle = m; b.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  const img = b.getImageData(0, 0, W, H), d = img.data;  // fine grain
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (rnd() - .5) * 26;
+    d[i] += n; d[i + 1] += n * .8; d[i + 2] += n * .6;
+  }
+  b.putImageData(img, 0, 0);
+})();
+
+const motes = Array.from({ length: 45 }, () => ({ x: rnd() * W, y: rnd() * H, r: .8 + rnd() * 2, sp: 5 + rnd() * 15, ph: rnd() * 6.28, a: .15 + rnd() * .3 }));
+
+function background(t) {
+  ctx.drawImage(bg, -20, -20, W + 40, H + 40);
+  motes.forEach(p => {
+    const y = (p.y - t * p.sp + H) % H, x = p.x + Math.sin(t * .7 + p.ph) * 10;
+    ctx.fillStyle = `rgba(255,235,205,${p.a * (.6 + .4 * Math.sin(t * 2 + p.ph))})`;
+    ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.28); ctx.fill();
+  });
+}
+
+// faint construction grid of the kufic square
+function grid(g, t) {
+  const a = .22 * prog(t, .1, .7) * (1 - prog(t, BUILD_END - .4, BUILD_END + .5));
+  if (a <= 0) return;
+  g.save(); g.strokeStyle = `rgba(255,240,220,${a})`; g.lineWidth = 1.5 / K; g.setLineDash([6 / K, 8 / K]);
+  const k = eOutCubic(prog(t, .1, 1.0));
+  for (let i = 0; i <= 5; i++) {                        // horizontal band lines, drawn from the centre out
+    const y = i * 126 - (i ? 18 : 0) * 0 ;
+    [i * 126, i * 126 - 18].forEach(yy => {
+      if (yy < 0 || yy > G.H) return;
+      g.beginPath(); g.moveTo(G.W / 2 - G.W / 2 * k - 40, yy); g.lineTo(G.W / 2 + G.W / 2 * k + 40, yy); g.stroke();
+    });
+  }
+  [0, 104, 122, 1542, 1560, 1664].forEach(x => {
+    g.beginPath(); g.moveTo(x, G.H / 2 - (G.H / 2 + 40) * k); g.lineTo(x, G.H / 2 + (G.H / 2 + 40) * k); g.stroke();
+  });
+  g.restore();
+}
+
+function kufic(g, t) {
+  g.fillStyle = CREAM;
+  const heads = [];
+  STROKES.forEach(s => {
+    const k = prog(t, s.t0, s.t0 + s.dur); if (k <= 0) return;
+    const [x, y, w, h, hx, hy] = strokeRect(s, k);
+    g.fillRect(x, y, w, h);
+    if (k < 1) heads.push([s, hx, hy, k]);
+  });
+  // glowing pen head on every stroke that is still being drawn
+  heads.forEach(([s, hx, hy, k]) => {
+    g.save();
+    g.shadowColor = 'rgba(255,250,235,.95)'; g.shadowBlur = 30;
+    g.fillStyle = CREAM_HI;
+    if (hx !== null) g.fillRect(hx - 5, s.y, 10, s.h); else g.fillRect(s.x, hy - 5, s.w, 10);
+    g.restore();
+    // sparks flicking off the pen head
+    for (let i = 0; i < 6; i++) {
+      const ph = i * 2.1 + t * 31, life = (t * 4 + i / 6) % 1;
+      const px = hx !== null ? hx + (s.dir === 'L' ? -1 : 1) * life * 60 : s.x + s.w * ((Math.sin(ph) + 1) / 2);
+      const py = hy !== null ? hy + (s.dir === 'U' ? -1 : 1) * life * 60 : s.y + s.h * ((Math.sin(ph) + 1) / 2);
+      g.fillStyle = `rgba(255,248,230,${(1 - life) * .9})`;
+      g.beginPath(); g.arc(px, py, 4 * (1 - life) + 1, 0, 6.28); g.fill();
+    }
+  });
+}
+
+function nameFx(g, t) {
+  if (t < NAME_T) return;
+  g.save();
+  g.beginPath(); g.rect(WIN.x - 20, WIN.y, WIN.w + 40, WIN.h + 4); g.clip();
+  g.fillStyle = CREAM;
+  G.letters.forEach((l, i) => {
+    const k = prog(t, NAME_T + i * .055, NAME_T + i * .055 + .5); if (k <= 0) return;
+    g.save(); g.translate(0, (1 - eOutCubic(k)) * 120);
+    g.globalAlpha = clamp(k * 2);
+    g.fill(l.path || (l.path = new Path2D(l.d)));
+    g.restore();
+  });
+  g.restore();
+}
+
+function render(t) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const zoom = lerp(1.06, 1, eOutCubic(prog(t, 0, DURATION)));
+  ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-W / 2, -H / 2);
+  if (!ALPHA) background(t);
+
+  // logo layer
+  lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H);
+  lx.globalCompositeOperation = 'source-over';
+  const settle = Math.sin(prog(t, BUILD_END - .05, BUILD_END + .3) * Math.PI) * .018;
+  const float = t > 5 ? Math.sin((t - 5) * 2.2) * 3 : 0;
+  lx.translate(OX, OY + float); lx.scale(K, K);
+  lx.translate(G.W / 2, G.H / 2); lx.scale(1 + settle, 1 + settle); lx.translate(-G.W / 2, -G.H / 2);
+  if (!ALPHA) grid(lx, t);
+  kufic(lx, t);
+  nameFx(lx, t);
+  const ks = prog(t, 4.6, 5.4);                    // light sweep, only on the artwork
+  if (ks > 0 && ks < 1) {
+    lx.globalCompositeOperation = 'source-atop';
+    lx.save(); lx.translate(lerp(-300, G.W + 300, eInOut(ks)), 0); lx.transform(1, 0, -.45, 1, 0, 0);
+    const sg = lx.createLinearGradient(-110, 0, 110, 0);
+    sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,.7)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+    lx.fillStyle = sg; lx.fillRect(-110, -200, 220, G.H + 400);
+    lx.restore();
+  }
+
+  // composite with a soft stencil shadow
+  ctx.save();
+  ctx.shadowColor = ALPHA ? 'rgba(0,0,0,.35)' : 'rgba(80,30,5,.45)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+  ctx.drawImage(layer, 0, 0);
+  ctx.restore();
+
+  // glow bloom when the build completes
+  const bk = prog(t, BUILD_END - .05, BUILD_END + .7);
+  if (!ALPHA && bk > 0 && bk < 1) {
+    const r = ctx.createRadialGradient(W / 2, H / 2, 50, W / 2, H / 2, 900);
+    r.addColorStop(0, `rgba(255,225,180,${.22 * Math.sin(bk * Math.PI)})`); r.addColorStop(1, 'rgba(255,225,180,0)');
+    ctx.fillStyle = r; ctx.fillRect(-50, -50, W + 100, H + 100);
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  if (ALPHA) return;
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, W * .65);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,10,0,.55)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+  const fin = prog(t, 0, .5);
+  if (fin < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fin})`; ctx.fillRect(0, 0, W, H); }
+}
+
+window.render = render; window.DURATION = DURATION;
+window.TIMELINE = { strokes: STROKES.map(s => ({ t0: s.t0, dur: s.dur, dir: s.dir, len: s.len, cx: (s.x + s.w / 2) / G.W })),
+  buildEnd: BUILD_END, nameT: NAME_T, letters: G.letters.length, shine: 4.6 };
+window.ready = Promise.resolve();
+
+if (!location.search.includes('export')) {
+  let start = performance.now();
+  const loop = now => { render(((now - start) / 1000) % (DURATION + 1)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  document.getElementById('replay').onclick = () => start = performance.now();
+} else document.body.classList.add('export');
+</script>
+</body>
+</html>

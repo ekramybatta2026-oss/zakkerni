@@ -72,6 +72,7 @@ for (const ch of NAME) {
 
 const d = toD(kufic);
 fs.writeFileSync(path.join(__dirname, 'geometry.json'), JSON.stringify({ W: WIDTH, H, kufic: d, text: textD, letters, cuts }, null, 0));
+fs.writeFileSync(path.join(__dirname, 'geometry.js'), 'window.GEO = ' + fs.readFileSync(path.join(__dirname, 'geometry.json'), 'utf8') + ';\n');
 
 const PAD = 40;
 const svg = (fill, bg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-PAD} ${-PAD} ${WIDTH + 2 * PAD} ${H + 2 * PAD}" width="${WIDTH + 2 * PAD}" height="${H + 2 * PAD}">
