@@ -136,7 +136,10 @@ public class MainActivity extends Activity implements SensorEventListener {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 Insets b = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 // mushaf reading: draw right up to the top edge (under the hidden status bar and the camera cut-out)
-                v.setPadding(b.left, immersive ? 0 : b.top, b.right, b.bottom);
+                if (immersive) {   // full-bleed: only keep clear of the navigation bar, not the camera cut-out
+                    Insets nb = insets.getInsets(WindowInsets.Type.navigationBars());
+                    v.setPadding(nb.left, 0, nb.right, b.bottom);
+                } else v.setPadding(b.left, b.top, b.right, b.bottom);
                 return WindowInsets.CONSUMED;
             });
         }
