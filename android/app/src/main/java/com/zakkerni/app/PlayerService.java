@@ -45,7 +45,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             A_NEXT = "z.player.NEXT", A_PREV = "z.player.PREV", A_STOP = "z.player.STOP", A_SEEK = "z.player.SEEK",
             A_SHUFFLE = "z.player.SHUFFLE", A_REPEAT = "z.player.REPEAT", A_SPEED = "z.player.SPEED", A_SLEEP = "z.player.SLEEP",
             A_EQ = "z.player.EQ", A_JUMP = "z.player.JUMP", A_SHUFFLE_T = "z.player.SHUFFLE_T", A_REPEAT_C = "z.player.REPEAT_C", A_SLEEP_C = "z.player.SLEEP_C";
-    static final String PREFS = "zakkerni_player", CH = "player_v2";
+    static final String PREFS = "zakkerni_player", CH = "player_v3";
     static final int NID = 90;
 
     static PlayerService inst;
@@ -544,7 +544,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(NOTIFICATION_SERVICE);
         if (nm == null || nm.getNotificationChannel(CH) != null) return;
-        try { nm.deleteNotificationChannel("player"); } catch (Exception ignored) { }
+        try { nm.deleteNotificationChannel("player"); nm.deleteNotificationChannel("player_v2"); } catch (Exception ignored) { }   // v2 ended up blocked (importance 0) on some phones, and a blocked channel cannot be re-enabled by the app
         // DEFAULT (not LOW) so launchers that hide "silent" notifications still show the player on the lock screen
         NotificationChannel ch = new NotificationChannel(CH, "المشغّل", NotificationManager.IMPORTANCE_DEFAULT);
         ch.setShowBadge(false);
