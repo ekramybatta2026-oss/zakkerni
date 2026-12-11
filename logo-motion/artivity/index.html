@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Artivity Logo Motion</title>
+<style>
+  @font-face{font-family:'OpenSansLocal';src:url('OpenSans.woff2') format('woff2');font-weight:300 800}
+  html,body{margin:0;height:100%;background:#000;display:flex;align-items:center;justify-content:center}
+  canvas{width:min(100vw,100vh);height:min(100vw,100vh);display:block}
+  #replay{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);font:600 14px system-ui;
+    background:#ee6528;color:#fff;border:0;border-radius:999px;padding:10px 22px;cursor:pointer}
+  body.export #replay{display:none}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<button id="replay">Replay ↻</button>
+<script>
+const W = 1080, DURATION = 6.5;
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const layer = document.createElement('canvas'); layer.width = layer.height = W;
+const lx = layer.getContext('2d');
+
+// design space = original logo image (1334 x 1440), mapped into the 1080 square
+const K = 0.74, OX = 540 - 648 * K, OY = 4.7;
+
+// ---------- helpers ----------
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const lerp = (a, b, k) => a + (b - a) * k;
+const eOutCubic = k => 1 - Math.pow(1 - k, 3);
+const eInOut = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const eOutExpo = k => k >= 1 ? 1 : 1 - Math.pow(2, -10 * k);
+const eOutBack = (k, s = 1.9) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+// ---------- logo geometry ----------
+const APEX = { x: 648, y: 95 };
+const PHI = Math.asin(393 / 914);        // pencil tilt (~25.5°)
+const L = 914, HW = 83;                  // pencil length / half width
+const C = {                              // colours sampled from the logo
+  outer: '#d4501a', mid: '#ee6528', inner: '#ff7c45',
+  wood: '#ecdfc4', woodShade: '#cdb891', lead: '#2b2b30',
+  metal1: '#a9a9a9', metal2: '#dcdcdc', metal3: '#c4c4c4',
+  eraser1: '#c63b47', eraser2: '#e04a57', eraser3: '#d8434f',
+  word: '#db4b0f', sub: '#a7a7a7'
+};
+
+// draws one pencil in local space: tip at (0,0), body along +y; s = side of the outer facet (-1 left / +1 right)
+function pencil(g, s) {
+  const third = HW * 2 / 3;
+  const fac = (y0, y1, cols) => {        // three facets: outer, middle, inner
+    for (let i = 0; i < 3; i++) {
+      const xa = s * (HW - i * third), xb = s * (HW - (i + 1) * third);
+      g.fillStyle = cols[i]; g.fillRect(Math.min(xa, xb), y0, Math.abs(xb - xa) + 0.6, y1 - y0);
+    }
+  };
+  // wood cone
+  const coneY = 175;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(HW, coneY); g.lineTo(-HW, coneY); g.closePath();
+  g.fillStyle = C.wood; g.fill();
+  g.save(); g.clip();
+  g.fillStyle = C.woodShade; g.fillRect(s > 0 ? HW / 3 : -HW, 0, HW * 2 / 3, coneY);
+  g.restore();
+  // graphite lead
+  const ly = 58, lw = HW * ly / coneY;
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(lw, ly); g.lineTo(-lw, ly); g.closePath();
+  g.fillStyle = C.lead; g.fill();
+  // body with serrated (sharpened) top edge
+  g.save();
+  g.beginPath();
+  const teeth = 6, top = 150, depth = 26;
+  g.moveTo(-HW, top + depth);
+  for (let i = 0; i <= teeth * 2; i++) {
+    const x = -HW + (HW * 2) * i / (teeth * 2);
+    g.lineTo(x, i % 2 ? top : top + depth);
+  }
+  g.lineTo(HW, 705); g.lineTo(-HW, 705); g.closePath(); g.clip();
+  fac(top - 2, 705, [C.outer, C.mid, C.inner]);
+  g.restore();
+  // ferrule
+  fac(700, 805, [C.metal1, C.metal2, C.metal3]);
+  g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(-HW, 772, HW * 2, 9);
+  // eraser
+  g.save();
+  g.beginPath(); g.roundRect(-HW, 800, HW * 2, 92, [0, 0, 12, 12]); g.clip();
+  fac(800, 892, [C.eraser1, C.eraser2, C.eraser3]);
+  g.restore();
+}
+
+// ---------- text ----------
+const WORD = 'ARTIVITY', SUB = 'Arts & Crafts';
+let wordFont, subFont, letters = [];
+function layoutText() {
+  // fit ARTIVITY to 1060 design px wide, like the original
+  lx.font = `800 100px OpenSansLocal`;
+  const w100 = lx.measureText(WORD).width;
+  const size = 100 * 1060 / w100;
+  wordFont = `800 ${size}px OpenSansLocal`;
+  lx.font = wordFont;
+  const total = lx.measureText(WORD).width;
+  let x = 645 - total / 2;
+  letters = [...WORD].map(ch => {
+    const w = lx.measureText(ch).width;
+    const o = { ch, x, w }; x += w; return o;
+  });
+  lx.font = `700 100px OpenSansLocal`;
+  subFont = `700 ${100 * 905 / lx.measureText(SUB).width}px OpenSansLocal`;
+}
+
+// ---------- decorations ----------
+const dust = Array.from({ length: 55 }, () => ({
+  x: rnd() * 1080, y: rnd() * 1080, r: .6 + rnd() * 1.8, sp: 4 + rnd() * 14, ph: rnd() * 6.28, a: .15 + rnd() * .35
+}));
+const sparks = Array.from({ length: 14 }, (_, i) => ({ a: -Math.PI / 2 + (i / 13 - .5) * Math.PI * 1.3, l: 30 + rnd() * 45 }));
+const PALETTE = ['#ff7c45', '#ffd23f', '#3bceac', '#7b61ff', '#e04a57', '#ffffff', '#ee6528'];
+const confetti = Array.from({ length: 90 }, () => {
+  const a = -Math.PI / 2 + (rnd() - .5) * Math.PI * 1.7, v = 500 + rnd() * 900;
+  return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, w: 8 + rnd() * 12, h: 5 + rnd() * 8,
+    rot: rnd() * 6.28, vr: (rnd() - .5) * 14, col: PALETTE[(rnd() * PALETTE.length) | 0], circ: rnd() < .3 };
+});
+
+function background(t) {
+  const g = ctx.createRadialGradient(540, 470, 30, 540, 470, 780);
+  g.addColorStop(0, '#1d1c22'); g.addColorStop(.6, '#0e0e11'); g.addColorStop(1, '#040405');
+  ctx.fillStyle = g; ctx.fillRect(-40, -40, 1160, 1160);
+  // warm halo that blooms once the A is built
+  const h = prog(t, 1.85, 3.2) * (1 + (t > 5 ? .12 * Math.sin((t - 5) * 2.4) : 0));
+  if (h > 0) {
+    const hg = ctx.createRadialGradient(540, 420, 10, 540, 420, 520);
+    hg.addColorStop(0, `rgba(238,101,40,${.22 * h})`); hg.addColorStop(1, 'rgba(238,101,40,0)');
+    ctx.fillStyle = hg; ctx.fillRect(0, 0, 1080, 1080);
+  }
+  dust.forEach(p => {
+    const y = (p.y - t * p.sp + 1080) % 1080, x = p.x + Math.sin(t * .8 + p.ph) * 8;
+    ctx.fillStyle = `rgba(255,190,150,${p.a * prog(t, 0, 1) * (.6 + .4 * Math.sin(t * 2 + p.ph))})`;
+    ctx.beginPath(); ctx.arc(x, y, p.r, 0, 6.28); ctx.fill();
+  });
+}
+
+// hand-sketched guide of the A, drawn before the pencils arrive
+function sketch(g, t) {
+  const k = prog(t, .2, 1.25), fade = 1 - prog(t, 1.75, 2.4);
+  if (k <= 0 || fade <= 0) return;
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  const legs = [[255, 920], [APEX.x, APEX.y + 20], [1041, 920]];
+  const passes = [[0, 0, .55, 3], [5, -4, .25, 2]];
+  passes.forEach(([dx, dy, a, lw]) => {
+    g.strokeStyle = `rgba(235,235,240,${a * fade})`; g.lineWidth = lw;
+    g.setLineDash([2400]); g.lineDashOffset = 2400 * (1 - eInOut(k));
+    g.beginPath(); legs.forEach(([x, y], i) => i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy)); g.stroke();
+    const kb = prog(t, .85, 1.35);
+    g.setLineDash([500]); g.lineDashOffset = 500 * (1 - eInOut(kb));
+    g.beginPath(); g.moveTo(420 + dx, 650 + dy); g.lineTo(876 + dx, 650 + dy); g.stroke();
+  });
+  g.restore();
+}
+
+function drawPencil(g, t, side) {        // side -1 left, +1 right
+  const start = side < 0 ? 1.0 : 1.1, end = 1.85;
+  const k = prog(t, start, end); if (k <= 0) return;
+  const e = eOutExpo(k);
+  const slide = (1 - e) * 1250;          // distance still to travel along its own axis
+  const spin = (1 - e) * .5 * side;      // small rotation while flying in
+  const phi = -side * PHI;
+  g.save();
+  // keep each pencil on its own half so the tips meet in a clean seam
+  g.beginPath(); side < 0 ? g.rect(-500, -500, APEX.x + 500, 2600) : g.rect(APEX.x, -500, 2000, 2600); g.clip();
+  g.translate(APEX.x - Math.sin(phi) * slide, APEX.y + Math.cos(phi) * slide);
+  g.rotate(phi + spin);
+  // motion trail: soft light streak behind the eraser
+  if (k < 1) {
+    const tg = g.createLinearGradient(0, 892, 0, 892 + 320 * (1 - k));
+    tg.addColorStop(0, `rgba(255,150,90,${.35 * (1 - k)})`); tg.addColorStop(1, 'rgba(255,150,90,0)');
+    g.fillStyle = tg; g.fillRect(-HW * .7, 892, HW * 1.4, 320 * (1 - k));
+  }
+  pencil(g, side);
+  g.restore();
+}
+
+function crossbar(g, t) {
+  const k = prog(t, 2.0, 2.7); if (k <= 0) return;
+  const x0 = 430, x1 = 866, e = eInOut(k), xe = lerp(x0, x1, e);
+  g.save();
+  g.beginPath(); g.rect(x0 - 2, 560, xe - x0 + 2, 180); g.clip();
+  g.fillStyle = C.inner; g.fillRect(x0, 568, x1 - x0, 162);
+  g.restore();
+  if (k < 1) {   // glowing leading edge + graphite dust
+    g.save();
+    const gr = g.createLinearGradient(xe - 40, 0, xe + 6, 0);
+    gr.addColorStop(0, 'rgba(255,240,220,0)'); gr.addColorStop(1, 'rgba(255,240,220,.9)');
+    g.fillStyle = gr; g.fillRect(xe - 40, 568, 46, 162);
+    for (let i = 0; i < 10; i++) {
+      const ph = i * 1.7 + t * 23;
+      g.fillStyle = `rgba(255,220,180,${.7 * (1 - k)})`;
+      g.beginPath(); g.arc(xe + 8 + (Math.sin(ph) + 1) * 14, 575 + ((i * 37 + t * 600) % 150), 2.2, 0, 6.28); g.fill();
+    }
+    g.restore();
+  }
+}
+
+function apexSpark(g, t) {
+  const k = prog(t, 1.85, 2.35); if (k <= 0 || k >= 1) return;
+  g.save(); g.lineCap = 'round';
+  sparks.forEach(s => {
+    const r0 = 20 + eOutCubic(k) * 60, r1 = r0 + s.l * (1 - k);
+    g.strokeStyle = `rgba(255,${200 + (s.l | 0)},150,${1 - k})`; g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(APEX.x + Math.cos(s.a) * r0, APEX.y + 10 + Math.sin(s.a) * r0);
+    g.lineTo(APEX.x + Math.cos(s.a) * r1, APEX.y + 10 + Math.sin(s.a) * r1);
+    g.stroke();
+  });
+  g.restore();
+}
+
+function wordmark(g, t) {
+  g.font = wordFont; g.fillStyle = C.word; g.textBaseline = 'alphabetic';
+  letters.forEach((l, i) => {
+    const k = prog(t, 2.8 + i * .09, 3.3 + i * .09); if (k <= 0) return;
+    const s = eOutBack(k), cx = l.x + l.w / 2, by = 1190;
+    g.save(); g.globalAlpha = clamp(k * 3);
+    g.translate(cx, by + (1 - eOutCubic(k)) * 60); g.scale(s, s);
+    g.fillText(l.ch, -l.w / 2, 0);
+    g.restore();
+  });
+  const ks = prog(t, 3.75, 4.5); if (ks <= 0) return;
+  g.save(); g.font = subFont; g.fillStyle = C.sub; g.textAlign = 'center';
+  g.globalAlpha = eOutCubic(ks);
+  g.letterSpacing = `${(1 - eOutCubic(ks)) * 40}px`;
+  g.fillText(SUB, 645, 1345 + (1 - eOutCubic(ks)) * 40);
+  g.restore();
+}
+
+function confettiFx(t) {
+  const k = t - 4.3; if (k <= 0) return;
+  const fade = 1 - prog(t, 5.3, 6.4);
+  const ox = OX + 648 * K, oy = OY + 560 * K;
+  confetti.forEach(c => {
+    const drag = Math.exp(-k * 2.2);
+    const x = ox + c.vx * (1 - drag) / 2.2;
+    const y = oy + c.vy * (1 - drag) / 2.2 + 260 * k * k;
+    ctx.save(); ctx.globalAlpha = fade; ctx.translate(x, y); ctx.rotate(c.rot + c.vr * k);
+    ctx.scale(1, Math.cos(k * 9 + c.rot));        // flip as it tumbles
+    ctx.fillStyle = c.col;
+    if (c.circ) { ctx.beginPath(); ctx.arc(0, 0, c.h * .7, 0, 6.28); ctx.fill(); }
+    else ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+    ctx.restore();
+  });
+}
+
+function render(t) {
+  if (!letters.length) layoutText();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, W);
+
+  // slow camera push-in + shake when the tips meet
+  const zoom = lerp(1.06, 1, eOutCubic(prog(t, 0, DURATION)));
+  ctx.translate(540, 540); ctx.scale(zoom, zoom); ctx.translate(-540, -540);
+  const sk = prog(t, 1.85, 2.1);
+  if (sk > 0 && sk < 1) ctx.translate(Math.sin(t * 97) * 7 * (1 - sk), Math.cos(t * 89) * 7 * (1 - sk));
+
+  background(t);
+  confettiFx(t);
+
+  // ---- logo layer (offscreen, so the shine can sit only on the artwork) ----
+  lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, W);
+  lx.globalCompositeOperation = 'source-over';
+  const pop = Math.sin(prog(t, 2.7, 3.0) * Math.PI) * .03 + Math.sin(prog(t, 1.85, 2.1) * Math.PI) * .02;
+  const float = t > 5 ? Math.sin((t - 5) * 2.4) * 4 : 0;
+  lx.translate(OX, OY + float); lx.scale(K, K);
+  lx.translate(APEX.x, 520); lx.scale(1 + pop, 1 + pop); lx.translate(-APEX.x, -520);
+  sketch(lx, t);
+  crossbar(lx, t);
+  drawPencil(lx, t, -1);
+  drawPencil(lx, t, 1);
+  if (t > 1.85) {                       // seam between the two tips
+    lx.fillStyle = 'rgba(10,10,12,.85)'; lx.fillRect(APEX.x - 2, APEX.y, 4, 205);
+  }
+  wordmark(lx, t);
+  // light sweep across everything drawn on the layer
+  const ks = prog(t, 4.35, 5.15);
+  if (ks > 0 && ks < 1) {
+    lx.globalCompositeOperation = 'source-atop';
+    lx.save(); lx.translate(lerp(0, 1400, eInOut(ks)), 0); lx.transform(1, 0, -.4, 1, 0, 0);
+    const g = lx.createLinearGradient(-90, 0, 90, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, 'rgba(255,250,240,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    lx.fillStyle = g; lx.fillRect(-90, -100, 180, 1700);
+    lx.restore();
+  }
+  lx.globalCompositeOperation = 'source-over';
+  apexSpark(lx, t);
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12;
+  ctx.drawImage(layer, 0, 0);
+  ctx.restore();
+
+  // flash when the tips meet
+  const fk = prog(t, 1.85, 2.15);
+  if (fk > 0 && fk < 1) { ctx.fillStyle = `rgba(255,230,200,${.18 * (1 - fk)})`; ctx.fillRect(-40, -40, 1160, 1160); }
+  // vignette + fade in
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const v = ctx.createRadialGradient(540, 540, 420, 540, 540, 800);
+  v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.6)');
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, W);
+  const fin = prog(t, 0, .45);
+  if (fin < 1) { ctx.fillStyle = `rgba(0,0,0,${1 - fin})`; ctx.fillRect(0, 0, W, W); }
+}
+
+window.render = render; window.DURATION = DURATION;
+window.ready = document.fonts.load('800 100px OpenSansLocal').then(() => document.fonts.load('700 100px OpenSansLocal'));
+
+if (!location.search.includes('export')) {
+  window.ready.then(() => {
+    let start = performance.now();
+    const loop = now => { render(((now - start) / 1000) % (DURATION + 1)); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    document.getElementById('replay').onclick = () => start = performance.now();
+  });
+} else document.body.classList.add('export');
+</script>
+</body>
+</html>

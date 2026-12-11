@@ -1,0 +1,35 @@
+// Renders index.html frame by frame and encodes artivity-motion.mp4 (silent) and artivity-motion-sfx.mp4.
+// Usage: node export.js [fps]
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const FPS = Number(process.argv[2] || 60);
+const dir = __dirname;
+const framesDir = path.join(dir, 'frames');
+
+(async () => {
+  fs.rmSync(framesDir, { recursive: true, force: true });
+  fs.mkdirSync(framesDir);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1080 } });
+  await page.goto('file://' + path.join(dir, 'index.html') + '?export');
+  await page.evaluate(() => window.ready);
+  const duration = await page.evaluate(() => window.DURATION);
+  const total = Math.round(duration * FPS);
+  for (let i = 0; i < total; i++) {
+    const data = await page.evaluate(t => { render(t); return document.getElementById('c').toDataURL('image/png'); }, i / FPS);
+    fs.writeFileSync(path.join(framesDir, `f${String(i).padStart(4, '0')}.png`), Buffer.from(data.split(',')[1], 'base64'));
+  }
+  await browser.close();
+
+  const enc = ['-y', '-framerate', String(FPS), '-i', path.join(framesDir, 'f%04d.png'),
+    '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
+  execFileSync('ffmpeg', [...enc, path.join(dir, 'artivity-motion.mp4')], { stdio: 'inherit' });
+  if (fs.existsSync(path.join(dir, 'sfx.wav'))) {
+    execFileSync('ffmpeg', ['-y', '-i', path.join(dir, 'artivity-motion.mp4'), '-i', path.join(dir, 'sfx.wav'),
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-shortest', path.join(dir, 'artivity-motion-sfx.mp4')], { stdio: 'inherit' });
+  }
+  fs.rmSync(framesDir, { recursive: true, force: true });
+})();
