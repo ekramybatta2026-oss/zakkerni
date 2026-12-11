@@ -134,6 +134,8 @@ final class ClockWidgets {
         txt(v, R.id.k_day, WidgetRenderer.digits(c, days[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + now.get(Calendar.DAY_OF_MONTH) + " " + gm[now.get(Calendar.MONTH)]), main, 12.5f * f);
         String hj = WidgetRenderer.hijri(c).replaceAll("\\s*[0-9٠-٩۰-۹]{4}.*$", "").trim(); // day + month only
         txt(v, R.id.k_hijri, hj, hi, 11.5f * f);
+        int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
+        int tier = hh >= 380 ? 3 : hh >= 300 ? 2 : hh >= 215 ? 1 : 0;
         android.content.SharedPreferences wp = Weather.prefs(c);
         if (Weather.fresh(c)) {
             int code = wp.getInt("code", 0);
@@ -141,7 +143,7 @@ final class ClockWidgets {
             txt(v, R.id.k_wicon, Weather.icon(code, wp.getBoolean("day", true)), main, 18 * f);
             txt(v, R.id.k_temp, WidgetRenderer.digits(c, Math.round(wp.getFloat("temp", 0)) + "°"), main, 18 * f);
             String hl = wp.contains("max") ? WidgetRenderer.digits(c, Math.round(wp.getFloat("max", 0)) + "°/" + Math.round(wp.getFloat("min", 0)) + "°") : "";
-            if (tier >= 2) hl = (hl.isEmpty() ? "" : hl + " · ") + Weather.desc(code);
+            if (tier >= 2) hl = (hl.isEmpty() ? "" : hl + " · ") + Weather.desc(wp.getInt("code", 0));
             txt(v, R.id.k_hl, hl, hi, 11 * f);
             v.setOnClickPendingIntent(R.id.k_wx, open(c, "weather", 98));
         } else {
@@ -149,8 +151,6 @@ final class ClockWidgets {
         }
         // the clock grows with its size: 0 as it is; 1 + next prayer (or a one-line strip when wide);
         // 2 + the five prayers; 3 + full date and a dhikr of the day
-        int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
-        int tier = hh >= 380 ? 3 : hh >= 300 ? 2 : hh >= 215 ? 1 : 0;
         boolean wide = g.wdp >= 290 && tier < 2;
         JSONArray pa = AdhanScheduler.list(c);
         JSONObject nx = (tier >= 1 || wide) ? AdhanScheduler.next(pa, System.currentTimeMillis()) : null;
