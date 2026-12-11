@@ -116,7 +116,9 @@ final class ClockWidgets {
     }
 
     private static RemoteViews clockFace(Context c, WidgetRenderer.Cfg g) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_clock);
+        int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
+        boolean wide = g.wdp >= 190 && hh < 135; // short and wide: time on one side, date + weather on the other
+        RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.widget_clock_wide : R.layout.widget_clock);
         WidgetRenderer.applyBg(v, g);
         boolean dark = WidgetRenderer.darkText(g);
         int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, hi = dark ? 0xFFC2580C : 0xFFFFB066;
@@ -125,7 +127,7 @@ final class ClockWidgets {
         v.setCharSequence(R.id.k_time, "setFormat12Hour", h24 ? "HH:mm" : "h:mm");
         v.setCharSequence(R.id.k_time, "setFormat24Hour", h24 ? "HH:mm" : "h:mm");
         v.setTextColor(R.id.k_time, main);
-        v.setTextViewTextSize(R.id.k_time, TypedValue.COMPLEX_UNIT_DIP, 40 * f);
+        v.setTextViewTextSize(R.id.k_time, TypedValue.COMPLEX_UNIT_DIP, (wide ? Math.max(24, Math.min(40, hh - 28)) : 40) * f);
         Calendar now = Calendar.getInstance();
         txt(v, R.id.k_ampm, h24 ? "" : (now.get(Calendar.HOUR_OF_DAY) < 12 ? "ص" : "م"), hi, 14 * f);
         v.setViewVisibility(R.id.k_ampm, h24 ? View.GONE : View.VISIBLE);
@@ -134,7 +136,6 @@ final class ClockWidgets {
         txt(v, R.id.k_day, WidgetRenderer.digits(c, days[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + now.get(Calendar.DAY_OF_MONTH) + " " + gm[now.get(Calendar.MONTH)]), main, 12.5f * f);
         String hj = WidgetRenderer.hijri(c).replaceAll("\\s*[0-9٠-٩۰-۹]{4}.*$", "").trim(); // day + month only
         txt(v, R.id.k_hijri, hj, hi, 11.5f * f);
-        int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
         int tier = hh >= 380 ? 3 : hh >= 300 ? 2 : hh >= 215 ? 1 : 0;
         android.content.SharedPreferences wp = Weather.prefs(c);
         if (Weather.fresh(c)) {
@@ -149,14 +150,18 @@ final class ClockWidgets {
         } else {
             v.setViewVisibility(R.id.k_wx, View.GONE);
         }
+        if (wide) {
+            v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
+            return v;
+        }
+        boolean strip = g.wdp >= 290 && tier < 2;
         // the clock grows with its size: 0 as it is; 1 + next prayer (or a one-line strip when wide);
         // 2 + the five prayers; 3 + full date and a dhikr of the day
-        boolean wide = g.wdp >= 290 && tier < 2;
         JSONArray pa = AdhanScheduler.list(c);
-        JSONObject nx = (tier >= 1 || wide) ? AdhanScheduler.next(pa, System.currentTimeMillis()) : null;
+        JSONObject nx = (tier >= 1 || strip) ? AdhanScheduler.next(pa, System.currentTimeMillis()) : null;
         java.util.List<JSONObject> day = nx != null ? AdhanScheduler.dayOf(pa, nx) : new java.util.ArrayList<JSONObject>();
-        v.setViewVisibility(R.id.k_next, nx != null && tier >= 1 && !wide ? View.VISIBLE : View.GONE);
-        v.setViewVisibility(R.id.k_strip, nx != null && wide && !day.isEmpty() ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.k_next, nx != null && tier >= 1 && !strip ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.k_strip, nx != null && strip && !day.isEmpty() ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.k_rows, nx != null && tier >= 2 && !day.isEmpty() ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.k_dhikr, tier >= 3 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.k_greg, tier >= 3 ? View.VISIBLE : View.GONE);
