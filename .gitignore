@@ -7,3 +7,4 @@ local.properties
 
 !android/sideload-signing.jks
 !mahfazti/app/mahfazti.keystore
+logo-motion/**/*.mov
