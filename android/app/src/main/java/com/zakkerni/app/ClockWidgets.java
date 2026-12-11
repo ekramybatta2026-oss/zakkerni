@@ -118,6 +118,7 @@ final class ClockWidgets {
     private static RemoteViews clockFace(Context c, WidgetRenderer.Cfg g) {
         int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
         boolean wide = g.wdp >= 190 && hh < 135; // short and wide: time on one side, date + weather on the other
+        boolean mini = hh < 135 && !wide; // small: the time only, centred
         RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.widget_clock_wide : R.layout.widget_clock);
         WidgetRenderer.applyBg(v, g);
         boolean dark = WidgetRenderer.darkText(g);
@@ -127,7 +128,7 @@ final class ClockWidgets {
         v.setCharSequence(R.id.k_time, "setFormat12Hour", h24 ? "HH:mm" : "h:mm");
         v.setCharSequence(R.id.k_time, "setFormat24Hour", h24 ? "HH:mm" : "h:mm");
         v.setTextColor(R.id.k_time, main);
-        v.setTextViewTextSize(R.id.k_time, TypedValue.COMPLEX_UNIT_DIP, (wide ? Math.max(24, Math.min(40, hh - 28)) : 40) * f);
+        v.setTextViewTextSize(R.id.k_time, TypedValue.COMPLEX_UNIT_DIP, (wide ? Math.max(24, Math.min(40, hh - 28)) : mini ? Math.max(26, Math.min(48, hh - 30)) : 40) * f);
         Calendar now = Calendar.getInstance();
         txt(v, R.id.k_ampm, h24 ? "" : (now.get(Calendar.HOUR_OF_DAY) < 12 ? "ص" : "م"), hi, 14 * f);
         v.setViewVisibility(R.id.k_ampm, h24 ? View.GONE : View.VISIBLE);
@@ -150,7 +151,18 @@ final class ClockWidgets {
         } else {
             v.setViewVisibility(R.id.k_wx, View.GONE);
         }
+        if (mini) {
+            v.setViewVisibility(R.id.k_wx, View.GONE);
+            v.setViewVisibility(R.id.k_day, View.GONE);
+            v.setViewVisibility(R.id.k_hijri, View.GONE);
+            v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
+            return v;
+        }
         if (wide) {
+            String dl = WidgetRenderer.digits(c, days[now.get(Calendar.DAY_OF_WEEK) - 1] + " " + now.get(Calendar.DAY_OF_MONTH) + " " + gm[now.get(Calendar.MONTH)]);
+            txt(v, R.id.k_day, dl + " · " + hj, main, 11.5f * f);
+            JSONObject wn = AdhanScheduler.next(AdhanScheduler.list(c), System.currentTimeMillis());
+            if (wn != null) txt(v, R.id.k_hijri, wn.optString("n") + " " + WidgetRenderer.fmtTime(c, wn.optLong("t"), g.fmt == 0 ? 1 : g.fmt) + " · " + WidgetRenderer.countdown(c, wn.optLong("t") - System.currentTimeMillis()), hi, 11.5f * f);
             v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
             return v;
         }
