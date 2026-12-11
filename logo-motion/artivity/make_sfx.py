@@ -112,6 +112,22 @@ for i, f in enumerate([523.25, 659.25, 783.99, 1046.5]):   # C-major chime
     add(4.32 + i * 0.07, bell(f), pan=(i - 1.5) * 0.25, gain=0.55)
 add(4.35, sparkle(1.0), gain=1.0)                          # light sweep
 
+# ruler: a soft tick each time the crossbar reveal passes a cm mark (same easing as index.html)
+def ease_in_out(k):
+    return 4 * k ** 3 if k < .5 else 1 - (-2 * k + 2) ** 3 / 2
+
+
+def ruler_tick(f):
+    t = T(0.08)
+    return (bp(rng.standard_normal(len(t)), 3000, 10000) * 0.6 + np.sin(2 * np.pi * f * t)) * np.exp(-t * 90)
+
+
+for j, x in enumerate(522 + 65 * np.arange(5)):
+    k = (x - 430) / (866 - 430); lo, hi = 0.0, 1.0
+    for _ in range(40):                                   # invert the easing
+        mid = (lo + hi) / 2; lo, hi = (mid, hi) if ease_in_out(mid) < k else (lo, mid)
+    add(2.0 + 0.7 * lo, ruler_tick(2200 + 180 * j), pan=-0.4 + 0.2 * j, gain=0.35)
+
 # warm pad under the end card
 t = np.arange(n) / SR
 pad = sum(np.sin(2 * np.pi * f * t + i) for i, f in enumerate((130.8, 196.0, 261.6, 329.6))) * 0.035

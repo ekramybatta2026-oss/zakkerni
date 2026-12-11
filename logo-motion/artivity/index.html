@@ -179,12 +179,33 @@ function drawPencil(g, t, side) {        // side -1 left, +1 right
   g.restore();
 }
 
+// ruler markings on the crossbar: mm / half-cm / cm ticks on both edges, cm numbers on top
+const MM = 6.5, R0 = 522;                  // tick spacing and the "0" mark (design px)
+function ruler(g) {
+  // slight bevel so it reads as a flat ruler
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(430, 568, 436, 6);
+  g.fillStyle = 'rgba(120,35,0,.16)'; g.fillRect(430, 722, 436, 8);
+  g.fillStyle = 'rgba(110,35,5,.8)';
+  for (let i = Math.ceil((430 - R0) / MM), x; (x = R0 + i * MM) <= 866; i++) {
+    const big = ((i % 10) + 10) % 10 === 0, half = ((i % 5) + 5) % 5 === 0;
+    const top = big ? 46 : half ? 31 : 19, bot = big ? 30 : half ? 21 : 13;
+    const w = big ? 3.6 : 2.4;
+    g.fillRect(x - w / 2, 568, w, top);          // top edge (cm scale)
+    g.fillRect(x - w / 2, 730 - bot, w, bot);    // bottom edge
+    if (big && i >= 0) {
+      g.font = '700 30px OpenSansLocal'; g.textAlign = 'center'; g.textBaseline = 'top';
+      g.fillText(String(i / 10), x, 568 + top + 5);
+    }
+  }
+}
+
 function crossbar(g, t) {
   const k = prog(t, 2.0, 2.7); if (k <= 0) return;
   const x0 = 430, x1 = 866, e = eInOut(k), xe = lerp(x0, x1, e);
   g.save();
   g.beginPath(); g.rect(x0 - 2, 560, xe - x0 + 2, 180); g.clip();
   g.fillStyle = C.inner; g.fillRect(x0, 568, x1 - x0, 162);
+  ruler(g);
   g.restore();
   if (k < 1) {   // glowing leading edge + graphite dust
     g.save();
