@@ -141,6 +141,7 @@ final class ClockWidgets {
             txt(v, R.id.k_wicon, Weather.icon(code, wp.getBoolean("day", true)), main, 18 * f);
             txt(v, R.id.k_temp, WidgetRenderer.digits(c, Math.round(wp.getFloat("temp", 0)) + "°"), main, 18 * f);
             String hl = wp.contains("max") ? WidgetRenderer.digits(c, Math.round(wp.getFloat("max", 0)) + "°/" + Math.round(wp.getFloat("min", 0)) + "°") : "";
+            if (tier >= 2) hl = (hl.isEmpty() ? "" : hl + " · ") + Weather.desc(code);
             txt(v, R.id.k_hl, hl, hi, 11 * f);
             v.setOnClickPendingIntent(R.id.k_wx, open(c, "weather", 98));
         } else {
@@ -160,7 +161,7 @@ final class ClockWidgets {
         v.setViewVisibility(R.id.k_dhikr, tier >= 3 ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.k_greg, tier >= 3 ? View.VISIBLE : View.GONE);
         if (nx != null) {
-            txt(v, R.id.k_next, "الصلاة القادمة: " + nx.optString("n") + " " + WidgetRenderer.fmtTime(c, nx.optLong("t"), g.fmt == 0 ? 1 : g.fmt), hi, 13 * f);
+            txt(v, R.id.k_next, "الصلاة القادمة: " + nx.optString("n") + " " + WidgetRenderer.fmtTime(c, nx.optLong("t"), g.fmt == 0 ? 1 : g.fmt) + " · " + WidgetRenderer.countdown(c, nx.optLong("t") - System.currentTimeMillis()), hi, 13 * f);
             StringBuilder sb = new StringBuilder();
             int[] N = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4}, T = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
             for (int i = 0; i < 5; i++) {
@@ -178,7 +179,7 @@ final class ClockWidgets {
         }
         if (tier >= 3) {
             String[] dk = {"سبحان الله وبحمده، سبحان الله العظيم", "لا إله إلا الله وحده لا شريك له", "أستغفر الله العظيم وأتوب إليه", "اللهم صلِّ وسلِّم على نبينا محمد", "لا حول ولا قوة إلا بالله", "حسبي الله لا إله إلا هو عليه توكلت"};
-            txt(v, R.id.k_dhikr, dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
+            txt(v, R.id.k_dhikr, (now.get(Calendar.HOUR_OF_DAY) >= 15 ? "🌙 وقت أذكار المساء\n" : now.get(Calendar.HOUR_OF_DAY) < 10 ? "☀️ وقت أذكار الصباح\n" : "") + dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
             txt(v, R.id.k_greg, WidgetRenderer.digits(c, new java.text.SimpleDateFormat("d MMMM yyyy", new java.util.Locale("ar")).format(new java.util.Date())), main, 11.5f * f);
         }
         v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
