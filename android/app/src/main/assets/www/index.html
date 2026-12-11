@@ -1431,9 +1431,27 @@ function playZikr(id, btn) {
   zAudio.play().catch(() => toast('تعذّر تشغيل التسجيل'));
   syncSay();
 }
-zAudio.addEventListener('pause', syncSay); zAudio.addEventListener('play', syncSay);
+function zMedia(state) {   // media card in the notification shade / lock screen (Android only)
+  try {
+    if (!NATIVE || !AndroidBridge.zikrMedia) return;
+    let t = 'ذكر';
+    const c = zPlaying && document.querySelector(`.zcard[data-id="${zPlaying}"] .txt`);
+    if (c) t = c.textContent.trim().replace(/\s+/g, ' ').slice(0, 40);
+    else if (zMediaTitle) t = zMediaTitle;
+    zMediaTitle = t;
+    AndroidBridge.zikrMedia(state, t);
+  } catch (e) {}
+}
+let zMediaTitle = '';
+window.onZikrMedia = (c) => {
+  if (c === 'pause') zAudio.pause();
+  else if (c === 'play') zAudio.play().catch(() => {});
+  else if (c === 'stop') { zAudio.pause(); zPlaying = null; chain = null; syncSay(); zMedia('stop'); }
+};
+zAudio.addEventListener('pause', () => { syncSay(); if (zAudio.currentTime < (zAudio.duration || 1e9) - 0.3 && zPlaying) zMedia('pause'); }); zAudio.addEventListener('play', () => { syncSay(); zMedia('play'); });
 zAudio.addEventListener('ended', () => {
   const was = zPlaying; zPlaying = null; syncSay();
+  if (!chain) zMedia('stop');
   if (chain) {
     const pg = document.querySelector(`#v-section .zcard[data-id="${was}"]`);
     const next = pg && pg.closest('.zpage').nextElementSibling;

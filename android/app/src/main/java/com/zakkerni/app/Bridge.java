@@ -444,6 +444,12 @@ public class Bridge {
     @JavascriptInterface
     public void stopCompass() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::stopCompass); }
 
+    /** media card for the azkar recording that plays in the page: state = play|pause|stop */
+    @JavascriptInterface
+    public void zikrMedia(String state, String title) {
+        if ("stop".equals(state)) ZikrMedia.clear(ctx); else ZikrMedia.update(ctx, "play".equals(state), title == null ? "ذكر" : title);
+    }
+
     /* ---------- audio player ---------- */
     @JavascriptInterface
     public boolean hasAudioPermission() {
