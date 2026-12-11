@@ -146,6 +146,41 @@ final class ClockWidgets {
         } else {
             v.setViewVisibility(R.id.k_wx, View.GONE);
         }
+        // the clock grows with its size: 0 as it is; 1 + next prayer (or a one-line strip when wide);
+        // 2 + the five prayers; 3 + full date and a dhikr of the day
+        int hh = g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp;
+        int tier = hh >= 380 ? 3 : hh >= 300 ? 2 : hh >= 215 ? 1 : 0;
+        boolean wide = g.wdp >= 290 && tier < 2;
+        JSONArray pa = AdhanScheduler.list(c);
+        JSONObject nx = (tier >= 1 || wide) ? AdhanScheduler.next(pa, System.currentTimeMillis()) : null;
+        java.util.List<JSONObject> day = nx != null ? AdhanScheduler.dayOf(pa, nx) : new java.util.ArrayList<JSONObject>();
+        v.setViewVisibility(R.id.k_next, nx != null && tier >= 1 && !wide ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.k_strip, nx != null && wide && !day.isEmpty() ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.k_rows, nx != null && tier >= 2 && !day.isEmpty() ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.k_dhikr, tier >= 3 ? View.VISIBLE : View.GONE);
+        v.setViewVisibility(R.id.k_greg, tier >= 3 ? View.VISIBLE : View.GONE);
+        if (nx != null) {
+            txt(v, R.id.k_next, "الصلاة القادمة: " + nx.optString("n") + " " + WidgetRenderer.fmtTime(c, nx.optLong("t"), g.fmt == 0 ? 1 : g.fmt), hi, 13 * f);
+            StringBuilder sb = new StringBuilder();
+            int[] N = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4}, T = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
+            for (int i = 0; i < 5; i++) {
+                if (i < day.size()) {
+                    JSONObject o = day.get(i);
+                    boolean isNext = o.optLong("t") == nx.optLong("t");
+                    String tm = WidgetRenderer.fmtTime(c, o.optLong("t"), g.fmt == 0 ? 1 : g.fmt);
+                    txt(v, N[i], o.optString("n"), isNext ? hi : main, 12.5f * f);
+                    txt(v, T[i], tm, isNext ? hi : main, 12.5f * f);
+                    if (sb.length() > 0) sb.append("  ·  ");
+                    sb.append(o.optString("n")).append(' ').append(tm.replaceAll("\\s*[صم]$", ""));
+                } else { v.setTextViewText(N[i], ""); v.setTextViewText(T[i], ""); }
+            }
+            txt(v, R.id.k_strip, sb.toString(), main, 11.5f * f);
+        }
+        if (tier >= 3) {
+            String[] dk = {"سبحان الله وبحمده، سبحان الله العظيم", "لا إله إلا الله وحده لا شريك له", "أستغفر الله العظيم وأتوب إليه", "اللهم صلِّ وسلِّم على نبينا محمد", "لا حول ولا قوة إلا بالله", "حسبي الله لا إله إلا هو عليه توكلت"};
+            txt(v, R.id.k_dhikr, dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
+            txt(v, R.id.k_greg, WidgetRenderer.digits(c, new java.text.SimpleDateFormat("d MMMM yyyy", new java.util.Locale("ar")).format(new java.util.Date())), main, 11.5f * f);
+        }
         v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
         return v;
     }
