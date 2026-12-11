@@ -635,7 +635,7 @@ body.qfull .topbar,body.qfull .nav{display:none}
 [data-theme="dark"] .q-panel .qn,[data-theme="dark"] .q-panel .pb.sm,[data-theme="dark"] .q-panel .seg,[data-theme="dark"] .q-panel .qk-bar{background:#3A2F4A}
 [data-theme="dark"] .q-panel .seg button.on{background:var(--qm);color:#fff}
 
-.q-lines.q-land{justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;padding-top:6px;padding-bottom:96px}
+.q-lines.q-land{justify-content:flex-start;overflow-y:auto;will-change:scroll-position;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-top:6px;padding-bottom:96px}
 .q-lines.q-land .qr{flex:none}
 .q-lines.q-open{padding:22px 22px}
 .q-lines.q-open .ql{gap:.18em}
@@ -2516,6 +2516,7 @@ const QBADGE = `<svg class="q-orn" viewBox="0 0 120 44" aria-hidden="true"><path
 function qQuarter(v) { let q = 0; while (q + 1 < Q.hq.length && Q.hq[q + 1] <= v) q++; return q; }
 function qQuarterName(q, full) { const h = Math.floor(q / 4) + 1, part = q % 4; if (!part && full && h % 2 === 1) return `الجزء ${nd((h + 1) / 2)}`; return part ? `${QFRAC[part]} الحزب ${nd(h)}` : `الحزب ${nd(h)}`; }
 /* Auto-scroll in landscape: the page glides up at the reader's speed and turns to the next page at the end */
+let qAutoBox = null, qAutoPos = 0;
 let qAutoOn = false, qAutoRaf = 0, qAutoLast = 0, qAutoAcc = 0, qAutoWait = 0;
 const qSpeed = () => Math.max(1, Math.min(10, S.qspeed || 3));
 function qAutoUi() {
@@ -2566,8 +2567,10 @@ async function qAutoStep(ts) {
         if (qCur) qCur.scrollTop = 0;
       } else if ((S.qpage || 1) >= 604 && ts > qAutoWait) return qAutoStop();
     } else {
-      qAutoAcc += dt * qSpeed() * 0.012;   // speed 1 ≈ 12 px/s … speed 10 ≈ 120 px/s
-      if (qAutoAcc >= 1) { const px = Math.floor(qAutoAcc); box.scrollTop += px; qAutoAcc -= px; }
+      // keep our own fractional position (scrollTop alone rounds every frame, which makes slow speeds stutter)
+      if (qAutoBox !== box || Math.abs(box.scrollTop - qAutoPos) > 3) { qAutoBox = box; qAutoPos = box.scrollTop; }
+      qAutoPos += dt * qSpeed() * 0.012;   // speed 1 ≈ 12 px/s … speed 10 ≈ 120 px/s
+      box.scrollTop = qAutoPos;
     }
   }
   qAutoRaf = requestAnimationFrame(qAutoStep);
