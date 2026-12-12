@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage({ viewport: { width: 1744, height: 692 }, deviceScaleFactor: 3840 / 1744 });
-  for (const f of fs.readdirSync(__dirname).filter(f => /^logo-.*\.svg$/.test(f))) {
+  for (const f of fs.readdirSync(__dirname).filter(f => /^logo-(?!square).*\.svg$/.test(f))) {
     await p.setContent(`<body style="margin:0;background:transparent">${fs.readFileSync(path.join(__dirname, f), 'utf8')}</body>`);
     await p.locator('svg').screenshot({ path: path.join(__dirname, f.replace('.svg', '.png')), omitBackground: true });
   }
