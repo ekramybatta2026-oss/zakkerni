@@ -278,9 +278,16 @@ final class WidgetRenderer {
         }
         if (type == T_NEXT) {
             v.setViewVisibility(R.id.w_rows, tier >= 2 ? View.VISIBLE : View.GONE);
-            String greg = tier >= 2 ? digits(c, new java.text.SimpleDateFormat("EEEE d MMMM", new java.util.Locale("ar")).format(new java.util.Date())) : "";
+            // line 1: city + temperature; line 2: weekday + date; line 3: hijri
+            String cw = ((g.city ? city : "") + (wx.isEmpty() || !g.city || city.isEmpty() ? "" : "   ") + wx).trim();
+            setText(v, R.id.w_city, cw, main, 11.5f * f);
+            v.setViewVisibility(R.id.w_city, cw.isEmpty() ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.w_weather, View.GONE);
+            boolean dates = tier >= 1;
+            String greg = dates ? digits(c, new java.text.SimpleDateFormat("EEEE d MMMM", new java.util.Locale("ar")).format(new java.util.Date())) : "";
             setText(v, R.id.w_greg, greg, sub, 11 * f);
-            v.setViewVisibility(R.id.w_greg, tier >= 2 ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.w_greg, dates ? View.VISIBLE : View.GONE);
+            if (dates) { setText(v, R.id.w_hijri, hijri(c), sub, 11 * f); v.setViewVisibility(R.id.w_hijri, View.VISIBLE); }
         }
         if (type != T_NEXT || tier >= 2) {
             List<JSONObject> day = AdhanScheduler.dayOf(a, n);
