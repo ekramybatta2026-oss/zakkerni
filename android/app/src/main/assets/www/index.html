@@ -1649,7 +1649,16 @@ const cityById = (id) => CITIES.find(c => c.id === id) || CITIES[0];
 function city() {
   if (S.prayer.city !== 'auto') return cityById(S.prayer.city);
   const L = S.prayer.loc;
-  if (L) return { id: 'auto', name: L.name, lat: L.lat, lng: L.lng, tz: L.tz, method: L.method, auto: true };
+  if (L) {
+    // inside a listed city the official tables (Umm al-Qura) are published for the city centre, so snap to it
+    // — otherwise a district a few km away can shift a prayer by a minute
+    if (L._snapTs !== L.ts) {
+      let near = null, best = 1e9;
+      CITIES.forEach(c => { const dd = distKm(L.lat, L.lng, c.lat, c.lng); if (dd < best) { best = dd; near = c; } });
+      L._snap = near && best < 40 ? { lat: near.lat, lng: near.lng } : null; L._snapTs = L.ts;
+    }
+    return { id: 'auto', name: L.name, lat: L._snap ? L._snap.lat : L.lat, lng: L._snap ? L._snap.lng : L.lng, tz: L.tz, method: L.method, auto: true };
+  }
   const f = cityById(S.prayer.fallback || 'riyadh'); return { ...f, id: 'auto', auto: true, pending: true };
 }
 function distKm(a, b, c, d) { const R = 6371, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
