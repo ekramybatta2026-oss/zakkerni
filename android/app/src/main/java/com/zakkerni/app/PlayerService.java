@@ -365,8 +365,18 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
     private void stopAll() {
         pause();
         sleepAt = 0;
+        wantPlay = false;
+        queue = new long[0];
+        try { ms.setActive(false); } catch (Exception ignored) { }
         stopFg(true);
+        try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(NID); } catch (Exception ignored) { }  // pause() re-posts it as a plain notification, so remove it explicitly
         stopSelf();
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {   // app swiped away from recents: nothing playing means no leftover card
+        if (!isPlaying()) stopAll();
+        super.onTaskRemoved(rootIntent);
     }
 
     /* ---------- metadata ---------- */
@@ -476,7 +486,9 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, isPlaying() ? R.drawable.ic_p_pause : R.drawable.ic_p_play), isPlaying() ? "إيقاف مؤقت" : "تشغيل", action(A_TOGGLE, 62)).build())
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_p_next), "التالي", action(A_NEXT, 63)).build());
         // plain MediaStyle: this is what the lock screen / quick-settings media player is built from
-        b.setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+        // centred title/artist inside the card; the media session (lock screen / quick-settings player) is kept
+        b.setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+        b.setCustomContentView(notifView(64));
         b.setLargeIcon(art != null ? art : WidgetRenderer.fallbackArt(this));
         b.setCategory(Notification.CATEGORY_TRANSPORT);
         return b.build();
