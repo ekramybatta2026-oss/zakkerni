@@ -1,6 +1,9 @@
 package com.zakkerni.app;
 
+import android.content.ContentValues;
 import android.content.Context;
+import android.net.Uri;
+import android.provider.MediaStore;
 import android.content.Intent;
 import android.provider.AlarmClock;
 import android.provider.Settings;
@@ -10,11 +13,40 @@ import org.json.JSONObject;
 /** Safety net for Fajr: also puts an alarm in the system clock app, which a battery manager does not kill together with this app. */
 final class BackupAlarm {
     static volatile boolean fg;          // set by MainActivity: activities can only be started from the foreground
-    static final int DELAY_MIN = 6;      // rings after the adhan has finished
+    static final int DELAY_MIN = 1;      // rings one minute after the adhan starts; it is dismissed when the adhan arrived on time
     static final String LABEL = "فجر - ذكّرني";
 
     private static boolean canStart(Context c) {
         return fg || (android.os.Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(c));
+    }
+
+
+    /** The adhan as an alarm sound in the media library, so the system clock app can ring it by itself (Android 10+). */
+    private static Uri tone(Context c, String file) {
+        try {
+            if (android.os.Build.VERSION.SDK_INT < 29) return null;
+            if (file == null || file.isEmpty() || file.contains("..")) file = "adhan-fajr.mp3";
+            String name = "zakkerni-" + file;
+            android.content.ContentResolver r = c.getContentResolver();
+            Uri col = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+            try (android.database.Cursor q = r.query(col, new String[]{MediaStore.Audio.Media._ID}, MediaStore.Audio.Media.DISPLAY_NAME + "=? AND " + MediaStore.Audio.Media.IS_ALARM + "=1", new String[]{name}, null)) {
+                if (q != null && q.moveToFirst()) return android.content.ContentUris.withAppendedId(col, q.getLong(0));
+            }
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Audio.Media.DISPLAY_NAME, name);
+            v.put(MediaStore.Audio.Media.TITLE, "أذان الفجر — ذكّرني");
+            v.put(MediaStore.Audio.Media.MIME_TYPE, "audio/mpeg");
+            v.put(MediaStore.Audio.Media.IS_ALARM, 1);
+            v.put(MediaStore.Audio.Media.RELATIVE_PATH, "Alarms/Zakkerni");
+            v.put(MediaStore.Audio.Media.IS_PENDING, 1);
+            Uri u = r.insert(col, v);
+            if (u == null) return null;
+            try (java.io.InputStream in = c.getAssets().open("www/" + file); java.io.OutputStream out = r.openOutputStream(u)) {
+                byte[] b = new byte[16384]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            }
+            v.clear(); v.put(MediaStore.Audio.Media.IS_PENDING, 0); r.update(u, v, null, null);
+            return u;
+        } catch (Throwable e) { AdhanLog.add(c, "تعذّر تجهيز صوت الأذان للمنبّه الاحتياطي — " + e); return null; }
     }
 
     /** Called from scheduleNext: makes sure the next Fajr has its backup alarm. */
@@ -41,9 +73,11 @@ final class BackupAlarm {
                     .putExtra(AlarmClock.EXTRA_MESSAGE, LABEL)
                     .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Uri t = tone(c, ev.optString("f", "adhan-fajr.mp3"));
+            if (t != null) i.putExtra(AlarmClock.EXTRA_RINGTONE, t.toString());
             c.startActivity(i);
             AdhanScheduler.prefs(c).edit().putString("bk_at", String.valueOf(best)).apply();
-            AdhanLog.add(c, "منبّه احتياطي للفجر في ساعة النظام " + AdhanLog.hm(cal.getTimeInMillis()));
+            AdhanLog.add(c, "منبّه احتياطي للفجر في ساعة النظام " + AdhanLog.hm(cal.getTimeInMillis()) + (t != null ? " (بصوت الأذان)" : " (بصوت المنبّه العادي)"));
         } catch (Exception e) { AdhanLog.add(c, "تعذّر ضبط المنبّه الاحتياطي"); }
     }
 
