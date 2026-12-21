@@ -724,6 +724,12 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .qs-app .row-btns .btn.primary{background:linear-gradient(135deg,var(--qm),var(--qa));color:#fff;border-color:transparent}
 .qs-app .qs-tafbtn{margin-top:12px;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:1.5px solid color-mix(in srgb,var(--qm) 45%,transparent)}
 [data-theme="dark"] .qs-app .row-btns .btn:not(.primary),[data-theme="dark"] .qs-app .qs-tafbtn{background:color-mix(in srgb,var(--qm) 22%,#2A2236);color:#F3ECFA}
+.q-sheet,.q-sheet.show{display:flex}
+.q-sheet{pointer-events:none;background:rgba(20,10,30,0);transition:background .28s ease}
+.q-sheet.show{pointer-events:auto;background:rgba(20,10,30,.35)}
+.q-sheet .qs-card{transform:translateY(105%);transition:transform .28s cubic-bezier(.4,0,1,1)}
+.q-sheet.show .qs-card{transform:none;animation:qsUp .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes qsUp{from{transform:translateY(105%)}to{transform:none}}
 </style>
 </head>
 <body>
