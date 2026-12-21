@@ -717,6 +717,13 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .qset-sp>b{min-width:26px;text-align:center;font-size:17px;color:var(--qm)}
 .qset-sp .pb.sm{background:var(--ql);color:var(--qa)}
 [data-theme="dark"] .qset-sp{background:#352A45;color:#F3ECFA}
+.q-hd,.q-hd *,.q-sheet,.q-sheet *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.q-hd ::selection,.q-frame ::selection,.q-sheet ::selection{background:transparent}
+.qs-app .row-btns{gap:12px;margin-top:12px}
+.qs-app .row-btns .btn{flex:1;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:1.5px solid color-mix(in srgb,var(--qm) 45%,transparent);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.qs-app .row-btns .btn.primary{background:linear-gradient(135deg,var(--qm),var(--qa));color:#fff;border-color:transparent}
+.qs-app .qs-tafbtn{margin-top:12px;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:1.5px solid color-mix(in srgb,var(--qm) 45%,transparent)}
+[data-theme="dark"] .qs-app .row-btns .btn:not(.primary),[data-theme="dark"] .qs-app .qs-tafbtn{background:color-mix(in srgb,var(--qm) 22%,#2A2236);color:#F3ECFA}
 </style>
 </head>
 <body>
