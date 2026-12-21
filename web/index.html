@@ -730,6 +730,11 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-sheet .qs-card{transform:translateY(105%);transition:transform .5s cubic-bezier(.4,0,.6,1)}
 .q-sheet.show .qs-card{transform:none;animation:qsUp .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes qsUp{from{transform:translateY(105%)}to{transform:none}}
+.q-bar{border:0;transition:transform .5s cubic-bezier(.4,0,.6,1),visibility 0s .5s}
+.q-bar.show{transition:transform .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 -4px 30px rgba(0,0,0,.28),0 4px 14px rgba(0,0,0,.2)}
+.q-bar button svg.i{border:0;box-shadow:0 4px 12px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2)}
+.q-bar #qMark.on svg.i{border:0}
+.qs-app .qs-h .pb.sm,.qs-app .qs-share .pb{border:0;box-shadow:0 4px 12px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2)}
 </style>
 </head>
 <body>
