@@ -501,6 +501,8 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-frame.q-spread .q-ft{justify-content:space-between;padding:2px 26px}.q-frame.q-spread .q-no2{display:grid}
 .q-no b{position:relative;font-size:11.5px;font-weight:700;line-height:1}
 [data-theme="dark"] .q-no{color:#D9B8F5}
+.q-lines i{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.qs-top[hidden]{display:none}.qs-tafbtn{width:100%;margin-top:8px}
 .q-lines{position:absolute;inset:0;direction:rtl;font-size:20px;display:flex;flex-direction:column;justify-content:center;padding:0 2px;will-change:transform;background:var(--qbg)}
 [data-theme="dark"] .q-lines{background:#1B1524}
 .qr{position:relative;display:flex;align-items:center;height:var(--lh,36px)}
@@ -2871,18 +2873,23 @@ function qAyah(v) {
   const tf = S.qtafsir || TAFSIR[0][0];
   sh.innerHTML = `<div class="qs-card qs-app">
     <div class="qs-h"><b>سورة ${name} · الآية ${nd(a)}</b><button class="pb sm" id="qsX" aria-label="إغلاق">✕</button></div>
-    <div class="qs-ayah">${esc(Q.vt[v])} ﴿${nd(a)}﴾</div>
-    <div class="seg qs-tf">${TAFSIR.map(([k, l]) => `<button data-tf="${k}" class="${k === tf ? 'on' : ''}">التفسير ${l}</button>`).join('')}</div>
-    <div class="qs-taf" id="qsT">جارٍ تحميل التفسير…</div>
+    <div class="qs-top" id="qsTop" hidden>
+      <div class="qs-ayah">${esc(Q.vt[v])} ﴿${nd(a)}﴾</div>
+      <div class="seg qs-tf">${TAFSIR.map(([k, l]) => `<button data-tf="${k}" class="${k === tf ? 'on' : ''}">التفسير ${l}</button>`).join('')}</div>
+      <div class="qs-taf" id="qsT">جارٍ تحميل التفسير…</div>
+    </div>
     <div class="qs-share"><span>مشاركة من الآية ${nd(a)} إلى</span><button class="pb sm" id="qsMinus">−</button><b id="qsTo">${nd(a)}</b><button class="pb sm" id="qsPlus">+</button></div>
     <div class="row-btns"><button class="btn primary" id="qsImg">مشاركة صورة</button><button class="btn" id="qsShare">مشاركة نص</button></div>
     <div class="row-btns"><button class="btn" id="qsMark">${ico('bookmark')} علامة</button><button class="btn" id="qsCopy">نسخ</button></div>
+    <button class="btn qs-tafbtn" id="qsTafBtn">عرض التفسير</button>
   </div>`;
   sh.classList.add('show');
+  let tafOn = false;
+  $('#qsTafBtn').onclick = () => { tafOn = !tafOn; $('#qsTop').hidden = !tafOn; $('#qsTafBtn').textContent = tafOn ? 'إخفاء التفسير' : 'عرض التفسير'; if (tafOn) loadTaf(); };
   const close = () => { sh.classList.remove('show'); qHlClear(); };
   $('#qsX').onclick = close;
   sh.onclick = (e) => { if (e.target === sh) close(); };
-  sh.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { S.qtafsir = b.dataset.tf; save(); qAyah(v); });
+  sh.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { S.qtafsir = b.dataset.tf; save(); qAyah(v); setTimeout(() => $('#qsTafBtn') && $('#qsTafBtn').click(), 0); });
   const ref = `﴿${Q.vt[v]}﴾ [${name}: ${a}]`;
   $('#qsMark').onclick = () => { qMarks().unshift({ p: vPage(v), v, t: Date.now() }); save(); toast('حُفظت علامة على الآية'); };
   $('#qsCopy').onclick = () => { try { navigator.clipboard.writeText(ref); toast('تم النسخ'); } catch (e) { toast('تعذّر النسخ'); } };
@@ -2895,9 +2902,11 @@ function qAyah(v) {
   $('#qsShare').onclick = () => { const r = refRange(); if (navigator.share) navigator.share({ text: r }).catch(() => {}); else { try { navigator.clipboard.writeText(r); toast('تم النسخ للمشاركة'); } catch (e) {} } };
   const key = `${s}:${a}/${tf}`;
   const show = (txt) => { const el = $('#qsT'); if (el && sh.classList.contains('show')) el.innerHTML = esc(txt) + `<small>المصدر: التفسير ${TAFSIR.find(x => x[0] === tf)[1]} · alquran.cloud</small>`; };
+  const loadTaf = () => {
   if (qTaf[key]) return show(qTaf[key]);
   fetch(`https://api.alquran.cloud/v1/ayah/${s}:${a}/${tf}`).then(r => r.json()).then(d => { qTaf[key] = d.data.text; show(d.data.text); })
     .catch(() => { const el = $('#qsT'); if (el) el.textContent = 'تعذّر تحميل التفسير. تأكد من الاتصال بالإنترنت.'; });
+  };
 }
 
 /* ---------- Share verses / pages as images ---------- */
