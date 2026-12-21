@@ -720,15 +720,15 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-hd,.q-hd *,.q-sheet,.q-sheet *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .q-hd ::selection,.q-frame ::selection,.q-sheet ::selection{background:transparent}
 .qs-app .row-btns{gap:12px;margin-top:12px}
-.qs-app .row-btns .btn{flex:1;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:1.5px solid color-mix(in srgb,var(--qm) 45%,transparent);box-shadow:0 3px 10px rgba(0,0,0,.08)}
+.qs-app .row-btns .btn{flex:1;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:0;box-shadow:0 4px 14px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2)}
 .qs-app .row-btns .btn.primary{background:linear-gradient(135deg,var(--qm),var(--qa));color:#fff;border-color:transparent}
-.qs-app .qs-tafbtn{margin-top:12px;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:1.5px solid color-mix(in srgb,var(--qm) 45%,transparent)}
+.qs-app .qs-tafbtn{margin-top:12px;border-radius:18px;padding:15px 8px;background:color-mix(in srgb,var(--qm) 16%,#fff);color:var(--qa);border:0;box-shadow:0 4px 14px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.2)}
 [data-theme="dark"] .qs-app .row-btns .btn:not(.primary),[data-theme="dark"] .qs-app .qs-tafbtn{background:color-mix(in srgb,var(--qm) 22%,#2A2236);color:#F3ECFA}
 .q-sheet,.q-sheet.show{display:flex}
-.q-sheet{pointer-events:none;background:rgba(20,10,30,0);transition:background .28s ease}
+.q-sheet{pointer-events:none;background:rgba(20,10,30,0);transition:background .5s ease}
 .q-sheet.show{pointer-events:auto;background:rgba(20,10,30,.35)}
-.q-sheet .qs-card{transform:translateY(105%);transition:transform .28s cubic-bezier(.4,0,1,1)}
-.q-sheet.show .qs-card{transform:none;animation:qsUp .34s cubic-bezier(.2,.8,.2,1)}
+.q-sheet .qs-card{transform:translateY(105%);transition:transform .5s cubic-bezier(.4,0,.6,1)}
+.q-sheet.show .qs-card{transform:none;animation:qsUp .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes qsUp{from{transform:translateY(105%)}to{transform:none}}
 </style>
 </head>
