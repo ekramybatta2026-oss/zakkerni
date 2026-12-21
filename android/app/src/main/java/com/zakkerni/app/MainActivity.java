@@ -122,6 +122,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         AdhanScheduler.createChannel(this);
 
         current = this;
@@ -448,8 +451,17 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (android.os.Build.VERSION.SDK_INT >= 33) { handleBack(); return; }
+        handleBack();
+    }
+
+    // Back = one step back inside the app (close sheet/panel/bar, then web history); leave the app only when nothing is left.
+    void handleBack() {
+        if (web == null) { finish(); return; }
+        web.evaluateJavascript("(window.zBack&&window.zBack())?'1':'0'", v -> {
+            if (v != null && v.contains("1")) return;
+            if (web.canGoBack()) web.goBack(); else finish();
+        });
     }
 
     static boolean goOk(String g) {
