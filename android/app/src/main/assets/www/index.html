@@ -769,6 +769,16 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .zs-body{text-align:center}
 .zs-body .fd{font-size:16px;font-weight:700;line-height:2.1;color:var(--text,inherit)}
 .zs-body .rf{font-size:12.5px;line-height:1.9;margin-top:6px}
+#v-quran{animation:none}
+#v-quran.active.q-rise{animation:qRise .44s cubic-bezier(.22,.8,.25,1) both;box-shadow:0 -10px 40px rgba(0,0,0,.28);will-change:transform}
+#v-quran.active.q-fall{animation:qFall .42s cubic-bezier(.5,0,.75,.4) both;box-shadow:0 -10px 40px rgba(0,0,0,.28);will-change:transform}
+#v-quran.active.q-rise,#v-quran.active.q-fall{border-radius:30px 30px 0 0;overflow:hidden}
+@keyframes qRise{from{transform:translateY(102%)}to{transform:none}}
+@keyframes qFall{from{transform:none}to{transform:translateY(102%)}}
+#v-quran .q-frame{transition:opacity .32s ease}
+#v-quran.q-wait .q-frame{opacity:0}
+#v-quran.q-out .q-frame{opacity:0;transition-duration:.14s}
+#v-quran.q-out .q-bar{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1296,20 +1306,16 @@ $('#themeQuick').onclick = () => { S.settings.theme = effTheme() === 'dark' ? 'l
 
 /* ---------- Router ---------- */
 let current = 'home';
-function go(view, push = true) {
-  if (QAPP) view = 'quran';
-  rollDay();
-  current = view;
-  qKeepApply();
+let goBoot = false, qTrans = null;   // qTrans = finishes the running mushaf transition at once
+function goChrome(view) {   // everything that visibly changes the screen when entering / leaving the mushaf
+  const wasQ = document.body.classList.contains('qfull'), isQ = view === 'quran';
   document.body.classList.remove('sec');
-  const wasQ = document.body.classList.contains('qfull');
-  document.body.classList.toggle('qfull', view === 'quran');
-  if (wasQ !== (view === 'quran')) applySettings();
-  if (wasQ !== (view === 'quran')) { try { AndroidBridge.setImmersive(view === 'quran', document.documentElement.dataset.theme === 'dark' ? '#1B1524' : qBg()); } catch (e) {} }
-  if (view !== 'qibla') stopCompass();
-  if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; }
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  document.body.classList.toggle('qfull', isQ);
+  if (wasQ === isQ) return;
+  applySettings();
+  try { AndroidBridge.setImmersive(isQ, document.documentElement.dataset.theme === 'dark' ? '#1B1524' : qBg()); } catch (e) {}
+}
+function goRender(view) {
   if (view === 'home') { renderHome(); $('#v-home').classList.add('active'); }
   else if (SECTIONS[view]) { renderSection(view); $('#v-section').classList.add('active'); }
   else if (view === 'favs') { renderFavs(); $('#v-favs').classList.add('active'); }
@@ -1321,7 +1327,67 @@ function go(view, push = true) {
   else if (view === 'quran') { renderQuran(); $('#v-quran').classList.add('active'); }
   else if (view === 'weather') { renderWeather(); $('#v-weather').classList.add('active'); }
   else if (['clock', 'alarm', 'timer', 'stopwatch', 'calendar'].includes(view)) { renderClock(view); $('#v-clock').classList.add('active'); }
-  window.scrollTo({ top: 0 });
+}
+/* runs [delay, fn] steps one after the other; calling qTrans() runs whatever is left immediately */
+function qSteps(steps) {
+  let i = 0, t = 0;
+  const next = () => {
+    if (i >= steps.length) { qTrans = null; return; }
+    const [d, fn] = steps[i]; t = setTimeout(() => { i++; fn(); next(); }, d);
+  };
+  qTrans = () => { clearTimeout(t); qTrans = null; while (i < steps.length) steps[i++][1](); };
+  next();
+}
+function goQuranIn() {   // a sheet of mushaf paper rises over the screen, then the page fades in on it
+  const v = $('#v-quran'), dark = effTheme() === 'dark' && S.qdark;
+  qApplyTheme(); v.innerHTML = '';
+  v.style.background = dark ? '#1B1524' : qBg();
+  v.classList.remove('q-out', 'q-fall'); v.classList.add('active', 'q-rise', 'q-wait');
+  qData().then(() => Promise.all([qPageFont(Q.pg[qBase(S.qpage || 1) - 1][0]), qHeadFont()])).catch(() => {});   // load while the paper is rising
+  qSteps([
+    [460, () => {
+      document.querySelectorAll('.view').forEach(x => { if (x !== v) x.classList.remove('active'); });
+      goChrome('quran'); window.scrollTo({ top: 0 }); v.classList.remove('q-rise');
+    }],
+    [70, () => {
+      renderQuran();
+      const t0 = Date.now(), show = () => {
+        if (current !== 'quran') return;
+        if (!qCur && !v.querySelector('#qRetry') && Date.now() - t0 < 900) { setTimeout(show, 30); return; }
+        v.classList.remove('q-wait'); v.style.background = '';
+      };
+      show();
+    }]
+  ]);
+}
+function goQuranOut(view) {   // the page fades, then the paper slides down and uncovers the next screen
+  const v = $('#v-quran');
+  v.style.background = getComputedStyle(v).backgroundColor;
+  v.classList.remove('q-rise', 'q-wait'); v.classList.add('q-out');
+  qSteps([
+    [150, () => { goChrome(view); goRender(view); window.scrollTo({ top: 0 }); }],
+    [90, () => v.classList.add('q-fall')],
+    [440, () => { v.classList.remove('active', 'q-out', 'q-fall'); v.style.background = ''; }]
+  ]);
+}
+function go(view, push = true) {
+  if (QAPP) view = 'quran';
+  if (qTrans) qTrans();
+  rollDay();
+  const prev = current, anim = goBoot && !QAPP && (prev === 'quran') !== (view === 'quran') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  goBoot = true;
+  current = view;
+  qKeepApply();
+  if (view !== 'qibla') stopCompass();
+  if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; }
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  if (anim) { if (view === 'quran') goQuranIn(); else goQuranOut(view); }
+  else {
+    goChrome(view);
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    goRender(view);
+    window.scrollTo({ top: 0 });
+  }
   if (push) { try { history.pushState({ view }, '', '#' + (view === 'settings' ? 'prefs' : view)); } catch (e) {} }
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
