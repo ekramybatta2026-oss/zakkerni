@@ -770,8 +770,8 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .zs-body .fd{font-size:16px;font-weight:700;line-height:2.1;color:var(--text,inherit)}
 .zs-body .rf{font-size:12.5px;line-height:1.9;margin-top:6px}
 #v-quran{animation:none}
-.q-veil{position:fixed;inset:0;z-index:95;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);background-color:color-mix(in srgb,var(--vc) 0%,transparent);transition:backdrop-filter .28s ease-out,-webkit-backdrop-filter .28s ease-out,background-color .28s ease-out}
-.q-veil.on{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background-color:color-mix(in srgb,var(--vc) 65%,transparent);transition-duration:.16s;transition-timing-function:ease-in}
+.q-veil{position:fixed;inset:0;z-index:95;opacity:0}
+html:has(body.q-zoom),body.q-zoom{overflow-x:clip}
 body.q-nofade .view{animation:none}
 </style>
 </head>
@@ -1327,38 +1327,54 @@ function qSteps(steps) {
   let i = 0, t = 0;
   const next = () => {
     if (i >= steps.length) { qTrans = null; return; }
-    const [d, fn] = steps[i]; t = setTimeout(() => { i++; fn(); next(); }, d);
+    const [d, fn] = steps[i], run = () => { i++; fn(); next(); };
+    if (typeof d === 'number') { t = setTimeout(run, d); return; }
+    const t0 = Date.now(), poll = () => { if (d() || Date.now() - t0 > 900) run(); else t = setTimeout(poll, 20); };   // a condition instead of a delay
+    poll();
   };
   qTrans = () => { clearTimeout(t); qTrans = null; while (i < steps.length) steps[i++][1](); };
   next();
 }
-function goBlur(view) {   // the screen blurs out, everything is swapped behind the blur, then the new screen comes into focus
-  const isQ = view === 'quran', dark = effTheme() === 'dark';
+function zoomScreen(from, to, ms, ease, at) {   // scales the visible screen (view + top bar + bottom bar) around one point
+  const els = [document.querySelector('.view.active')];
+  if (!document.body.classList.contains('qfull')) els.push($('.topbar'), $('.nav'));
+  const [x, y] = at || [innerWidth / 2, innerHeight / 2];
+  return els.filter(Boolean).map(el => {
+    const r = el.getBoundingClientRect(); el.style.transformOrigin = `${x - r.left}px ${y - r.top}px`;
+    const an = el.animate([{ transform: `scale(${from})` }, { transform: `scale(${to})` }], { duration: ms, easing: ease, fill: 'both' });
+    an.zEnd = () => { an.cancel(); el.style.transformOrigin = ''; };
+    return an;
+  });
+}
+function mushafCard() {   // centre of the mushaf card when the home screen shows it
+  const c = document.querySelector('#v-home.active .q-home'), r = c && c.getBoundingClientRect();
+  return r && r.height && r.top < innerHeight && r.bottom > 0 ? [r.left + r.width / 2, r.top + r.height / 2] : null;
+}
+function goZoom(view) {   // in: zoom into the mushaf; out: zoom back. The swap happens while the paper colour covers the screen
+  const isQ = view === 'quran', dark = effTheme() === 'dark', v = $('#v-quran');
+  const paper = dark && S.qdark ? '#1B1524' : qBg();
   document.querySelectorAll('.q-veil').forEach(x => x.remove());
-  const veil = document.createElement('div'); veil.className = 'q-veil';
-  veil.style.setProperty('--vc', isQ ? (dark && S.qdark ? '#1B1524' : qBg()) : (dark ? '#1D1726' : '#F7F3FC'));
-  document.body.classList.add('q-nofade'); document.body.appendChild(veil); void veil.offsetWidth; veil.classList.add('on');
+  const veil = document.createElement('div'); veil.className = 'q-veil'; veil.style.background = isQ ? paper : (dark ? '#1D1726' : '#F7F3FC');
+  document.body.classList.add('q-nofade', 'q-zoom'); document.body.appendChild(veil);
   if (isQ) qData().then(() => Promise.all([qPageFont(Q.pg[qBase(S.qpage || 1) - 1][0]), qHeadFont()])).catch(() => {});   // load early
-  const clear = () => { veil.classList.remove('on'); setTimeout(() => veil.remove(), 320); };
+  v.style.boxShadow = '0 0 0 100vmax ' + paper;   // paper around the page while it is smaller than the screen
+  let anims = isQ ? zoomScreen(1, 1.3, 210, 'cubic-bezier(.4,0,.8,.6)', mushafCard()) : zoomScreen(1, .84, 190, 'cubic-bezier(.4,0,.8,.6)');
+  const drop = () => { anims.forEach(x => x.zEnd()); anims = []; };
+  veil.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1 }], { duration: isQ ? 200 : 180, fill: 'forwards', easing: 'ease-in' });
+  const enter = () => {
+    anims = isQ ? zoomScreen(.84, 1, 380, 'cubic-bezier(.16,1,.3,1)') : zoomScreen(1.22, 1, 380, 'cubic-bezier(.16,1,.3,1)', mushafCard());
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards', easing: 'ease-out' });
+  };
+  const swap = () => { document.querySelectorAll('.view').forEach(x => x.classList.remove('active')); goRender(view); window.scrollTo({ top: 0 }); };
+  const finish = () => { drop(); veil.remove(); v.style.boxShadow = ''; document.body.classList.remove('q-zoom'); };
   qSteps([
-    [170, () => {
-      goChrome(view);
-      if (isQ) return;   // the old screen stays behind the blur until the page is ready to be drawn
-      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
-      goRender(view); window.scrollTo({ top: 0 });
-    }],
-    [60, () => {
-      if (!isQ) { clear(); return; }
-      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
-      goRender('quran'); window.scrollTo({ top: 0 });
-      const t0 = Date.now(), ready = () => {
-        if (current === 'quran' && !qCur && !$('#qRetry') && Date.now() - t0 < 900) { setTimeout(ready, 25); return; }
-        requestAnimationFrame(clear);
-      };
-      ready();
-    }]
+    [200, () => { drop(); goChrome(view); if (!isQ) swap(); }],
+    [55, () => { if (isQ) swap(); }],
+    [isQ ? qReady : 0, enter],
+    [390, finish]
   ]);
 }
+const qReady = () => !!(qCur || $('#qRetry'));   // the page is drawn (or failed to load)
 function go(view, push = true) {
   if (QAPP) view = 'quran';
   if (qTrans) qTrans();
@@ -1370,7 +1386,7 @@ function go(view, push = true) {
   if (view !== 'qibla') stopCompass();
   if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; }
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
-  if (anim) goBlur(view);
+  if (anim) goZoom(view);
   else {
     document.body.classList.remove('q-nofade');   // removed only here: taking it off a visible screen would replay its fade
     goChrome(view);
