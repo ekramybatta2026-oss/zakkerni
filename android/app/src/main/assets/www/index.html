@@ -2612,7 +2612,7 @@ function renderQuran() {
     if (qNb && qNb !== nb) { qNb.style.transition = 'none'; qNb.style.transform = 'translateX(200%)'; }
     qNb = edge ? null : nb;
     qCur.style.transition = 'none'; qCur.style.transform = `translateX(${qDragX}px)`;
-    if (qNb) { qNb.style.transition = 'none'; qNb.style.transform = `translateX(${qDragX - Math.sign(dx) * W}px)`; }
+    if (qNb) { qNb.style.transition = 'none'; qNb.style.transform = `translateX(${qDragX - Math.sign(dx) * (W + QGAP)}px)`; }
   }, { passive: true });
   fr.addEventListener('touchend', (e) => {
     if (!qTouch) return; const horiz = qTouch[2]; qTouch = null;
@@ -2624,7 +2624,7 @@ function renderQuran() {
     if (qNb && Math.abs(dx) > W * 0.18) { qNb = null; qShow(np, -1, dir); return; }
     qDragX = 0;
     if (qCur) qSlide(qCur, 0);
-    if (qNb) { qSlide(qNb, -dir * W); qNb = null; }
+    if (qNb) { qSlide(qNb, -dir * (W + QGAP)); qNb = null; }
   });
   qData().then(() => qShow(S.qpage || 1)).catch(() => { $('#qPage').innerHTML = `<div class="empty"><p>تعذّر تحميل بيانات المصحف.</p></div>`; });
 }
@@ -2741,7 +2741,7 @@ async function qShow(n, hv = -1, dir = 0) {
   const prev = qCur; qCur = box;
   const W = el.clientWidth;
   if (prev && prev !== box && dir) {
-    qSlide(prev, dir * W); qSlide(box, 0);
+    qSlide(prev, dir * (W + QGAP)); qSlide(box, 0);
   } else {
     box.style.transition = 'none'; box.style.transform = 'translateX(0)';
     if (prev && prev !== box) { prev.style.transition = 'none'; prev.style.transform = 'translateX(200%)'; }
@@ -2755,6 +2755,7 @@ async function qShow(n, hv = -1, dir = 0) {
     [n + st, n - st].forEach(k => { if (k >= 1 && k <= 604) qBuild(k).catch(() => {}); });
   }, Math.max(380, qNoPrebuild - Date.now()));
 }
+const QGAP = 56;   // empty space between two pages while swiping
 function qSlide(box, x) {
   box.style.transition = 'transform .3s cubic-bezier(.22,.8,.25,1)';
   box.style.transform = `translateX(${x}px)`;
