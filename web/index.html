@@ -770,15 +770,9 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .zs-body .fd{font-size:16px;font-weight:700;line-height:2.1;color:var(--text,inherit)}
 .zs-body .rf{font-size:12.5px;line-height:1.9;margin-top:6px}
 #v-quran{animation:none}
-#v-quran.active.q-rise{animation:qRise .44s cubic-bezier(.22,.8,.25,1) both;box-shadow:0 -10px 40px rgba(0,0,0,.28);will-change:transform}
-#v-quran.active.q-fall{animation:qFall .42s cubic-bezier(.5,0,.75,.4) both;box-shadow:0 -10px 40px rgba(0,0,0,.28);will-change:transform}
-#v-quran.active.q-rise,#v-quran.active.q-fall{border-radius:30px 30px 0 0;overflow:hidden}
-@keyframes qRise{from{transform:translateY(102%)}to{transform:none}}
-@keyframes qFall{from{transform:none}to{transform:translateY(102%)}}
-#v-quran .q-frame{transition:opacity .32s ease}
-#v-quran.q-wait .q-frame{opacity:0}
-#v-quran.q-out .q-frame{opacity:0;transition-duration:.14s}
-#v-quran.q-out .q-bar{opacity:0;pointer-events:none}
+.q-veil{position:fixed;inset:0;z-index:95;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);background-color:color-mix(in srgb,var(--vc) 0%,transparent);transition:backdrop-filter .28s ease-out,-webkit-backdrop-filter .28s ease-out,background-color .28s ease-out}
+.q-veil.on{-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);background-color:color-mix(in srgb,var(--vc) 65%,transparent);transition-duration:.16s;transition-timing-function:ease-in}
+body.q-nofade .view{animation:none}
 </style>
 </head>
 <body>
@@ -1338,36 +1332,31 @@ function qSteps(steps) {
   qTrans = () => { clearTimeout(t); qTrans = null; while (i < steps.length) steps[i++][1](); };
   next();
 }
-function goQuranIn() {   // a sheet of mushaf paper rises over the screen, then the page fades in on it
-  const v = $('#v-quran'), dark = effTheme() === 'dark' && S.qdark;
-  qApplyTheme(); v.innerHTML = '';
-  v.style.background = dark ? '#1B1524' : qBg();
-  v.classList.remove('q-out', 'q-fall'); v.classList.add('active', 'q-rise', 'q-wait');
-  qData().then(() => Promise.all([qPageFont(Q.pg[qBase(S.qpage || 1) - 1][0]), qHeadFont()])).catch(() => {});   // load while the paper is rising
+function goBlur(view) {   // the screen blurs out, everything is swapped behind the blur, then the new screen comes into focus
+  const isQ = view === 'quran', dark = effTheme() === 'dark';
+  document.querySelectorAll('.q-veil').forEach(x => x.remove());
+  const veil = document.createElement('div'); veil.className = 'q-veil';
+  veil.style.setProperty('--vc', isQ ? (dark && S.qdark ? '#1B1524' : qBg()) : (dark ? '#1D1726' : '#F7F3FC'));
+  document.body.classList.add('q-nofade'); document.body.appendChild(veil); void veil.offsetWidth; veil.classList.add('on');
+  if (isQ) qData().then(() => Promise.all([qPageFont(Q.pg[qBase(S.qpage || 1) - 1][0]), qHeadFont()])).catch(() => {});   // load early
+  const clear = () => { veil.classList.remove('on'); setTimeout(() => veil.remove(), 320); };
   qSteps([
-    [460, () => {
-      document.querySelectorAll('.view').forEach(x => { if (x !== v) x.classList.remove('active'); });
-      goChrome('quran'); window.scrollTo({ top: 0 }); v.classList.remove('q-rise');
+    [170, () => {
+      goChrome(view);
+      if (isQ) return;   // the old screen stays behind the blur until the page is ready to be drawn
+      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+      goRender(view); window.scrollTo({ top: 0 });
     }],
-    [70, () => {
-      renderQuran();
-      const t0 = Date.now(), show = () => {
-        if (current !== 'quran') return;
-        if (!qCur && !v.querySelector('#qRetry') && Date.now() - t0 < 900) { setTimeout(show, 30); return; }
-        v.classList.remove('q-wait'); v.style.background = '';
+    [60, () => {
+      if (!isQ) { clear(); return; }
+      document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+      goRender('quran'); window.scrollTo({ top: 0 });
+      const t0 = Date.now(), ready = () => {
+        if (current === 'quran' && !qCur && !$('#qRetry') && Date.now() - t0 < 900) { setTimeout(ready, 25); return; }
+        requestAnimationFrame(clear);
       };
-      show();
+      ready();
     }]
-  ]);
-}
-function goQuranOut(view) {   // the page fades, then the paper slides down and uncovers the next screen
-  const v = $('#v-quran');
-  v.style.background = getComputedStyle(v).backgroundColor;
-  v.classList.remove('q-rise', 'q-wait'); v.classList.add('q-out');
-  qSteps([
-    [150, () => { goChrome(view); goRender(view); window.scrollTo({ top: 0 }); }],
-    [90, () => v.classList.add('q-fall')],
-    [440, () => { v.classList.remove('active', 'q-out', 'q-fall'); v.style.background = ''; }]
   ]);
 }
 function go(view, push = true) {
@@ -1381,8 +1370,9 @@ function go(view, push = true) {
   if (view !== 'qibla') stopCompass();
   if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; }
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
-  if (anim) { if (view === 'quran') goQuranIn(); else goQuranOut(view); }
+  if (anim) goBlur(view);
   else {
+    document.body.classList.remove('q-nofade');   // removed only here: taking it off a visible screen would replay its fade
     goChrome(view);
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     goRender(view);
