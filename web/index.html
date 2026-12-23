@@ -766,6 +766,9 @@ body.qfull .topbar,body.qfull .nav{display:none}
 [data-theme="dark"] .zs-body b{color:#D9B8F5}
 .zs-body .rv{color:#B85A10}
 .zs-body>div{margin-bottom:8px}
+.zs-body{text-align:center}
+.zs-body .fd{font-size:16px;font-weight:700;line-height:2.1;color:var(--text,inherit)}
+.zs-body .rf{font-size:12.5px;line-height:1.9;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1518,11 +1521,11 @@ function openZInfo(z) {
   }
   const sec = SECTIONS[z.section];
   sh.innerHTML = `<div class="zs-card">
-    <div class="zs-h"><button class="zs-x" aria-label="إغلاق">${ico('x')}</button><b>${z.title ? z.title : (sec ? sec.name : 'الذكر')} · الفضل والتخريج</b></div>
+    <div class="zs-h"><button class="zs-x" aria-label="إغلاق">${ico('x')}</button><b>${z.title ? z.title : (sec ? sec.name : 'الذكر')}</b></div>
     <div class="zs-body">
-      ${z.fadl ? `<div><b>الفضل:</b> ${z.fadl}</div>` : ''}
-      <div><b>التخريج:</b> ${z.ref || '—'}</div>
-      ${z.review ? `<div class="rv"><b>للمراجعة:</b> ${z.review}</div>` : ''}
+      ${z.fadl ? `<div class="fd">${z.fadl}</div>` : ''}
+      <div class="rf">${z.ref || '—'}</div>
+      ${z.review ? `<div class="rv">${z.review}</div>` : ''}
     </div></div>`;
   sh.querySelector('.zs-x').onclick = () => sh.classList.remove('show');
   void sh.offsetWidth; sh.classList.add('show');
