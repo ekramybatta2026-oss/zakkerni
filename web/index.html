@@ -1519,9 +1519,8 @@ function openZInfo(z) {
     sh = document.createElement('div'); sh.id = 'zSheet'; sh.className = 'zsheet'; document.body.appendChild(sh);
     sh.addEventListener('click', (e) => { if (e.target === sh) sh.classList.remove('show'); });
   }
-  const sec = SECTIONS[z.section];
   sh.innerHTML = `<div class="zs-card">
-    <div class="zs-h"><button class="zs-x" aria-label="إغلاق">${ico('x')}</button><b>${z.title ? z.title : (sec ? sec.name : 'الذكر')}</b></div>
+    <div class="zs-h"><button class="zs-x" aria-label="إغلاق">${ico('x')}</button></div>
     <div class="zs-body">
       ${z.fadl ? `<div class="fd">${z.fadl}</div>` : ''}
       <div class="rf">${z.ref || '—'}</div>
