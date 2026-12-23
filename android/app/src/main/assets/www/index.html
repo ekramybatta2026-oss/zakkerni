@@ -740,6 +740,32 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .qs-app .qset{gap:10px}
 .qs-app .qset-sp{padding:8px 12px;border:0;box-shadow:0 4px 14px rgba(0,0,0,.26),0 1px 3px rgba(0,0,0,.18)}
 .qs-app .qset button .switch{box-shadow:0 2px 6px rgba(0,0,0,.25)}
+
+.zcard .ttl{display:none}
+.zfoot{flex-direction:column;align-items:stretch;gap:12px;padding:14px 14px 14px;border-top:1px dashed var(--line)}
+.zctl{display:flex;align-items:center;justify-content:center;gap:14px}
+.zctl .zmeta{flex:0 1 auto;text-align:center;min-width:0}
+.zctl .say{width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;border:0;background:var(--soft-or);color:var(--orange);box-shadow:0 6px 16px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.2)}
+.zctl .say.on{background:var(--orange);color:#fff}
+.zctl .say:active,.zctl .counter:active{transform:scale(.92)}
+.zctl .counter{width:66px;height:66px;border:0;box-shadow:0 6px 16px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.2);background:var(--soft-or)}
+[data-theme="dark"] .zctl .counter{background:#3a2a36}
+.zctl .counter .rg .t{display:none}
+.zcard.done .zctl .counter{background:var(--purple)}
+.zfoot .zbtns{justify-content:center;gap:14px;padding:8px 10px;border-radius:22px;background:var(--surface-2)}
+.zfoot .zbtns button{width:44px;height:44px;border-radius:50%;background:var(--surface);box-shadow:0 4px 12px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.18)}
+.zsheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;pointer-events:none;background:rgba(20,10,30,0);transition:background .5s ease}
+.zsheet.show{pointer-events:auto;background:rgba(20,10,30,.38)}
+.zs-card{width:100%;max-height:70%;overflow-y:auto;background:var(--surface);border-radius:28px 28px 0 0;padding:16px 18px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.35);transform:translateY(105%);transition:transform .5s cubic-bezier(.4,0,.6,1)}
+.zsheet.show .zs-card{transform:none;animation:qsUp .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes qsUp{from{transform:translateY(105%)}to{transform:none}}
+.zs-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:15px}
+.zs-x{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--surface);color:var(--purple);box-shadow:0 4px 12px rgba(0,0,0,.28),0 1px 3px rgba(0,0,0,.18)}
+.zs-body{font-size:14px;line-height:2;color:var(--muted)}
+.zs-body b{color:var(--purple)}
+[data-theme="dark"] .zs-body b{color:#D9B8F5}
+.zs-body .rv{color:#B85A10}
+.zs-body>div{margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -1301,7 +1327,8 @@ window.zGo = (v) => go(v);
 window.zQ = (n) => qShow(n);
 window.zCv = async (k, a, b) => (k === 'p' ? qJoin(await Promise.all(Array.from({ length: b || 1 }, (_, i) => qPageCanvas(a + i, b > 1 ? 1200 : 1440, !(b > 1))))) : await qVersesCanvas(a, b)).toDataURL('image/png');
 window.zBack = () => {
-  const sh = $('#qSheet'), p = $('#qPanel'), bar = $('#qBar'), m = $('#modal');
+  const zs = document.getElementById('zSheet'), sh = $('#qSheet'), p = $('#qPanel'), bar = $('#qBar'), m = $('#modal');
+  if (zs && zs.classList.contains('show')) { zs.classList.remove('show'); return true; }
   if (m && m.classList.contains('show')) { m.classList.remove('show'); return true; }
   if (sh && sh.classList.contains('show')) { sh.classList.remove('show'); try { qHlClear(); } catch (e) {} return true; }
   if (p && p.classList.contains('show')) { p.classList.remove('show'); return true; }
@@ -1392,14 +1419,16 @@ function cardHTML(z, showSection, pos = '') {
       ${z.note ? `<span class="note">${z.note}</span>` : ''}
     </div></div>
     <div class="zfoot">
-      <button class="counter" aria-label="عدّاد">
-        <svg class="rg" viewBox="0 0 66 66"><circle class="t" cx="33" cy="33" r="29"/><circle class="b" cx="33" cy="33" r="29" stroke-dasharray="${RC}" stroke-dashoffset="${RC * (1 - c / z.count)}"/></svg>
-        ${done ? ico('check') : `<b>${ar(z.count - c)}</b><small>متبقٍ</small>`}
-      </button>
-      <div class="zmeta"><div class="rep">التكرار: ${z.count === 1 ? 'مرة واحدة' : z.count === 2 ? 'مرتان' : ar(z.count) + (z.count <= 10 ? ' مرات' : ' مرة')}</div>
-        <div class="rem">${done ? 'اكتمل بحمد الله' : c ? `قرأت ${ar(c)} من ${ar(z.count)}` : 'اضغط على الذكر للعدّ'}</div></div>
-      <div class="zbtns">
+      <div class="zctl">
         ${ZIKR_AUDIO[z.id] ? `<button class="say" aria-label="استمع إلى الذكر">${ico('play')}</button>` : ''}
+        <div class="zmeta"><div class="rep">التكرار: ${z.count === 1 ? 'مرة واحدة' : z.count === 2 ? 'مرتان' : ar(z.count) + (z.count <= 10 ? ' مرات' : ' مرة')}</div>
+          <div class="rem">${done ? 'اكتمل بحمد الله' : c ? `قرأت ${ar(c)} من ${ar(z.count)}` : 'اضغط على الذكر للعدّ'}</div></div>
+        <button class="counter" aria-label="عدّاد">
+          <svg class="rg" viewBox="0 0 66 66"><circle class="t" cx="33" cy="33" r="29"/><circle class="b" cx="33" cy="33" r="29" stroke-dasharray="${RC}" stroke-dashoffset="${RC * (1 - c / z.count)}"/></svg>
+          ${done ? ico('check') : `<b>${ar(z.count - c)}</b><small>متبقٍ</small>`}
+        </button>
+      </div>
+      <div class="zbtns">
         <button class="info" aria-label="الفضل والتخريج">${ico('info')}</button>
         <button class="fav ${fav ? 'on' : ''}" aria-label="المفضلة">${ico('heart')}</button>
         <button class="rst" aria-label="إعادة ضبط العداد">${ico('reset')}</button>
@@ -1428,7 +1457,7 @@ function bindCards(root, onChange) {
     card.querySelector('.counter').onclick = inc;
     card.querySelector('.rst').onclick = () => { delete S.counts[id]; delete S.celebrated[z.section]; save(); refreshCard(card, false); onChange && onChange(id, false); toast('تمت إعادة ضبط العداد'); };
     const sb = card.querySelector('.say'); if (sb) sb.onclick = () => playZikr(id, sb);
-    card.querySelector('.info').onclick = () => card.querySelector('.zinfo').classList.toggle('open');
+    card.querySelector('.info').onclick = () => openZInfo(z);
     card.querySelector('.fav').onclick = (e) => {
       const i = S.favs.indexOf(id);
       if (i >= 0) S.favs.splice(i, 1); else S.favs.push(id);
@@ -1481,6 +1510,24 @@ const mmss = (s) => { s = Math.max(0, Math.floor(s || 0)); return ar(Math.floor(
 
 /* ---------- Zikr recordings ---------- */
 const zAudio = new Audio(); let zPlaying = null;
+function openZInfo(z) {
+  let sh = document.getElementById('zSheet');
+  if (!sh) {
+    sh = document.createElement('div'); sh.id = 'zSheet'; sh.className = 'zsheet'; document.body.appendChild(sh);
+    sh.addEventListener('click', (e) => { if (e.target === sh) sh.classList.remove('show'); });
+  }
+  const sec = SECTIONS[z.section];
+  sh.innerHTML = `<div class="zs-card">
+    <div class="zs-h"><button class="zs-x" aria-label="إغلاق">${ico('x')}</button><b>${z.title ? z.title : (sec ? sec.name : 'الذكر')} · الفضل والتخريج</b></div>
+    <div class="zs-body">
+      ${z.fadl ? `<div><b>الفضل:</b> ${z.fadl}</div>` : ''}
+      <div><b>التخريج:</b> ${z.ref || '—'}</div>
+      ${z.review ? `<div class="rv"><b>للمراجعة:</b> ${z.review}</div>` : ''}
+    </div></div>`;
+  sh.querySelector('.zs-x').onclick = () => sh.classList.remove('show');
+  void sh.offsetWidth; sh.classList.add('show');
+}
+
 function syncSay() { document.querySelectorAll('.say').forEach(b => { const on = zPlaying === b.closest('.zcard').dataset.id && !zAudio.paused; b.innerHTML = ico(on ? 'stop' : 'play'); b.classList.toggle('on', on); }); }
 function playZikr(id, btn) {
   if (btn) { // tapped on a card: toggle that zikr, leave play-all
