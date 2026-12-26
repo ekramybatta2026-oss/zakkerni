@@ -923,6 +923,17 @@ svg.an,.an svg{overflow:visible}
 .ptabs.seg button.on{color:#D9660F;font-weight:800}
 [data-theme="dark"] .ptabs.seg{background:linear-gradient(160deg,#45434D,#36343D);box-shadow:0 6px 16px rgba(0,0,0,.5)}
 [data-theme="dark"] .ptabs.seg button{color:#C9C4D2}[data-theme="dark"] .ptabs.seg button.on{color:#FFB066}
+/* moving capsule behind the open tab, filled icon, and a visible movement for every tapped icon */
+.nav-in{position:relative}.nav button{position:relative;z-index:1}
+#navPill{position:absolute;z-index:0;left:0;top:0;width:50px;height:31px;margin:0;border-radius:16px;background:#E9E6EF;pointer-events:none;opacity:0;transition:translate .46s cubic-bezier(.3,1.4,.45,1),opacity .2s}
+#navPill.show{opacity:1}#navPill.still{transition:none}
+[data-theme="dark"] #navPill{background:#4A4356}
+.nav button svg.i{overflow:visible}
+.nav button:not([data-go="after"]) svg.i{fill:currentColor;fill-opacity:0;transition:fill-opacity .28s ease .08s}
+.nav button.on:not([data-go="after"]) svg.i{fill-opacity:1}
+.nav button.on[data-go="adhan"] svg.i{fill-opacity:.35}
+.ic-bloom{position:fixed;z-index:9990;border-radius:50%;pointer-events:none;background:#F28A32;opacity:0}
+@media(min-width:600px){#navPill{width:64px}}
 </style>
 </head>
 <body>
@@ -1011,7 +1022,7 @@ svg.an,.an svg{overflow:visible}
   </main>
 </div>
 
-<nav class="nav"><div class="nav-in" id="nav">
+<nav class="nav"><div class="nav-in" id="nav"><span id="navPill" class="still"></span>
   <button data-go="home"><svg class="i"><use href="#i-home"/></svg>الرئيسية</button>
   <button data-go="morning"><svg class="i"><use href="#i-sun"/></svg>الصباح</button>
   <button data-go="evening"><svg class="i"><use href="#i-moon"/></svg>المساء</button>
@@ -1636,7 +1647,65 @@ document.addEventListener('click', (e) => {
 }, true);
 const vtX = (x) => ({ transform: `translate3d(${x}px,0,0)` });
 let vtPend = null;   // asked for but not drawn yet
+/* ---------- Icon movement ---------- */
+const icCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IC_POP = { scale: ['1', '.78', '1.34', '.94', '1'], rotate: ['0deg', '0deg', '0deg', '0deg', '0deg'] };
+const IC_SWING = { scale: ['1', '1.25', '1.25', '1.12', '1'], rotate: ['0deg', '-24deg', '20deg', '-10deg', '0deg'], transformOrigin: '50% 8%' };
+const IC_SPIN = (d) => ({ scale: ['1', '1.28', '1.28', '1.1', '1'], rotate: ['0deg', d * .3 + 'deg', d * .7 + 'deg', d * 1.05 + 'deg', d + 'deg'] });
+const IC_ROCK = { scale: ['1', '1.3', '1.3', '1.1', '1'], rotate: ['0deg', '-26deg', '14deg', '-5deg', '0deg'] };
+const IC_HOP = { scale: ['1', '1.16 .8', '1.05 1.25', '1.16 .9', '1'], translate: ['0 0', '0 2px', '0 -6px', '0 1px', '0 0'], transformOrigin: '50% 100%' };
+const IC_MOVES = { sun: IC_SPIN(90), gear: IC_SPIN(120), compass: IC_SPIN(360), theme: IC_SPIN(180), reset: IC_SPIN(-360), repeat: IC_SPIN(180), moon: IC_ROCK, music: IC_ROCK, palette: IC_ROCK, edit: IC_ROCK,
+  beads: IC_SWING, bell: IC_SWING, 'bell-off': IC_SWING, alarm: IC_SWING, hourglass: IC_SPIN(180), home: IC_HOP, mosque: IC_HOP, star: IC_HOP, pin: IC_HOP, book: IC_HOP };
+let icTap = 0, navHold = 0;   // time of the last tapped icon; the page change that waits for its movement to be seen
+function icPlay(svg, at = 0) {
+  const u = svg.querySelector('use'), n = u ? (u.getAttribute('href') || '').replace('#i-', '') : '';
+  const { transformOrigin: o, ...k } = IC_MOVES[n] || IC_POP;
+  if (svg.icAn) svg.icAn.cancel();
+  if (o) k.transformOrigin = Array(5).fill(o);
+  const an = svg.icAn = svg.animate({ ...k, offset: [0, .2, .48, .76, 1] }, { duration: 560, easing: 'ease-in-out' });
+  if (at) an.currentTime = at;
+}
+function icBloom(r) {
+  const d = Math.max(44, r.width * 2.1), e = document.createElement('i'); e.className = 'ic-bloom';
+  e.style.cssText = `left:${r.left + r.width / 2 - d / 2}px;top:${r.top + r.height / 2 - d / 2}px;width:${d}px;height:${d}px`;
+  document.body.appendChild(e);
+  const an = e.animate([{ scale: .35, opacity: .38 }, { scale: 1.3, opacity: 0 }], { duration: 430, easing: 'cubic-bezier(.2,.7,.3,1)' });
+  an.onfinish = an.oncancel = () => e.remove();
+}
+const icOf = (t) => {   // the icon of the tapped control
+  const own = t.closest('svg.i'), b = t.closest('button,a,label,[role="button"],[data-open],[data-go-adhan]');
+  if (!b) return null;
+  return own && b.contains(own) ? own : b.querySelector('svg.i');
+};
+document.addEventListener('click', (e) => {
+  if (icCalm() || !e.target.closest) return;
+  const svg = icOf(e.target); if (!svg) return;
+  const r = svg.getBoundingClientRect(); if (!r.width || r.width > 90) return;
+  const t0 = performance.now(), page = current, x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const name = (v) => { const u = v.querySelector('use'); return u && u.getAttribute('href'); }, was = name(svg);
+  icTap = t0; icPlay(svg); let cur = svg;
+  if (!svg.closest('#nav')) icBloom(r);
+  [0, 70].forEach(ms => setTimeout(() => {   // the tap redrew its part of the page: the new icon in the same place goes on with the movement
+    if (cur.isConnected) return;
+    const el = document.elementFromPoint(x, y), s = el && icOf(el); if (!s || (page !== current && name(s) !== was)) return;
+    const q = s.getBoundingClientRect();
+    if (Math.hypot(q.left + q.width / 2 - x, q.top + q.height / 2 - y) < 8) { cur = s; icPlay(s, performance.now() - t0); }
+  }, ms));
+}, true);
+function pillTo(move) {   // the capsule slides to the open tab and stretches on the way
+  const p = $('#navPill'), b = document.querySelector('#nav button.on'); if (!p) return;
+  if (!b) { p.classList.remove('show'); return; }
+  const s = b.querySelector('svg.i'); if (!b.offsetWidth) return;
+  const x = Math.round(b.offsetLeft + (b.offsetWidth - p.offsetWidth) / 2), y = Math.round(b.offsetTop + parseFloat(getComputedStyle(b).paddingTop) + s.clientHeight / 2 - p.offsetHeight / 2);
+  const to = `${x}px ${y}px`, was = p.classList.contains('show'); if (was && p.style.translate === to) return;
+  const go = move && was && !icCalm();
+  p.classList.toggle('still', !go); p.style.translate = to; p.classList.add('show');
+  if (go) { p.animate({ scale: ['1 1', '1.32 .8', '.94 1.06', '1 1'], offset: [0, .35, .72, 1] }, { duration: 460, easing: 'ease-out' }); if (performance.now() - icTap > 400) icPlay(s); }
+}
+try { new ResizeObserver(() => pillTo(false)).observe($('#nav')); } catch (e) {}
 function navTo(view, push = true) {
+  clearTimeout(navHold);
+  if (push && TABS.indexOf(view) < 0 && performance.now() - icTap < 60 && !icCalm()) { navHold = setTimeout(() => { icTap = 0; navTo(view, push); }, 170); return; }
   const prev = vtPend ? vtPend.view : current;
   if (vtPend && view === prev) return;
   if (!vtOn() || view === prev || view === 'quran' || prev === 'quran' || tabBusy) { vtPend = null; return go(view, push); }
@@ -1644,7 +1713,7 @@ function navTo(view, push = true) {
   const tabs = a >= 0 && b >= 0, back = !tabs && (!push || b >= 0);
   root.classList.toggle('vt-back', back);
   const me = vtPend = { view };
-  const t = document.startViewTransition(() => { if (vtPend !== me) return; vtPend = null; go(view, push); document.body.classList.add('q-nofade'); });
+  const t = document.startViewTransition(() => { if (vtPend !== me) return; vtPend = null; document.querySelectorAll('.ic-bloom').forEach(x => x.remove()); go(view, push); document.body.classList.add('q-nofade'); });
   vtNow = t;
   t.ready.then(() => {
     let an;
@@ -1699,6 +1768,7 @@ function go(view, push = true) {
   if (view !== 'qibla') stopCompass();
   if (!goSoft) goHush();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
+  pillTo(true);
   if (anim) goZoom(view);
   else {
     document.body.classList.remove('q-nofade');   // removed only here: taking it off a visible screen would replay its fade
