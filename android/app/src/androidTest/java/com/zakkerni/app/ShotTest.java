@@ -9,8 +9,8 @@ public class ShotTest {
         log = new PrintWriter(new File(c.getExternalFilesDir(null), "loc.txt"));
         MainActivity a = (MainActivity) in.startActivitySync(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         Thread.sleep(9000);
-        js(a, "zGo('mosques')");
-        for (int i = 0; i < 9; i++) { Thread.sleep(4000); log.println(i * 4 + "s " + js(a, "[document.querySelector('#mWhere').textContent, decodeURIComponent(document.querySelector('#mMap').href), document.querySelectorAll('.mrow').length, [...document.querySelectorAll('.mrow')].slice(0,3).map(r=>r.innerText.replace(/\\n/g,' ')+' '+r.querySelector('a').href)].join(' | ')")); log.flush(); }
+        js(a, "(()=>{for(const k in localStorage){}})()"); js(a, "zGo('mosques')");
+        for (int i = 0; i < 5; i++) { Thread.sleep(4000); log.println(i * 4 + "s " + js(a, "[document.querySelector('#mWhere').textContent, decodeURIComponent(document.querySelector('#mMap').href), document.querySelectorAll('.mrow').length, [...document.querySelectorAll('.mrow')].slice(0,3).map(r=>r.innerText.replace(/\\n/g,' ')+' '+r.querySelector('a').href)].join(' | ')")); log.flush(); }
         shot("mosques");
         js(a, "document.querySelector('#mMap').click()"); Thread.sleep(6000); shot("maps_app"); log.close();
     }

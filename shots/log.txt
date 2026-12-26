@@ -1,8 +1,0 @@
-
-com.zakkerni.app.ShotTest:.
-
-Time: 64.421
-
-OK (1 test)
-
-
