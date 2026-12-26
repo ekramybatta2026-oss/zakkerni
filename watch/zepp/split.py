@@ -8,5 +8,6 @@ for n in z.namelist():
     if not n.endswith('.zpk'): continue
     b = z.read(n); dev = zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(io.BytesIO(b)).read('device.zip')))
     a = json.loads(dev.read('app.json')); src = [p['deviceSource'] for p in a.get('platforms', [])]
+    print('packageInfo', a.get('packageInfo')); assert (a.get('packageInfo') or {}).get('mode') == 'preview'
     t = '-'.join(NAME[x] for x in src if x in NAME) or n.split('/')[-1][:8]
     print(n, t, len(b), src); open(f'out/Zakkerni-Amazfit-{t}.zpk', 'wb').write(b)

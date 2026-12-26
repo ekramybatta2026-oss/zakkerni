@@ -27,9 +27,10 @@ jobs:
           pip install pillow
           npm i -g @zeppos/zeus-cli@1.10.3 > /dev/null 2>&1
           mkdir -p out
+          ZPM=$(find "$(npm root -g)" -path '*@zeppos/zpm/bin/index.js' | head -1); echo "$ZPM"
           for t in r480 r416 s390 s320; do
             rm -rf dist; ONLY=$t python3 gen.py | grep $t
-            zeus build < /dev/null
+            node "$ZPM" preview < /dev/null   # preview mode: the Zepp app installs only these from a QR code
             python3 split.py
           done
           ls -la out
