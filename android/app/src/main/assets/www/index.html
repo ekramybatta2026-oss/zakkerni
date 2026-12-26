@@ -1654,7 +1654,7 @@ function renderHome() {
   const C = 2 * Math.PI * 34;
   const doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
   const q = DAILY_QUOTES[doy % DAILY_QUOTES.length];
-  const sug = suggested();
+  const sug = suggested(); sugShown = sug;
   $('#v-home').innerHTML = `
     <div class="hero">
       <img class="hero-word" src="${HERO_WORD}" alt="ذَكِّرني">
@@ -2285,7 +2285,11 @@ function scheduleNative() {
   try { AndroidBridge.scheduleAdhans(JSON.stringify(list), !!S.prayer.pin, city().name); } catch (e) {}
   try { const C = city(); if (AndroidBridge.setLocation && C.lat != null) AndroidBridge.setLocation(+C.lat, +C.lng); } catch (e) {}
 }
-function dayCheck() { if (S.date !== todayKey()) { rollDay(); if (current !== 'quran') go(current, false); } }
+let sugShown = null;
+function dayCheck() {
+  if (S.date !== todayKey()) { rollDay(); if (current !== 'quran') go(current, false); }
+  else if (current === 'home' && sugShown !== null && suggested() !== sugShown) renderHome();   // "due now" moves by itself
+}
 setInterval(dayCheck, 60000);
 window.onNativeResume = () => { dayCheck(); if (QAPP) return; autoLocateIfStale(); scheduleNative(); if (current === 'adhan') renderAdhan(); };
 function checkAdhan() {
