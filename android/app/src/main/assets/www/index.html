@@ -1097,6 +1097,9 @@ html.en .rmt th{font-size:10.5px}html.en .rmt table{font-size:12px}
 .qs-try{display:flex;flex-wrap:wrap;gap:8px}.q-panel .qi .qs-try button{width:auto;padding:7px 14px;border-radius:20px;font-weight:700;font-size:14px}
 .qs-src{font-size:12px;color:var(--qm);margin:6px 2px}.q-panel .qi .qs-more{justify-content:center;font-weight:800}
 [data-theme="dark"] :is(.q-panel,.qs-card) .pb.sm{color:#E3D3F5}
+/* a long press must not select the interface's own words (the sheet opens under the finger); only text worth copying stays selectable */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable],.txt,.qs-ayah,.qs-taf,.alog{-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
