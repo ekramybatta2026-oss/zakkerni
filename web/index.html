@@ -3151,8 +3151,9 @@ async function qPageCanvas(n, W = 1080, full = false) {
       ctx.fillStyle = QC.bism; ctx.fillText(g, (W - w) / 2, yc + fs * 0.3);
     } else if (L[0] === 2) {
       const ch = [...L[1]], ws = qGlyphs(ctx, ch, fam, fs), sum = ws.reduce((a, b) => a + b, 0), ends = new Set(L[3] || []);
-      let gap = open ? fs * 0.28 : (ch.length > 1 ? (W - 2 * pad - sum) / (ch.length - 1) : 0);
-      let x = open ? (W + sum + gap * (ch.length - 1)) / 2 : W - pad;
+      const mid = open || sum < (W - 2 * pad) * 0.8;   // short lines are centred, same rule as qFit on screen
+      let gap = open ? fs * 0.28 : mid ? fs * 0.22 : (ch.length > 1 ? (W - 2 * pad - sum) / (ch.length - 1) : 0);
+      let x = mid ? (W + sum + gap * (ch.length - 1)) / 2 : W - pad;
       ch.forEach((c, j) => { x -= ws[j]; ctx.fillStyle = ends.has(j) ? QC.end : QC.ink; ctx.fillText(c, x, yc + fs * 0.3); x -= gap; });
     }
   });
@@ -3162,7 +3163,7 @@ async function qPageCanvas(n, W = 1080, full = false) {
   ctx.save(); ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, bw * 7 / 62); else ctx.rect(bx, by, bw, bh); ctx.clip();
   ctx.filter = QC.f; ctx.drawImage(badge, bx, by, bw, bh); ctx.filter = 'none'; ctx.restore();
   ctx.fillStyle = QC.num; ctx.font = `700 ${Math.round(bh * 0.5)}px Cairo`; ctx.textAlign = 'center'; ctx.direction = 'rtl';
-  ctx.fillText(nd(n), bx + bw / 2, by + bh * 0.68);
+  ctx.fillText(String(n), bx + bw / 2, by + bh * 0.68);
   ctx.fillStyle = QC.head; ctx.font = `600 ${Math.round(W * 0.026)}px Cairo`;
   ctx.fillText('ذَكِّرني', n % 2 ? pad + W * 0.08 : W - pad - W * 0.08, by + bh * 0.66);
   return cv;
