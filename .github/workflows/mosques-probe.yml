@@ -1,0 +1,13 @@
+name: Mosque names probe
+on:
+  push:
+    branches: [mosque-data]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL https://github.com/duckdb/duckdb/releases/download/v1.4.3/duckdb_cli-linux-amd64.zip -o d.zip && unzip -q d.zip
+          time ./duckdb < tools/probe.sql
