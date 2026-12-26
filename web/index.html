@@ -1036,6 +1036,7 @@ html.fly,html.fly body{overflow:clip!important}
 .tools.t5.h4{grid-template-columns:repeat(5,minmax(0,1fr))}
 #v-home .tools.h4 .ti{width:54px;height:54px}#v-home .tools.h4 .ti svg.i{width:27px;height:27px}#v-home .tools.h4 b{font-size:13px}#v-home.tight .tools.h4 .ti{width:44px;height:44px}
 @media(min-width:600px) and (min-height:900px){#v-home .tools.h4 .ti{width:96px;height:96px}#v-home .tools.h4 .ti svg.i{width:46px;height:46px}#v-home .tools.h4 b{font-size:17px}}
+.zcard .txt:not(.instr){font-size:calc(var(--zfont) * var(--zsc,1));line-height:var(--zlh,1.95)}
 /* zikr card: a shorter foot, the three circles stand on the card itself */
 .zfoot{gap:8px;padding:8px 14px 11px}.zctl .counter,.zctl .say{width:54px;height:54px;box-shadow:0 4px 12px rgba(0,0,0,.24),0 1px 3px rgba(0,0,0,.16)}
 .zctl .counter b{font-size:20px;margin-top:-9px}.zctl .counter small{bottom:7px;font-size:9px;line-height:1.3}
@@ -1731,7 +1732,7 @@ function goZoom(view) {   // in: zoom into the mushaf; out: zoom back. The swap 
     anims = isQ ? zoomScreen(.84, 1, 380, 'cubic-bezier(.16,1,.3,1)') : zoomScreen(1.22, 1, 380, 'cubic-bezier(.16,1,.3,1)', mushafCard());
     veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 230, fill: 'forwards', easing: 'ease-out' });
   };
-  const swap = () => { document.querySelectorAll('.view').forEach(x => x.classList.remove('active')); goRender(view); window.scrollTo({ top: 0 }); };
+  const swap = () => { document.querySelectorAll('.view').forEach(x => x.classList.remove('active')); goRender(view); fitCards(); window.scrollTo({ top: 0 }); };
   const finish = () => { drop(); veil.remove(); v.style.boxShadow = ''; document.body.classList.remove('q-zoom'); };
   qSteps([
     [200, () => { drop(); goChrome(view); if (!isQ) swap(); }],
@@ -1899,7 +1900,7 @@ function go(view, push = true) {
     document.body.classList.remove('q-nofade');   // removed only here: taking it off a visible screen would replay its fade
     goChrome(view);
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-    goRender(view);
+    goRender(view); fitCards();
     window.scrollTo({ top: 0 });
   }
   if (push) histTo(prev, view);
@@ -2018,7 +2019,7 @@ function cardHTML(z, showSection, pos = '') {
     <div class="tap" role="button" aria-label="اضغط للعدّ"><div class="tapin">
       ${showSection ? `<span class="ttl">${sec.name}${z.title ? ' · ' + z.title : ''}</span>` : (z.title ? `<span class="ttl">${z.title}</span>` : '')}
       ${z.pre ? `<div class="pre">${clean(z.pre)}</div>` : ''}
-      <p class="txt ${z.instruction ? 'instr' : ''}">${clean(z.text)}</p>
+      <p class="txt ${z.instruction ? 'instr' : ''}">${clean(z.text).replace(/\n{2,}/g, '\n')}</p>
       ${z.note ? `<span class="note">${z.note}</span>` : ''}
     </div></div>
     <div class="zfoot">
@@ -2070,11 +2071,26 @@ function bindCards(root, onChange) {
     };
   });
 }
+/* a zikr that is a little longer than its card: closer lines first, then a slightly smaller text (never under 14px). Much longer ones keep their size and scroll */
+const ZFIT = [[1.95, 1], [1.75, 1], [1.68, .96], [1.62, .92], [1.58, .88], [1.55, .84]];
+function fitCards() {
+  const min = 14 / (S.settings.font || 17);
+  document.querySelectorAll('.view.active .zcard').forEach(c => {
+    const t = c.querySelector('.tap'), put = ([l, k]) => { c.style.setProperty('--zlh', l); c.style.setProperty('--zsc', k); };
+    c.style.removeProperty('--zlh'); c.style.removeProperty('--zsc');
+    if (!t.clientHeight || t.scrollHeight <= t.clientHeight + 1) return;
+    for (const f of ZFIT) { if (f[1] < 1 && f[1] < min) break; put(f); if (t.scrollHeight <= t.clientHeight + 1) return; }
+    put(ZFIT[1]);
+  });
+}
+window.addEventListener('resize', () => { if (SECTIONS[current] || current === 'favs') fitCards(); });
+try { document.fonts.ready.then(() => { if (SECTIONS[current] || current === 'favs') fitCards(); }); } catch (e) {}
 function refreshCard(card, keepInfo = true) {
   const id = card.dataset.id, open = card.querySelector('.zinfo').classList.contains('open');
   const tmp = document.createElement('div'); tmp.innerHTML = cardHTML(ALL[id], current === 'favs', card.dataset.pos);
   const fresh = tmp.firstElementChild;
   if (open) fresh.querySelector('.zinfo').classList.add('open');
+  fresh.style.cssText = card.style.cssText;
   card.replaceWith(fresh);
   bindCards(wrapOne(fresh), currentOnChange);
 }
@@ -2368,7 +2384,7 @@ function renderSection(key) {
   // resume: open on first unfinished zikr
   const pages = [...v.querySelectorAll('.zpage')];
   const firstIdx = pages.findIndex(p => !p.querySelector('.zcard.done'));
-  setupPager(v, firstIdx < 0 ? 0 : firstIdx);
+  setupPager(v, firstIdx < 0 ? 0 : firstIdx); fitCards();
   if (firstIdx > 0) setTimeout(() => toast('نكمل من حيث توقفت'), 400);
 }
 function confirmBox(msg, yes) {
@@ -2394,7 +2410,7 @@ function renderFavs() {
   document.body.classList.add('sec');
   currentOnChange = null;
   bindCards(v, null);
-  setupPager(v, keep);
+  setupPager(v, keep); fitCards();
 }
 
 /* ---------- Settings ---------- */
