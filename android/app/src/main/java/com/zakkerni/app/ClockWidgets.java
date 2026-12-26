@@ -22,6 +22,12 @@ final class ClockWidgets {
         int lay = type == WidgetRenderer.T_ALARM ? R.layout.widget_alarm : type == WidgetRenderer.T_TIMER ? R.layout.widget_timer
                 : type == WidgetRenderer.T_SW ? R.layout.widget_sw : R.layout.widget_cal;
         RemoteViews v = new RemoteViews(c.getPackageName(), lay);
+        if (L.en()) {
+            if (lay == R.layout.widget_cal) {
+                int[] dv = {R.id.d0, R.id.d1, R.id.d2, R.id.d3, R.id.d4, R.id.d5, R.id.d6}; String[] dn = {"S", "M", "T", "W", "T", "F", "S"};
+                for (int q = 0; q < 7; q++) v.setTextViewText(dv[q], dn[q]);
+            } else v.setTextViewText(R.id.c_label, L.t(lay == R.layout.widget_alarm ? "المنبه القادم" : lay == R.layout.widget_timer ? "المؤقت" : "ساعة الإيقاف"));
+        }
         WidgetRenderer.applyBg(v, g);
         boolean dark = WidgetRenderer.darkText(g);
         int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = dark ? 0xFF6B5E7B : 0xEEFFF0E2, hi = dark ? 0xFFC2580C : 0xFFFFB066;
@@ -206,7 +212,7 @@ final class ClockWidgets {
     private static int id(Context c, String n) { return c.getResources().getIdentifier(n, "id", c.getPackageName()); }
 
     private static void txt(RemoteViews v, int id, String s, int col, float dp) {
-        v.setTextViewText(id, s);
+        v.setTextViewText(id, L.t(s));
         v.setTextColor(id, col);
         v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp);
     }

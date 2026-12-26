@@ -33,7 +33,7 @@ public class RingActivity extends Activity {
 
     private void snooze(int min) {
         startService(new Intent(this, RingService.class).setAction(RingService.SNOOZE).putExtra("min", min));
-        android.widget.Toast.makeText(this, "غفوة " + toAr(min) + (min <= 10 ? " دقائق" : " دقيقة"), android.widget.Toast.LENGTH_SHORT).show();
+        android.widget.Toast.makeText(this, L.t("غفوة " + toAr(min) + (min <= 10 ? " دقائق" : " دقيقة")), android.widget.Toast.LENGTH_SHORT).show();
         finish();
     }
 
@@ -101,7 +101,7 @@ public class RingActivity extends Activity {
         }
 
         Button stop = new Button(this);
-        stop.setText("إيقاف"); stop.setAllCaps(false); stop.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        stop.setText(L.t("إيقاف")); stop.setAllCaps(false); stop.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         stop.setTypeface(font(true)); stop.setTextColor(deep);
         GradientDrawable sg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{orL, or});
         sg.setCornerRadius(dp(34));
@@ -122,7 +122,7 @@ public class RingActivity extends Activity {
             for (int[] o : opts) {
                 int m = o[0];
                 Button c = new Button(this);
-                c.setText(toAr(m) + " د"); c.setAllCaps(false); c.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                c.setText(L.t(toAr(m) + " د")); c.setAllCaps(false); c.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
                 c.setTypeface(font(true)); c.setTextColor(m == 10 ? Color.WHITE : orL);
                 GradientDrawable cg = m == 10 ? new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{Color.parseColor("#8A4BC4"), Color.parseColor("#5A2690")}) : new GradientDrawable();
                 cg.setCornerRadius(dp(22));
@@ -191,7 +191,7 @@ public class RingActivity extends Activity {
 
     private Button button(String s, int[] cols) {
         Button b = new Button(this);
-        b.setText(s); b.setAllCaps(false); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
+        b.setText(L.t(s)); b.setAllCaps(false); b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19);
         b.setTypeface(Typeface.DEFAULT_BOLD); b.setTextColor(Color.WHITE);
         GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, cols);
         g.setCornerRadius(dp(30));
@@ -201,7 +201,7 @@ public class RingActivity extends Activity {
 
     private TextView text(String s, int sp, boolean bold, int color) {
         TextView t = new TextView(this);
-        t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color); t.setGravity(Gravity.CENTER);
+        t.setText(L.t(s)); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color); t.setGravity(Gravity.CENTER);
         t.setTypeface(font(bold)); t.setIncludeFontPadding(false);
         return t;
     }

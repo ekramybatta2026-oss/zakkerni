@@ -52,7 +52,7 @@ public class RingService extends Service {
 
         NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26 && nm != null && nm.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "المنبه والمؤقت", NotificationManager.IMPORTANCE_HIGH);
+            NotificationChannel ch = new NotificationChannel(CHANNEL, L.t("المنبه والمؤقت"), NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(null, null);
             ch.enableVibration(false);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
@@ -67,13 +67,13 @@ public class RingService extends Service {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL)
                 : new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
-                .setContentTitle(title).setContentText(text)
+                .setContentTitle(L.t(title)).setContentText(L.t(text))
                 .setContentIntent(full).setFullScreenIntent(full, true)
                 .setOngoing(true).setCategory(Notification.CATEGORY_ALARM).setVisibility(Notification.VISIBILITY_PUBLIC)
-                .addAction(new Notification.Action.Builder(null, "إيقاف", stop).build());
+                .addAction(new Notification.Action.Builder(null, L.t("إيقاف"), stop).build());
         if (!timer) {
             PendingIntent sn = PendingIntent.getService(this, 10, new Intent(this, RingService.class).setAction(SNOOZE), PendingIntent.FLAG_IMMUTABLE);
-            b.addAction(new Notification.Action.Builder(null, WidgetRenderer.digits(this, "غفوة 10 د"), sn).build());
+            b.addAction(new Notification.Action.Builder(null, L.t(WidgetRenderer.digits(this, "غفوة 10 د")), sn).build());
         }
         if (Build.VERSION.SDK_INT >= 29) startForeground(78, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(78, b.build());

@@ -29,7 +29,7 @@ public class PhotoPickActivity extends Activity {
         if (b != null) return;
         try { startActivityForResult(picker(), 1); }
         catch (Exception e) { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 1); }
-        Toast.makeText(this, WidgetRenderer.digits(this, "اختر صورة أو أكثر (حتى 30 صورة)"), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, L.t(WidgetRenderer.digits(this, "اختر صورة أو أكثر (حتى 30 صورة)")), Toast.LENGTH_SHORT).show();
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
@@ -42,7 +42,7 @@ public class PhotoPickActivity extends Activity {
             finish(); return;
         }
         int n = save(this, id, uris);
-        Toast.makeText(this, "تمت إضافة " + n + (n == 1 ? " صورة" : " صور") + " — اضغط على الويدجت للتالية", Toast.LENGTH_LONG).show();
+        Toast.makeText(this, L.t("تمت إضافة " + n + (n == 1 ? " صورة" : " صور") + " — اضغط على الويدجت للتالية"), Toast.LENGTH_LONG).show();
         setResult(RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id));
         finish();
     }

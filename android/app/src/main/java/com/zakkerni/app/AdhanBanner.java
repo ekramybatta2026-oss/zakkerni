@@ -111,7 +111,7 @@ final class AdhanBanner {
 
     private static TextView text(Context c, String s, int sp, boolean bold, int color) {
         TextView t = new TextView(c);
-        t.setText(s); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color); t.setMaxLines(1);
+        t.setText(L.t(s)); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color); t.setMaxLines(1);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         try { t.setTypeface(c.getResources().getFont(bold ? R.font.cairo_bold : R.font.cairo_semibold)); }
         catch (Exception e) { t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT); }

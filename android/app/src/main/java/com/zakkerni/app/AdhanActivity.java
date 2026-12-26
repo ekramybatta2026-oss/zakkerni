@@ -86,7 +86,7 @@ public class AdhanActivity extends Activity {
         }
 
         Button stop = new Button(this);
-        stop.setText("إيقاف الأذان");
+        stop.setText(L.t("إيقاف الأذان"));
         stop.setAllCaps(false);
         stop.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         stop.setTypeface(font(true));
@@ -184,7 +184,7 @@ public class AdhanActivity extends Activity {
 
     private TextView text(String s, int sp, boolean bold, int color) {
         TextView t = new TextView(this);
-        t.setText(s);
+        t.setText(L.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);

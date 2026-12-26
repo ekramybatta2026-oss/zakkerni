@@ -70,13 +70,13 @@ public class AdhanService extends Service {
                 : new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX);
         b.setSmallIcon(R.drawable.ic_stat_zal)
                 .setColor(Color.parseColor("#7137A8"))
-                .setContentTitle("حان الآن موعد أذان " + name)
-                .setContentText((time.isEmpty() ? "" : time + " — ") + "اضغط إيقاف أو زر الصوت لإسكات الأذان")
+                .setContentTitle(L.t("حان الآن موعد أذان " + name))
+                .setContentText(L.t((time.isEmpty() ? "" : time + " — ") + "اضغط إيقاف أو زر الصوت لإسكات الأذان"))
                 .setContentIntent(fullPi)
                 .setOngoing(true)
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .addAction(new Notification.Action.Builder(null, "إيقاف الأذان", stop).build());
+                .addAction(new Notification.Action.Builder(null, L.t("إيقاف الأذان"), stop).build());
         if (full) b.setFullScreenIntent(fullPi, true);
         if (bar && Build.VERSION.SDK_INT >= 26) b.setGroup("adhan").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);   // stays in the shade, no second banner
         Notification n = b.build();

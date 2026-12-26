@@ -91,7 +91,7 @@ public class WidgetConfigActivity extends Activity {
         sb.setMax(100);
         sb.setProgress(cfg.opacity);
         sb.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override public void onProgressChanged(SeekBar s, int p, boolean u) { cfg.opacity = p; opL.setText(digits(p + "٪ ظاهر")); render(); }
+            @Override public void onProgressChanged(SeekBar s, int p, boolean u) { cfg.opacity = p; opL.setText(L.t(digits(p + "٪ ظاهر"))); render(); }
             @Override public void onStartTrackingTouch(SeekBar s) { }
             @Override public void onStopTrackingTouch(SeekBar s) { }
         });
@@ -119,7 +119,7 @@ public class WidgetConfigActivity extends Activity {
         }
 
         Button save = new Button(this);
-        save.setText("حفظ الويدجت");
+        save.setText(L.t("حفظ الويدجت"));
         save.setAllCaps(false);
         save.setTextColor(Color.WHITE);
         save.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
@@ -183,7 +183,7 @@ public class WidgetConfigActivity extends Activity {
         for (int i = 0; i < items.length; i++) {
             final int idx = i;
             Button b = new Button(this);
-            b.setText(items[i]);
+            b.setText(L.t(items[i]));
             b.setAllCaps(false);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
             b.setPadding(0, 0, 0, 0);
@@ -226,7 +226,7 @@ public class WidgetConfigActivity extends Activity {
             }
             final int idx = i;
             Button b = new Button(this);
-            b.setText(n[i]);
+            b.setText(L.t(n[i]));
             b.setAllCaps(false);
             b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             b.setPadding(0, 0, 0, 0);
@@ -256,7 +256,7 @@ public class WidgetConfigActivity extends Activity {
 
     private View toggle(String text, boolean on, BoolPick onPick) {
         Switch s = new Switch(this);
-        s.setText(text);
+        s.setText(L.t(text));
         s.setTextColor(ink);
         s.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         s.setChecked(on);
@@ -268,7 +268,7 @@ public class WidgetConfigActivity extends Activity {
 
     private TextView label(String s, int sp, boolean bold, int color) {
         TextView t = new TextView(this);
-        t.setText(s);
+        t.setText(L.t(s));
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);

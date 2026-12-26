@@ -446,12 +446,12 @@ final class WidgetRenderer {
     }
 
     private static void tc(RemoteViews v, int id, String s, int color) {
-        v.setTextViewText(id, s);
+        v.setTextViewText(id, L.t(s));
         v.setTextColor(id, color);
     }
 
     private static void setText(RemoteViews v, int id, String s, int color, float sp) {
-        v.setTextViewText(id, s);
+        v.setTextViewText(id, L.t(s));
         v.setTextColor(id, color);
         v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, sp);
     }

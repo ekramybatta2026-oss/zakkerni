@@ -75,7 +75,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                 final int id = photoFor;
                 new Thread(() -> {
                     int n = PhotoPickActivity.save(this, id, u);
-                    runOnUiThread(() -> { android.widget.Toast.makeText(this, "تمت إضافة " + n + (n == 1 ? " صورة" : " صور") + " للويدجت", android.widget.Toast.LENGTH_LONG).show(); moveTaskToBack(true); });
+                    runOnUiThread(() -> { android.widget.Toast.makeText(this, L.t("تمت إضافة " + n + (n == 1 ? " صورة" : " صور") + " للويدجت"), android.widget.Toast.LENGTH_LONG).show(); moveTaskToBack(true); });
                 }).start();
             }
             photoFor = 0;
@@ -419,7 +419,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         photoFor = id;
         try { startActivityForResult(PhotoPickActivity.picker(), REQ_PHOTO); }
         catch (Exception e) { try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), REQ_PHOTO); } catch (Exception ignored) { } }
-        android.widget.Toast.makeText(this, "اختر صورة أو أكثر للويدجت", android.widget.Toast.LENGTH_SHORT).show();
+        android.widget.Toast.makeText(this, L.t("اختر صورة أو أكثر للويدجت"), android.widget.Toast.LENGTH_SHORT).show();
     }
 
     @Override

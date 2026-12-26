@@ -74,6 +74,7 @@ final class AdhanScheduler {
                     .putString("fullmode", o.optString("fullmode", o.optBoolean("full", true) ? "auto" : "banner"))
                     .putString(KEY_CITY, o.optString("city", prefs(c).getString(KEY_CITY, "")))
                     .putString("dig", o.optString("dig", "ar"))
+                    .putString("lang", o.optString("lang", "ar"))
                     .putString("tz", o.optString("tz", ""))
                     .apply();
         } catch (Exception ignored) { }
@@ -186,8 +187,8 @@ final class AdhanScheduler {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, preChannel(c))
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#F28A32"))
-                .setContentTitle("اقترب موعد صلاة " + name)
-                .setContentText(WidgetRenderer.digits(c, "باقي " + pre + " دقائق على الأذان — " + time))
+                .setContentTitle(L.t("اقترب موعد صلاة " + name))
+                .setContentText(L.t(WidgetRenderer.digits(c, "باقي " + pre + " دقائق على الأذان — " + time)))
                 .setContentIntent(open).setAutoCancel(true)
                 .setTimeoutAfter(pre * 60_000L)
                 .setCategory(Notification.CATEGORY_REMINDER);
@@ -206,8 +207,8 @@ final class AdhanScheduler {
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm != null && nm.getNotificationChannel(id) == null) {
-                NotificationChannel ch = new NotificationChannel(id, "اقتراب موعد الصلاة", NotificationManager.IMPORTANCE_HIGH);
-                ch.setDescription("تنبيه قبل الأذان بدقائق");
+                NotificationChannel ch = new NotificationChannel(id, L.t("اقتراب موعد الصلاة"), NotificationManager.IMPORTANCE_HIGH);
+                ch.setDescription(L.t("تنبيه قبل الأذان بدقائق"));
                 ch.setSound(null, null);
                 ch.enableVibration(true);
                 nm.createNotificationChannel(ch);
@@ -334,12 +335,12 @@ final class AdhanScheduler {
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_LOW);
         String title = "الصلاة القادمة: " + n.optString("n") + " " + n.optString("s");
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
-                .setContentTitle(title)
+                .setContentTitle(L.t(title))
                 .setContentIntent(open).setOngoing(true).setShowWhen(false)
                 .setOnlyAlertOnce(true).setVisibility(Notification.VISIBILITY_PUBLIC);
         if (Build.VERSION.SDK_INT >= 24) {
             android.widget.RemoteViews rv = new android.widget.RemoteViews(c.getPackageName(), R.layout.notif_pin);
-            rv.setTextViewText(R.id.pin_title, title);
+            rv.setTextViewText(R.id.pin_title, L.t(title));
             rv.setChronometer(R.id.pin_cd, android.os.SystemClock.elapsedRealtime() + (n.optLong("t") - System.currentTimeMillis()), null, true);
             rv.setChronometerCountDown(R.id.pin_cd, true);
             b.setStyle(new Notification.DecoratedCustomViewStyle()).setCustomContentView(rv);
@@ -357,7 +358,7 @@ final class AdhanScheduler {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_KEEP)
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_MIN);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
-                .setContentTitle("ذَكِّرني يعمل لضمان الأذان في موعده")
+                .setContentTitle(L.t("ذَكِّرني يعمل لضمان الأذان في موعده"))
                 .setContentIntent(open).setOngoing(true).setShowWhen(false).setOnlyAlertOnce(true);
         return b.build();
     }
@@ -380,27 +381,27 @@ final class AdhanScheduler {
         if (nm == null) return;
         if (nm.getNotificationChannel("adhan") != null) nm.deleteNotificationChannel("adhan"); // old channel
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, "الأذان", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("رفع الأذان عند دخول وقت الصلاة");
+            NotificationChannel ch = new NotificationChannel(CHANNEL, L.t("الأذان"), NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(L.t("رفع الأذان عند دخول وقت الصلاة"));
             ch.setSound(null, null); // the adhan is played by AdhanService
             ch.setBypassDnd(true);
             ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
         if (nm.getNotificationChannel(CHANNEL_PRE) == null) {
-            NotificationChannel p = new NotificationChannel(CHANNEL_PRE, "اقتراب موعد الصلاة", NotificationManager.IMPORTANCE_HIGH);
-            p.setDescription("تنبيه قبل الأذان بدقائق");
+            NotificationChannel p = new NotificationChannel(CHANNEL_PRE, L.t("اقتراب موعد الصلاة"), NotificationManager.IMPORTANCE_HIGH);
+            p.setDescription(L.t("تنبيه قبل الأذان بدقائق"));
             nm.createNotificationChannel(p);
         }
         if (nm.getNotificationChannel(CHANNEL_KEEP) == null) {
-            NotificationChannel k = new NotificationChannel(CHANNEL_KEEP, "ضمان الأذان", NotificationManager.IMPORTANCE_MIN);
-            k.setDescription("إشعار صغير يبقي التطبيق نشطًا حتى لا يتأخر الأذان");
+            NotificationChannel k = new NotificationChannel(CHANNEL_KEEP, L.t("ضمان الأذان"), NotificationManager.IMPORTANCE_MIN);
+            k.setDescription(L.t("إشعار صغير يبقي التطبيق نشطًا حتى لا يتأخر الأذان"));
             k.setShowBadge(false); k.setSound(null, null);
             nm.createNotificationChannel(k);
         }
         if (nm.getNotificationChannel(CHANNEL_TIMES) == null) {
-            NotificationChannel t = new NotificationChannel(CHANNEL_TIMES, "مواقيت الصلاة", NotificationManager.IMPORTANCE_LOW);
-            t.setDescription("إشعار دائم بالصلاة القادمة ومواقيت اليوم");
+            NotificationChannel t = new NotificationChannel(CHANNEL_TIMES, L.t("مواقيت الصلاة"), NotificationManager.IMPORTANCE_LOW);
+            t.setDescription(L.t("إشعار دائم بالصلاة القادمة ومواقيت اليوم"));
             t.setShowBadge(false);
             t.setSound(null, null);
             nm.createNotificationChannel(t);
