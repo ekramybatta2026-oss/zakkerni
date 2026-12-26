@@ -1,0 +1,28 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksFile = System.getenv('KS_FILE')
+
+/* Prayer times on Wear OS watches. Works by itself, without the phone. */
+android {
+    namespace 'com.zakkerni.watch'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.zakkerni.app'
+        minSdk 26
+        targetSdk 34
+        versionCode = 1000000 + Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    sourceSets.main.assets.srcDirs = ['src/main/assets', '../app/src/main/res/font', '../../watch/sounds', '../../watch/shared']
+    signingConfigs {
+        debug { storeFile rootProject.file('sideload-signing.jks'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' }
+        release {
+            if (ksFile) { storeFile file(ksFile); storePassword System.getenv('KS_PASS'); keyAlias System.getenv('KS_ALIAS'); keyPassword System.getenv('KS_PASS') }
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig ksFile ? signingConfigs.release : signingConfigs.debug } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; abortOnError false }
+}

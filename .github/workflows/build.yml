@@ -14,7 +14,29 @@ permissions:
   id-token: write
 
 jobs:
+  zepp:   # Amazfit watches (Zepp OS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the watch app
+        working-directory: watch/zepp
+        run: |
+          pip install pillow
+          python3 gen.py
+          npx --yes @zeppos/zeus-cli@1.10.3 build
+          ls -la dist
+          mkdir -p out && python3 split.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zakkerni-zepp
+          path: watch/zepp/out/
+
   android:
+    needs: zepp
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +76,7 @@ jobs:
         env:
           KS_PASS: ${{ secrets.KS_PASS }}
           KS_ALIAS: ${{ secrets.KS_ALIAS }}
-        run: gradle assembleFullRelease assembleQuranRelease bundleFullRelease --no-daemon --stacktrace
+        run: gradle assembleFullRelease assembleQuranRelease bundleFullRelease :wear:assembleRelease :wear:bundleRelease --no-daemon --stacktrace
 
       - name: Collect outputs
         run: |
@@ -62,6 +84,14 @@ jobs:
           cp android/app/build/outputs/apk/full/release/app-full-release.apk out/Zakkerni.apk
           cp android/app/build/outputs/apk/quran/release/app-quran-release.apk out/Quran.apk
           cp android/app/build/outputs/bundle/fullRelease/app-full-release.aab out/Zakkerni.aab
+          cp android/wear/build/outputs/apk/release/wear-release.apk out/Zakkerni-WearOS.apk
+          cp android/wear/build/outputs/bundle/release/wear-release.aab out/Zakkerni-WearOS.aab
+
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: zakkerni-zepp
+          path: out/
 
       - uses: actions/upload-artifact@v4
         with:
@@ -79,10 +109,10 @@ jobs:
             - Zakkerni.apk: للتثبيت المباشر على أندرويد
             - Quran.apk: تطبيق القرآن المنفصل
             - Zakkerni.aab: للرفع على Google Play
+            - Zakkerni-WearOS.apk: ساعات Wear OS
+            - Zakkerni-Amazfit-*.zpk: ساعات Amazfit
           files: |
-            out/Zakkerni.apk
-            out/Quran.apk
-            out/Zakkerni.aab
+            out/*
 
   web:
     runs-on: ubuntu-latest

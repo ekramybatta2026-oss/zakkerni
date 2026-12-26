@@ -1,0 +1,6 @@
+assets/
+dist/
+app.json
+lib/calc.js
+lib/data.js
+node_modules/
