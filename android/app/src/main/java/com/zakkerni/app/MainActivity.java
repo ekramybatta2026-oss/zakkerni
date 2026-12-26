@@ -254,6 +254,72 @@ public class MainActivity extends Activity implements SensorEventListener {
         }, 12000);
     }
 
+    static final int REQ_LOC_HERE = 7704;
+    private boolean askedPrecise = false;
+    private Runnable hereStop = null;
+
+    private boolean fine() { return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED; }
+
+    private void hereJs(String js) { if (web != null) web.evaluateJavascript(js, null); }
+
+    /** Where the phone is right now (mosques, qibla): every provider together, each better fix is sent at once, until it is good or 25 s passed. */
+    void preciseLocate() {
+        if (!hasLocation() || (!fine() && !askedPrecise)) {
+            askedPrecise = true;
+            requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_LOC_HERE);
+            return;
+        }
+        if (hereStop != null) hereStop.run();
+        final android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+        java.util.List<String> on = new java.util.ArrayList<>();
+        if (lm != null) for (String p : new String[]{"fused", "gps", "network"}) {
+            try { if (lm.getAllProviders().contains(p) && lm.isProviderEnabled(p) && (fine() || !"gps".equals(p))) on.add(p); } catch (Exception ignored) { }
+        }
+        boolean real = false;
+        try { real = lm != null && (lm.isProviderEnabled("gps") || lm.isProviderEnabled("network")); } catch (Exception ignored) { }
+        if (!real || on.isEmpty()) { hereJs("window.onHereFail && window.onHereFail('off')"); return; }
+        final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+        final android.location.Location[] best = {null};
+        final boolean[] over = {false};
+        final Runnable[] end = {null};
+        final java.util.function.Consumer<android.location.Location> got = l -> {
+            if (l == null || over[0]) return;
+            long age = (android.os.SystemClock.elapsedRealtimeNanos() - l.getElapsedRealtimeNanos()) / 1_000_000L;
+            float acc = l.hasAccuracy() ? l.getAccuracy() : 1000f;
+            if (age > 60_000 || (best[0] != null && acc >= best[0].getAccuracy() * .8f)) return;
+            best[0] = l;
+            if (acc <= 25f) { end[0].run(); return; }
+            hereJs("window.onHere && window.onHere(" + l.getLatitude() + "," + l.getLongitude() + "," + acc + ",false)");
+        };
+        final android.location.LocationListener ll = new android.location.LocationListener() {
+            @Override public void onLocationChanged(android.location.Location l) { got.accept(l); }
+            @Override public void onStatusChanged(String p, int s, Bundle b) { }
+            @Override public void onProviderEnabled(String p) { }
+            @Override public void onProviderDisabled(String p) { }
+        };
+        final Runnable stop = () -> { over[0] = true; try { lm.removeUpdates(ll); } catch (Exception ignored) { } h.removeCallbacksAndMessages(null); hereStop = null; };
+        end[0] = () -> {
+            if (over[0]) return;
+            android.location.Location l = best[0];
+            if (l == null) {   // nothing fresh: a position from the last 10 minutes is still this place
+                for (String p : new String[]{"fused", "gps", "network", "passive"}) {
+                    try {
+                        android.location.Location x = lm.getLastKnownLocation(p);
+                        if (x != null && android.os.SystemClock.elapsedRealtimeNanos() - x.getElapsedRealtimeNanos() < 600_000_000_000L && (l == null || x.getAccuracy() < l.getAccuracy())) l = x;
+                    } catch (Exception ignored) { }
+                }
+            }
+            stop.run();
+            hereJs(l == null ? "window.onHereFail && window.onHereFail('timeout')"
+                    : "window.onHere && window.onHere(" + l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 1000f) + ",true)");
+        };
+        hereStop = stop;
+        try {
+            for (String p : on) { try { lm.requestLocationUpdates(p, 500L, 0f, ll, android.os.Looper.getMainLooper()); } catch (IllegalArgumentException ignored) { } }
+        } catch (SecurityException e) { stop.run(); hereJs("window.onHereFail && window.onHereFail('perm')"); return; }
+        h.postDelayed(end[0], 25_000);
+    }
+
     private void deliverLoc(android.location.Location l) {
         final double lat = l.getLatitude(), lng = l.getLongitude();
         final float acc = l.hasAccuracy() ? l.getAccuracy() : -1;
@@ -289,6 +355,7 @@ public class MainActivity extends Activity implements SensorEventListener {
             boolean ok = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
             web.evaluateJavascript("window.onAudioPermission && window.onAudioPermission(" + ok + ")", null);
         }
+        if (requestCode == REQ_LOC_HERE) { if (hasLocation()) preciseLocate(); else hereJs("window.onHereFail && window.onHereFail('perm')"); }
         if (requestCode == REQ_LOC_NATIVE) { if (hasLocation()) nativeLocate(); else locFail("perm"); }
         if (requestCode == REQ_GEO && geoCallback != null) {
             geoCallback.invoke(geoOrigin, hasLocation(), false);
@@ -408,6 +475,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     @Override
     protected void onDestroy() {
+        if (hereStop != null) hereStop.run();
         if (current == this) current = null;
         super.onDestroy();
     }
