@@ -61,6 +61,10 @@ final class ZikrMedia {
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(app, playing ? R.drawable.ic_p_pause : R.drawable.ic_p_play), L.t(playing ? "إيقاف مؤقت" : "تشغيل"), tg).build())
                 .setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0))
                 .setLargeIcon(WidgetRenderer.fallbackArt(app));
+        if (NotifCard.use()) {
+            b.setActions(); b.setLargeIcon((android.graphics.Bitmap) null);
+            NotifCard.apply(app, b, L.t(title), L.t("ذَكِّرني"), playing, null, tg, null);
+        }
         try { ((NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, b.build()); } catch (Exception ignored) { }
     }
 

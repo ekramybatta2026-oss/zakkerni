@@ -238,10 +238,14 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         changed(false);
     }
 
+    private final Runnable letGo = () -> { if (!isPlaying()) stopFg(false); };
+
     void pause() {
         try { if (mp.isPlaying()) mp.pause(); } catch (Exception ignored) { }
         wantPlay = false;
-        stopFg(false);
+        h.removeCallbacks(letGo);
+        if (NotifCard.use() && foreground) h.postDelayed(letGo, 10 * 60_000L);   // the card loses its colour once it leaves the foreground
+        else stopFg(false);
         changed(false);
         save();
     }
@@ -485,12 +489,17 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_p_prev), L.t("السابق"), action(A_PREV, 61)).build())
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, isPlaying() ? R.drawable.ic_p_pause : R.drawable.ic_p_play), L.t(isPlaying() ? "إيقاف مؤقت" : "تشغيل"), action(A_TOGGLE, 62)).build())
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_p_next), L.t("التالي"), action(A_NEXT, 63)).build());
+        b.setCategory(Notification.CATEGORY_TRANSPORT);
+        if (NotifCard.use()) {
+            b.setActions();
+            NotifCard.apply(this, b, L.t(title.isEmpty() ? "مشغّل ذَكِّرني" : title), L.t(artist == null ? "" : artist), isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
+            return b.build();
+        }
         // plain MediaStyle: this is what the lock screen / quick-settings media player is built from
         // centred title/artist inside the card; the media session (lock screen / quick-settings player) is kept
         b.setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
         b.setCustomContentView(notifView(64));
         b.setLargeIcon(art != null ? art : WidgetRenderer.fallbackArt(this));
-        b.setCategory(Notification.CATEGORY_TRANSPORT);
         return b.build();
     }
 
