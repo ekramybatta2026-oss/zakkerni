@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- behind the "next prayer in" line of the prayer widget: fainter and less round than w_tile_l -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#12FFFFFF" /><corners android:radius="9dp" /></shape>
