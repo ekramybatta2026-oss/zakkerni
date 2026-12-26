@@ -1014,7 +1014,7 @@ body.ck1:not(.sec) #v-clock #ckBody{flex:1}
 html.en .hero .chip{font-size:12.5px;gap:4px}
 body:not(.qapp) #splash{transition:opacity .38s,visibility .38s}
 [data-theme="dark"] .ic-bloom{background:#B690EA}
-/* home: four icons; the rest live in the tools menu */
+/* home: five icons; the time tools open together under the first one */
 .tools.t5.h4{grid-template-columns:repeat(4,minmax(0,1fr))}
 #v-home .tools.h4 .ti{width:58px;height:58px}#v-home .tools.h4 .ti svg.i{width:29px;height:29px}#v-home .tools.h4 b{font-size:13.5px}
 #v-home.tight .tools.h4 .ti{width:46px;height:46px}
@@ -1033,6 +1033,9 @@ html.fly,html.fly body{overflow:clip!important}
 #sheet.show{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .13s ease,visibility 0s}
 #sheet .modal-card{animation:none;transform:translate(var(--zx,0px),var(--zy,0px)) scale(.06);will-change:transform;transition:transform .33s cubic-bezier(.45,0,.7,.6)}
 #sheet.show .modal-card{transform:none;transition:transform .46s cubic-bezier(.2,1.18,.35,1)}
+.tools.t5.h4{grid-template-columns:repeat(5,minmax(0,1fr))}
+#v-home .tools.h4 .ti{width:54px;height:54px}#v-home .tools.h4 .ti svg.i{width:27px;height:27px}#v-home .tools.h4 b{font-size:13px}#v-home.tight .tools.h4 .ti{width:44px;height:44px}
+@media(min-width:600px) and (min-height:900px){#v-home .tools.h4 .ti{width:96px;height:96px}#v-home .tools.h4 .ti svg.i{width:46px;height:46px}#v-home .tools.h4 b{font-size:17px}}
 </style>
 </head>
 <body>
@@ -1660,7 +1663,7 @@ function goChrome(view) {   // everything that visibly changes the screen when e
   document.body.classList.remove('sec');
   if (view !== 'home') document.body.classList.remove('home1');
   document.body.classList.toggle('athome', view === 'home');
-  document.body.classList.toggle('ck1', view === 'adhan' || MENU.includes(view) || TOOLS.includes(view));
+  document.body.classList.toggle('ck1', ['adhan', 'favs'].includes(view) || CKS.includes(view) || TOOLS.includes(view));
   document.body.classList.toggle('qfull', isQ);
   if (wasQ === isQ) return;
   applySettings();
@@ -1893,13 +1896,11 @@ function go(view, push = true) {
     goRender(view);
     window.scrollTo({ top: 0 });
   }
-  if (!MENU.includes(view)) viaTools = false;
   if (push) histTo(prev, view);
 }
-/* moving between the tools of the menu keeps one step in the history, so one "back" always returns to the menu */
-let viaTools = false;   // the open tool was picked from the tools menu
+/* moving between the tools of the menu keeps one step in the history, so one "back" always returns to the home page */
 function histTo(prev, view) {
-  const same = viaTools && MENU.includes(prev) && MENU.includes(view);
+  const same = CKS.includes(prev) && CKS.includes(view);
   try { history[same ? 'replaceState' : 'pushState']({ view }, '', '#' + (view === 'settings' ? 'prefs' : view)); } catch (e) {}
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => navTo(b.dataset.go));
@@ -1920,7 +1921,6 @@ window.zBack = () => {
 };
 window.addEventListener('popstate', (e) => {
   const to = (e.state && e.state.view) || 'home';
-  if (viaTools && MENU.includes(current) && to === 'home') { clearTimeout(navHold); vtPend = null; go('home', false); toolsSheet(); return; }
   navTo(to, false);
 });
 
@@ -1983,7 +1983,7 @@ function renderHome() {
     </div>
     <button class="q-home" data-open="quran"><span class="ti">${ico('book')}</span><span class="qt"><b>المصحف الشريف</b><small>${(S.qpage || 1) > 1 ? 'متابعة القراءة · صفحة ' + nd(S.qpage) : 'مصحف المدينة · رواية حفص'}</small></span>${ico('chev-l')}</button>
     <div class="tools t5 h4">
-      ${[['tools', 'أدوات', 'tools'], ['qibla', 'القبلة', 'compass'], ['mosques', 'المساجد', 'mosque'], ['player', 'المشغّل', 'music']].map(([k, l, i]) => `<button class="tool" data-open="${k}"><span class="ti">${ico(i)}</span><span><b>${l}</b></span></button>`).join('')}
+      ${[['clock', 'أدوات', 'tools'], ['weather', 'الطقس', 'sun'], ['qibla', 'القبلة', 'compass'], ['mosques', 'المساجد', 'mosque'], ['player', 'المشغّل', 'music']].map(([k, l, i]) => `<button class="tool" data-open="${k}"><span class="ti">${ico(i)}</span><span><b>${l}</b></span></button>`).join('')}
     </div>
     <div class="sec-title"><span>أذكارك اليومية</span><small>أكملت <b>${ar(doneAll)}</b> من <b>${ar(totalAll)}</b></small></div>
     <div class="sec-cards">
@@ -1995,7 +1995,7 @@ function renderHome() {
         </button>`).join('')}
     </div>
     <div class="quote"><div class="lbl">✦ ذِكرُ اليوم</div><p class="fit">${clean(q.t)}</p><small>${q.s}</small></div>`;
-  $('#v-home').querySelectorAll('[data-open]').forEach(b => b.onclick = () => b.dataset.open === 'tools' ? toolsSheet() : navTo(b.dataset.open));
+  $('#v-home').querySelectorAll('[data-open]').forEach(b => b.onclick = () => navTo(b.dataset.open));
   $('#homeNext').onclick = () => navTo('adhan');
   updateClock();
   fitHome();
@@ -2172,9 +2172,8 @@ const SW = EN ? -1 : 1;   // which way "next" is
 const TABS = [...document.querySelectorAll('#nav button')].map(b => b.dataset.go);
 let tabBusy = false;
 const CKS = ['calendar', 'clock', 'alarm', 'timer', 'stopwatch'];   // these share the row of time icons
-const MENU = ['weather', ...CKS, 'favs'];   // the tools menu is swiped in its own order
-const TOOLS = ['qibla', 'mosques', 'player'];   // and so are the home page icons
-const swGroup = (v) => [TABS, MENU, TOOLS].find(g => g.includes(v)) || null;
+const TOOLS = ['weather', 'qibla', 'mosques', 'player'];   // and so are the home page icons
+const swGroup = (v) => [TABS, CKS, TOOLS].find(g => g.includes(v)) || null;
 const tabNext = (step) => { const G = swGroup(current); return G ? G[G.indexOf(current) + step] || null : null; };
 function tabStep(step, from = 0) {   // from: how far the finger has already moved the page
   const to = tabNext(step); if (!to || tabBusy) return false;
@@ -2202,7 +2201,7 @@ function tabStep(step, from = 0) {   // from: how far the finger has already mov
     let tg = e.target; if (tg === document.documentElement) { const f = e.touches[0]; tg = document.elementFromPoint(f.clientX, f.clientY) || tg; }
     if (!m.contains(tg) || document.querySelector('.modal.show')) return;
     // the zikr pages have their own swipe; sliders and rows that scroll sideways keep theirs
-    if (tabBusy || e.touches.length > 1 || !swGroup(current) || tg.closest('#zl,input,select') || sideways(tg)) return;
+    if (tabBusy || e.touches.length > 1 || !swGroup(current) || tg.closest('#zl,input:not([type=number]),select') || sideways(tg)) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); mode = null; v = document.querySelector('.view.active');
     const g = e.target;   // if the page redraws under the finger, the end of the touch is only told to the removed element
     const off = () => !m.contains(g), mv = (ev) => { if (off()) move(ev); }, up = (ev) => { g.removeEventListener('touchmove', mv); g.removeEventListener('touchend', up); g.removeEventListener('touchcancel', up); if (off()) end(ev.type === 'touchcancel' || !nd1); };
@@ -3047,11 +3046,6 @@ function holdRows(el, L) {
   el.ontouchend = (e) => { off(); if (held && e.cancelable) e.preventDefault(); };   // letting go is not a tap
   el.ontouchcancel = off;
   el.oncontextmenu = (e) => { const r = e.target.closest('[data-k]'); if (!r) return; e.preventDefault(); if (!held && e.pointerType === 'mouse') trackSheet(L[+r.dataset.k]); };
-}
-function toolsSheet() {   // the tools under one icon of the home page
-  const T = [['weather', 'الطقس', 'sun'], ['calendar', 'التقويم', 'cal'], ['clock', 'الساعة', 'clock'], ['alarm', 'المنبه', 'alarm'], ['timer', 'المؤقت', 'hourglass'], ['stopwatch', 'الإيقاف', 'stopwatch'], ['favs', 'المفضلة', 'heart']];
-  const sh = bottomSheet(`<div class="tr-h"><b>أدوات</b></div><div class="tr-g tl-g">${T.map(([k, l, i]) => `<button data-tl="${k}"><span class="ti">${ico(i)}</span><b>${l}</b></button>`).join('')}</div>`);
-  sh.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { sh.classList.remove('show'); viaTools = true; navTo(b.dataset.tl); });
 }
 function bottomSheet(html) {
   let sh = document.getElementById('zSheet');
