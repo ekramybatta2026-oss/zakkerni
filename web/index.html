@@ -1340,6 +1340,7 @@ function load() {
   if (!S.v2) { if (S.settings.font === 22) S.settings.font = 19; S.v2 = 1; }
   if (!S.v3) { if (S.settings.font === 19 || S.settings.font === 22) S.settings.font = 17; S.v3 = 1; }
   S.prayer = { ...d.prayer, ...(S.prayer || {}) }; S.prayer.per = { ...d.prayer.per, ...(S.prayer.per || {}) }; S.played = S.played || {};
+  if (S.settings.digits === 'hi') S.settings.digits = 'ar';   // option removed
   if (!S.v4) { S.prayer.city = 'auto'; S.v4 = 1; }
   if (!S.v5) { S.prayer.pin = false; S.v5 = 1; }
   S.prayer.sil = { ...d.prayer.sil, ...(S.prayer.sil || {}) };
@@ -1936,7 +1937,7 @@ function renderSettings() {
       <div class="set-row"><div class="ic2">${ico('theme')}</div><div class="lbl"><b>المظهر</b><small>نهاري، ليلي، أو حسب مظهر الجوال</small></div>
         <div class="seg"><button data-th="light" class="${s.theme === 'light' ? 'on' : ''}">نهاري</button><button data-th="dark" class="${s.theme === 'dark' ? 'on' : ''}">ليلي</button><button data-th="auto" class="${s.theme === 'auto' ? 'on' : ''}">مثل الجوال</button></div></div>
       <div class="set-row" ${EN ? 'style="display:none"' : ''}><div class="ic2">${ico('cal')}</div><div class="lbl"><b>نمط الأرقام</b><small>في التطبيق والويدجت</small></div>
-        <div class="seg">${[['ar', 'عربية ١٢٣'], ['hi', 'هندية ۱۲۳'], ['en', 'إنجليزية 123']].map(([k, l]) => `<button data-dig="${k}" class="${(s.digits || 'ar') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="seg">${[['ar', 'عربية ١٢٣'], ['en', 'إنجليزية 123']].map(([k, l]) => `<button data-dig="${k}" class="${(s.digits || 'ar') === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
       <div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('font')}</div><div class="lbl"><b>حجم خط الأذكار</b><small id="fsz">${ar(s.font)} بكسل</small></div>
         <input type="range" id="fRange" min="14" max="30" step="1" value="${s.font}"></div>
       <div class="preview">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
