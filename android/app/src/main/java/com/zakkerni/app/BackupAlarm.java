@@ -16,6 +16,20 @@ final class BackupAlarm {
     static final int DELAY_MIN = 1;      // rings one minute after the adhan starts; it is dismissed when the adhan arrived on time
     static final String LABEL = "فجر - ذكّرني";
 
+    private static volatile long opened;      // when a dismiss request brought the clock app's screen up (0 = nothing to hide)
+    private static volatile boolean fromApp;  // our own app was on screen at that moment
+
+    /** Some clock apps (vivo) open their alarm list when asked to dismiss an alarm. Cover it, so it is not what the user sees after the adhan. */
+    static void hideClock(Context c) {
+        long t = opened; opened = 0;
+        if (t == 0 || System.currentTimeMillis() - t > 20 * 60_000L) return;
+        try {
+            Intent i = fromApp ? new Intent(c, MainActivity.class) : new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+            c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        } catch (Exception ignored) { }
+    }
+    static void forgetClock() { opened = 0; }   // the user already went somewhere else
+
     private static boolean canStart(Context c) {
         return fg || (android.os.Build.VERSION.SDK_INT >= 23 && Settings.canDrawOverlays(c));
     }
@@ -62,21 +76,23 @@ final class BackupAlarm {
                 if (t > now && t < best && t - now < 36L * 3600_000L) { best = t; ev = o; }
             }
             if (ev == null) return;
-            String done = AdhanScheduler.prefs(c).getString("bk_at", "");
+            String done = AdhanScheduler.prefs(c).getString("bk_at2", "");
             if (String.valueOf(best).equals(done)) return;
             if (!canStart(c)) return;
             java.util.Calendar cal = java.util.Calendar.getInstance();
             cal.setTimeInMillis(best + DELAY_MIN * 60_000L);
+            // one label per day: dismissing today's alarm must never match tomorrow's
+            String label = LABEL + " " + cal.get(java.util.Calendar.DAY_OF_MONTH) + "/" + (cal.get(java.util.Calendar.MONTH) + 1);
             Intent i = new Intent(AlarmClock.ACTION_SET_ALARM)
                     .putExtra(AlarmClock.EXTRA_HOUR, cal.get(java.util.Calendar.HOUR_OF_DAY))
                     .putExtra(AlarmClock.EXTRA_MINUTES, cal.get(java.util.Calendar.MINUTE))
-                    .putExtra(AlarmClock.EXTRA_MESSAGE, LABEL)
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, label)
                     .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             Uri t = tone(c, ev.optString("f", "adhan-fajr.mp3"));
             if (t != null) i.putExtra(AlarmClock.EXTRA_RINGTONE, t.toString());
             c.startActivity(i);
-            AdhanScheduler.prefs(c).edit().putString("bk_at", String.valueOf(best)).apply();
+            AdhanScheduler.prefs(c).edit().putString("bk_at2", String.valueOf(best)).putString("bk_label", label).apply();
             AdhanLog.add(c, "منبّه احتياطي للفجر في ساعة النظام " + AdhanLog.hm(cal.getTimeInMillis()) + (t != null ? " (بصوت الأذان)" : " (بصوت المنبّه العادي)"));
         } catch (Exception e) { AdhanLog.add(c, "تعذّر ضبط المنبّه الاحتياطي"); }
     }
@@ -87,9 +103,13 @@ final class BackupAlarm {
             if (!canStart(c)) return;
             Intent i = new Intent(AlarmClock.ACTION_DISMISS_ALARM)
                     .putExtra(AlarmClock.EXTRA_ALARM_SEARCH_MODE, AlarmClock.ALARM_SEARCH_MODE_LABEL)
-                    .putExtra(AlarmClock.EXTRA_MESSAGE, LABEL)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    .putExtra(AlarmClock.EXTRA_MESSAGE, AdhanScheduler.prefs(c).getString("bk_label", LABEL))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+            fromApp = fg;
             c.startActivity(i);
+            opened = System.currentTimeMillis();
+            final Context app = c.getApplicationContext();   // no adhan screen came up over it: hide it right away
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { if (!AdhanActivity.showing) hideClock(app); }, 3500);
         } catch (Exception ignored) { }
     }
 }
