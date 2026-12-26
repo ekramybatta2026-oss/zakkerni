@@ -59,14 +59,14 @@ final class AdhanScheduler {
         try {
             JSONObject o = new JSONObject(json);
             prefs(c).edit()
-                    .putInt(KEY_VOL, o.optInt("vol", 80))
+                    .putInt(KEY_VOL, o.optInt("vol", 75))
                     .putInt(KEY_PRE, o.optInt("pre", 5))
                     .putInt(KEY_SILENT, o.optInt("silent", 0))
                     .putInt(KEY_SILENT_DELAY, o.optInt("sdelay", 5))
                     .putString("silmap", o.optJSONObject("sil") != null ? o.optJSONObject("sil").toString() : "")
                     .putString("silmode", o.optString("silmode", "silent"))
                     .putString("pre_tone", o.optString("pretone", ""))
-                    .putInt("pre_vol", o.optInt("prevol", 80))
+                    .putInt("pre_vol", o.optInt("prevol", 25))
                     .putBoolean("flipstop", o.optBoolean("flipstop", true))
                     .putBoolean("keepalive", o.optBoolean("keepalive", true))
                     .putString("sil_tone", o.optString("siltone", ""))
@@ -198,7 +198,7 @@ final class AdhanScheduler {
         if (t.equals("none") || t.startsWith("asset:")) return;
         if (t.startsWith("file:") && !new java.io.File(Uri.parse(t).getPath()).exists()) t = "";
         if (t.isEmpty()) t = android.provider.Settings.System.DEFAULT_NOTIFICATION_URI.toString();
-        playShort(c, t, 8000, prefs(c).getInt("pre_vol", 80) / 100f);
+        playShort(c, t, 8000, prefs(c).getInt("pre_vol", 25) / 100f);
     }
 
     /** Channel for the "prayer is near" reminder: default sound, no sound, or the user's tone (a channel keeps its sound, so one per tone). */

@@ -169,7 +169,7 @@ public class AdhanService extends Service {
         release();
         try {
             AudioManager au = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            int pct = AdhanScheduler.prefs(this).getInt(AdhanScheduler.KEY_VOL, 80);
+            int pct = AdhanScheduler.prefs(this).getInt(AdhanScheduler.KEY_VOL, 75);
             if (au != null) {
                 savedAlarmVol = au.getStreamVolume(AudioManager.STREAM_ALARM);
                 int max = au.getStreamMaxVolume(AudioManager.STREAM_ALARM);
