@@ -148,6 +148,9 @@ public class Bridge {
     public void setReminders(String json) { ZikrReminder.save(ctx, json); }
 
     @JavascriptInterface
+    public void setIqama(String json) { IqamaReminder.save(ctx, json); }
+
+    @JavascriptInterface
     public void testReminder(String k) { if (k != null && k.matches("morning|evening|sleep")) ZikrReminder.show(ctx, k); }
 
     /** {"vol":80,"pre":5,"silent":0,"full":true,"city":"الرياض"} */
