@@ -137,7 +137,7 @@ final class SmartWidgets {
         long at = n.optLong("t");
         String nm = L.t(n.optString("n")), tm = WidgetRenderer.fmtTime(c, at, fmt);
         if (label) { text(v, R.id.w_next, nm, main, 0); if (k == SMALL) text(v, R.id.w_time, tm, main, 0); }
-        else if (place) text(v, R.id.w_next, since ? L.t("أذان") + " " + nm + " " + L.t("منذ") : "الصلاة القادمة بعد", main, 0);   // the time itself follows it; which prayer it is, the marked one below says
+        else if (place) text(v, R.id.w_next, since ? L.t("أذان") + " " + nm + " " + L.t("منذ") : "الصلاة القادمة بعد", hi, 0);   // the time itself follows it; which prayer it is, the marked one below says
         else {
             String l = L.t(since ? "أذان" : "القادمة:") + " ";
             android.text.SpannableString x = new android.text.SpannableString(l + nm + "  " + L.t(tm));
