@@ -910,6 +910,14 @@ svg.an,.an svg{overflow:visible}
 #sheet.top{align-items:flex-start;padding-top:12vh}#trName{width:100%;box-sizing:border-box}
 #undoBar{position:fixed;z-index:85;left:16px;right:16px;bottom:calc(104px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-radius:18px;background:#2A2036;color:#fff;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.35);animation:rise .3s ease}
 #undoBar button{color:#FFB066;font-weight:800;font-size:14px;padding:4px 8px}
+/* player options: round icons with the name below, in one line */
+.pchips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px}
+.pchips .pchip,.pchips .pchip.on,.pchips .pchip.fav{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;background:none;box-shadow:none;border:0;color:var(--text);font-size:12px;font-weight:700;white-space:nowrap}
+.pchips .ti{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--surface);color:var(--purple);box-shadow:0 6px 14px rgba(40,15,70,.24),0 1px 3px rgba(40,15,70,.18);transition:transform .15s}
+.pchips .ti svg.i{width:23px;height:23px}.pchips .pchip:active .ti{transform:scale(.92)}
+[data-theme="dark"] .pchips .ti{background:#3A2B4E;color:#E3C9FA;box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.pchips .pchip.on,.pchips .pchip.on .ti{color:#E8761E}[data-theme="dark"] .pchips .pchip.on,[data-theme="dark"] .pchips .pchip.on .ti{color:#FFB066}
+.pchips .pchip.fav .ti,[data-theme="dark"] .pchips .pchip.fav .ti{color:#E0457B}.pchips .pchip.fav svg.i{fill:currentColor}
 </style>
 </head>
 <body>
@@ -2749,10 +2757,10 @@ function renderPlayer() {
         <button class="pb sm" id="pRep" aria-label="تكرار">${ico('repeat')}</button>
       </div>
       <div class="pchips">
-        <button class="pchip" id="pFavB">${ico('heart')}<span>المفضلة</span></button>
-        <button class="pchip" id="pSleepB">${ico('timer')}<span>مؤقت النوم</span></button>
-        <button class="pchip" id="pSpeed">${ico('speed')}<span>السرعة</span></button>
-        <button class="pchip" id="pEq">${ico('eq')}<span>المؤثرات</span></button>
+        <button class="pchip" id="pFavB"><i class="ti">${ico('heart')}</i><span>المفضلة</span></button>
+        <button class="pchip" id="pSleepB"><i class="ti">${ico('timer')}</i><span>مؤقت النوم</span></button>
+        <button class="pchip" id="pSpeed"><i class="ti">${ico('speed')}</i><span>السرعة</span></button>
+        <button class="pchip" id="pEq"><i class="ti">${ico('eq')}</i><span>المؤثرات</span></button>
       </div>
     </div>
     <div class="ptabs seg">${[['all', 'كل الملفات'], ['favs', 'المفضلة'], ['folders', 'المجلدات'], ['artists', 'الفنانون']].map(([k, l]) => `<button data-pt="${k}" class="${pTab === k ? 'on' : ''}">${l}</button>`).join('')}</div>
