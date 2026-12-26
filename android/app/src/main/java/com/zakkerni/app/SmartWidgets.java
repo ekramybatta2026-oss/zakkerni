@@ -137,6 +137,7 @@ final class SmartWidgets {
         long at = n.optLong("t");
         String nm = L.t(n.optString("n")), tm = WidgetRenderer.fmtTime(c, at, fmt);
         if (label) { text(v, R.id.w_next, nm, main, 0); if (k == SMALL) text(v, R.id.w_time, tm, main, 0); }
+        else if (place) text(v, R.id.w_next, since ? L.t("أذان") + " " + nm + " " + L.t("منذ") : "الصلاة القادمة بعد", main, 0);   // the time itself follows it; which prayer it is, the marked one below says
         else {
             String l = L.t(since ? "أذان" : "القادمة:") + " ";
             android.text.SpannableString x = new android.text.SpannableString(l + nm + "  " + L.t(tm));
@@ -145,7 +146,7 @@ final class SmartWidgets {
             v.setTextViewText(R.id.w_next, x); v.setTextColor(R.id.w_next, main);
         }
         // hours, minutes and seconds, counted by the system itself
-        v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), L.t(since ? "منذ" : "باقي") + " " + (since || at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
+        v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), (place ? "" : L.t(since ? "منذ" : "باقي") + " ") + (since || at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
         v.setChronometerCountDown(R.id.w_chrono, !since);
         v.setTextColor(R.id.w_chrono, hi);
         v.setViewVisibility(R.id.w_chrono, View.VISIBLE);
