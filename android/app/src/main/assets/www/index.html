@@ -1028,11 +1028,16 @@ body.home1 #v-home>.tools.h4{flex:.6 0 auto;max-height:120px}body.home1 #v-home>
 .ck-tabs button.on svg.i{fill:currentColor;fill-opacity:.22}
 body:not(.qapp) #splash{transition:opacity .5s ease,visibility .5s}
 html.fly,html.fly body{overflow:clip!important}
-/* lists zoom out of the tapped icon and zoom back into it */
-#sheet{display:flex;visibility:hidden;opacity:0;pointer-events:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:opacity .14s ease .19s,visibility 0s .34s}
-#sheet.show{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .13s ease,visibility 0s}
-#sheet .modal-card{animation:none;transform:translate(var(--zx,0px),var(--zy,0px)) scale(.06);will-change:transform;transition:transform .33s cubic-bezier(.45,0,.7,.6)}
-#sheet.show .modal-card{transform:none;transition:transform .46s cubic-bezier(.2,1.18,.35,1)}
+/* lists glide up from the bottom as one piece and leave the same way: only the position moves, so nothing is redrawn on the way */
+#sheet{display:flex;align-items:flex-end;padding:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;visibility:hidden;pointer-events:none;transition:visibility 0s .36s}
+#sheet::before{content:"";position:absolute;inset:0;background:rgba(20,10,30,.42);opacity:0;will-change:opacity;transition:opacity .32s ease}
+#sheet.show{visibility:visible;pointer-events:auto;transition:none}#sheet.show::before{opacity:1;transition:opacity .36s ease}
+#sheet .modal-card{animation:none;box-sizing:border-box;max-width:none;border-radius:28px 28px 0 0;padding:22px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -4px 24px rgba(0,0,0,.18);transform:translate3d(0,104%,0);will-change:transform;backface-visibility:hidden;transition:transform .34s cubic-bezier(.4,0,.8,.5)}
+#sheet.show .modal-card{transform:translate3d(0,0,0);transition:transform .5s cubic-bezier(.22,1,.36,1)}
+#sheet .modal-card h3{text-align:center}#sheet .shlist{max-height:min(56dvh,560px);overflow-y:auto;overscroll-behavior:contain}
+#sheet.top{align-items:flex-start;padding:12vh 20px 0}#sheet.top .modal-card{border-radius:28px;padding-bottom:18px;transform:translate3d(0,100dvh,0)}#sheet.top.show .modal-card{transform:translate3d(0,0,0)}
+@media(min-width:600px){#sheet .modal-card{max-width:560px}}
+.zsheet .zs-card{will-change:transform;transition:transform .34s cubic-bezier(.4,0,.8,.5)}.zsheet.show .zs-card{animation:none;transition:transform .5s cubic-bezier(.22,1,.36,1)}
 .tools.t5.h4{grid-template-columns:repeat(5,minmax(0,1fr))}
 #v-home .tools.h4 .ti{width:54px;height:54px}#v-home .tools.h4 .ti svg.i{width:27px;height:27px}#v-home .tools.h4 b{font-size:13px}#v-home.tight .tools.h4 .ti{width:44px;height:44px}
 @media(min-width:600px) and (min-height:900px){#v-home .tools.h4 .ti{width:96px;height:96px}#v-home .tools.h4 .ti svg.i{width:46px;height:46px}#v-home .tools.h4 b{font-size:17px}}
@@ -1768,6 +1773,7 @@ const IC_ROCK = { scale: ['1', '1.3', '1.3', '1.1', '1'], rotate: ['0deg', '-26d
 const IC_HOP = { scale: ['1', '1.16 .8', '1.05 1.25', '1.16 .9', '1'], translate: ['0 0', '0 2px', '0 -6px', '0 1px', '0 0'], transformOrigin: '50% 100%' };
 const IC_MOVES = { sun: IC_SPIN(90), gear: IC_SPIN(120), compass: IC_SPIN(360), theme: IC_SPIN(180), reset: IC_SPIN(-360), repeat: IC_SPIN(180), moon: IC_ROCK, music: IC_ROCK, palette: IC_ROCK, edit: IC_ROCK,
   beads: IC_SWING, bell: IC_SWING, 'bell-off': IC_SWING, alarm: IC_SWING, hourglass: IC_SPIN(180), home: IC_HOP, mosque: IC_HOP, star: IC_HOP, pin: IC_HOP, book: IC_HOP };
+$('#sheet').addEventListener('click', (e) => { if (e.target.id === 'sheet') e.target.classList.remove('show'); });   // a tap outside closes the list
 let icTap = 0, navHold = 0;   // time of the last tapped icon; the page change that waits for its movement to be seen
 function icPlay(svg, at = 0) {
   const u = svg.querySelector('use'), n = u ? (u.getAttribute('href') || '').replace('#i-', '') : '';
@@ -1789,13 +1795,6 @@ const icOf = (t) => {   // the icon of the tapped control
   if (!b) return null;
   return own && b.contains(own) ? own : b.querySelector('svg.i');
 };
-document.addEventListener('click', (e) => {   // where a list opened by this tap zooms from
-  const m = $('#sheet'); if (!m || m.classList.contains('show') || !e.target.closest) return;
-  const b = e.target.closest('button,a,label'), q = b && (b.querySelector('.ti') || b).getBoundingClientRect(), c = m.querySelector('.modal-card');
-  const x = q ? q.left + q.width / 2 : e.clientX, y = q ? q.top + q.height / 2 : e.clientY;
-  c.style.transition = 'none'; m.style.setProperty('--zx', x - innerWidth / 2 + 'px'); m.style.setProperty('--zy', y - innerHeight / 2 + 'px');
-  void getComputedStyle(c).transform; c.style.transition = '';
-}, true);
 document.addEventListener('click', (e) => {
   if (icCalm() || !e.target.closest) return;
   const svg = icOf(e.target); if (!svg) return;
