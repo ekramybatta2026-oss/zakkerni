@@ -48,38 +48,30 @@ final class SmartWidgets {
     /* ---------- clock + weather + date ---------- */
     private static RemoteViews clock(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
-        float s = k == SMALL ? scale(g, 155, 150, 1.3f) : k == WIDE ? scale(g, 300, 150, 1.4f) : scale(g, 155, 300, 1.6f);
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_clock_s : k == WIDE ? R.layout.sw_clock_w : R.layout.sw_clock_t);
         WidgetRenderer.applyBg(v, g);
         int main = main(g), sub = sub(g), hi = hi(g);
-        time(v, g, (k == TALL ? 44 : 42) * s, main, hi);
-        text(v, R.id.k_greg, greg(c, k == SMALL ? "EEEE d MMMM" : "EEEE d MMMM yyyy"), main, (k == WIDE ? 12.5f : 13) * s);
-        if (k != SMALL) {
-            text(v, R.id.k_hijri, WidgetRenderer.hijri(c), hi, 12.5f * s);
-            v.setInt(R.id.s_line, "setColorFilter", main);
-            v.setInt(R.id.s_line, "setImageAlpha", 64);
-        }
+        time(v, g, main, hi);
+        text(v, R.id.k_greg, greg(c, k == SMALL ? "EEEE d MMMM" : "EEEE d MMMM yyyy"), main, 0);
+        text(v, R.id.k_hijri, WidgetRenderer.hijri(c), hi, 0);
         SharedPreferences w = Weather.prefs(c);
         boolean fresh = Weather.fresh(c);
-        String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, "");
-        if (fresh) {
-            text(v, R.id.k_wicon, Weather.icon(w.getInt("code", 0), w.getBoolean("day", true)), main, (k == SMALL ? 21 : k == WIDE ? 28 : 32) * s);
-            text(v, R.id.k_temp, deg(c, w.getFloat("temp", 0)), main, (k == SMALL ? 21 : k == WIDE ? 30 : 34) * s);
-        } else { v.setTextViewText(R.id.k_wicon, ""); text(v, R.id.k_temp, "--°", main, 21 * s); }
+        text(v, R.id.k_temp, fresh ? Weather.icon(w.getInt("code", 0), w.getBoolean("day", true)) + " " + deg(c, w.getFloat("temp", 0)) : "--°", main, 0);
         if (k != SMALL) {
-            text(v, R.id.w_city, city, main, (k == WIDE ? 13.5f : 14) * s);
+            v.setInt(R.id.s_line, "setColorFilter", main);
+            v.setInt(R.id.s_line, "setImageAlpha", 64);
+            String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, "");
+            text(v, R.id.w_city, city, main, 0);
             v.setViewVisibility(R.id.w_city, city.isEmpty() ? View.GONE : View.VISIBLE);
-            text(v, R.id.k_wdesc, fresh ? Weather.desc(w.getInt("code", 0)) : "يظهر الطقس عند الاتصال بالإنترنت", sub, (fresh ? 12 : 10) * s);
+            text(v, R.id.k_wdesc, fresh ? Weather.desc(w.getInt("code", 0)) : "يظهر الطقس عند الاتصال بالإنترنت", sub, 0);
             boolean mm = fresh && w.contains("max");
-            String mx = mm ? deg(c, w.getFloat("max", 0)) : "--°", mn = mm ? deg(c, w.getFloat("min", 0)) : "--°";
-            if (k == WIDE) text(v, R.id.k_hl, L.t("العظمى") + " " + mx + " · " + L.t("الصغرى") + " " + mn, hi, 11.5f * s);
-            else {
-                text(v, R.id.k_max, mx, main, 16 * s); text(v, R.id.k_min, mn, main, 16 * s);
-                text(v, R.id.k_max_l, "العظمى", hi, 11.5f * s); text(v, R.id.k_min_l, "الصغرى", hi, 11.5f * s);
-            }
-        }
-        go(c, v, R.id.widget_root, "clock"); go(c, v, R.id.s_clock, "clock");
-        go(c, v, R.id.k_wx, "weather"); go(c, v, R.id.s_dates, "calendar");
+            int tile = WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_tile_l;
+            text(v, R.id.k_max, L.t("العظمى") + " " + (mm ? deg(c, w.getFloat("max", 0)) : "--°"), hi, 0);
+            text(v, R.id.k_min, L.t("الصغرى") + " " + (mm ? deg(c, w.getFloat("min", 0)) : "--°"), main, 0);
+            v.setInt(R.id.k_max, "setBackgroundResource", tile); v.setInt(R.id.k_min, "setBackgroundResource", tile);
+            go(c, v, R.id.k_wx, "weather");
+        } else go(c, v, R.id.k_temp, "weather");
+        go(c, v, R.id.widget_root, "clock"); go(c, v, R.id.k_time, "clock"); go(c, v, R.id.s_dates, "calendar");
         return v;
     }
 
@@ -88,7 +80,7 @@ final class SmartWidgets {
 
     private static RemoteViews prayer(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g), fmt = g.fmt == 2 ? 2 : 1;
-        float s = k == SMALL ? scale(g, 155, 164, 1.3f) : k == WIDE ? scale(g, 310, 150, 1.3f) : scale(g, 155, 338, 1.5f);
+        float s = k == WIDE ? scale(g, 310, 150, 1.3f) : 0;   // the other two shapes fit their text by themselves
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_pray_s : k == WIDE ? R.layout.sw_pray_w : R.layout.sw_pray_t);
         WidgetRenderer.applyBg(v, g);
         int main = main(g), sub = sub(g), hi = hi(g);
@@ -97,17 +89,23 @@ final class SmartWidgets {
         text(v, R.id.w_city, city, k == WIDE ? main : sub, (k == SMALL ? 11.5f : 12.5f) * s);
         v.setViewVisibility(R.id.w_city, g.city && !city.isEmpty() ? View.VISIBLE : View.GONE);
         if (k != SMALL) {
-            time(v, g, (k == WIDE ? 27 : 31) * s, main, hi);
+            if (k == WIDE) timeRow(v, g, 27 * s, main, hi); else time(v, g, main, hi);
             text(v, R.id.w_greg, greg(c, "EEEE d MMMM yyyy"), main, 12 * s);
             text(v, R.id.w_hijri, WidgetRenderer.hijri(c), hi, 11.5f * s);
-            go(c, v, R.id.s_clock, "clock"); go(c, v, R.id.s_dates, "calendar");
+            go(c, v, k == WIDE ? R.id.s_clock : R.id.k_time, "clock"); go(c, v, R.id.s_dates, "calendar");
         }
         // sunrise is not a prayer
         JSONArray all = AdhanScheduler.list(c), a = new JSONArray();
         for (int i = 0; i < all.length(); i++) { JSONObject o = all.optJSONObject(i); if (o != null && !o.optString("n").contains("الشروق")) a.put(o); }
         long now = System.currentTimeMillis();
         JSONObject n = AdhanScheduler.next(a, now);
-        text(v, R.id.w_label, k == SMALL ? "الصلاة القادمة" : "القادمة:", sub, (k == WIDE ? 12.5f : 11.5f) * s);
+        // for half an hour after an adhan: that prayer and how long ago it was
+        boolean since = false;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i); long t = o.optLong("t");
+            if (t <= now + 1500 && now - t < WidgetRenderer.SINCE_MS) { n = o; since = true; }
+        }
+        text(v, R.id.w_label, since ? (k == SMALL ? "حان أذان" : "أذان") : k == SMALL ? "الصلاة القادمة" : "القادمة:", sub, (k == WIDE ? 12.5f : 11.5f) * s);
         if (n == null) {
             text(v, R.id.w_next, "افتح ذَكِّرني", main, 15 * s);
             v.setViewVisibility(R.id.w_time, View.GONE); v.setViewVisibility(R.id.w_chrono, View.GONE);
@@ -118,10 +116,10 @@ final class SmartWidgets {
         text(v, R.id.w_next, n.optString("n"), main, (k == SMALL ? 23 : k == WIDE ? 18 : 17) * s);
         if (k != TALL) text(v, R.id.w_time, WidgetRenderer.fmtTime(c, at, fmt), main, (k == SMALL ? 16 : 15) * s);
         // hours, minutes and seconds, counted by the system itself
-        v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), L.t("باقي") + " " + (at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
-        v.setChronometerCountDown(R.id.w_chrono, true);
+        v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), L.t(since ? "منذ" : "باقي") + " " + (since || at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
+        v.setChronometerCountDown(R.id.w_chrono, !since);
         v.setTextColor(R.id.w_chrono, hi);
-        size(v, R.id.w_chrono, (k == SMALL ? 17 : 16) * s);
+        if (s > 0) size(v, R.id.w_chrono, 16 * s);
         v.setViewVisibility(R.id.w_chrono, View.VISIBLE);
         if (k == SMALL) return v;
         List<JSONObject> day = AdhanScheduler.dayOf(a, n);
@@ -162,7 +160,21 @@ final class SmartWidgets {
     }
 
     /* ---------- helpers ---------- */
-    private static void time(RemoteViews v, WidgetRenderer.Cfg g, float dp, int main, int hi) {
+    /** The time with a small coloured am/pm mark, as one text that fits its box. */
+    private static void time(RemoteViews v, WidgetRenderer.Cfg g, int main, int hi) {
+        CharSequence f = "HH:mm";
+        if (g.fmt != 2) {
+            android.text.SpannableString x = new android.text.SpannableString("h:mm " + L.t(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12 ? "ص" : "م").replace("AM", "'AM'").replace("PM", "'PM'"));
+            x.setSpan(new android.text.style.RelativeSizeSpan(.38f), 4, x.length(), 0);
+            x.setSpan(new android.text.style.ForegroundColorSpan(hi), 4, x.length(), 0);
+            f = x;
+        }
+        v.setCharSequence(R.id.k_time, "setFormat12Hour", f);
+        v.setCharSequence(R.id.k_time, "setFormat24Hour", f);
+        v.setTextColor(R.id.k_time, main);
+    }
+
+    private static void timeRow(RemoteViews v, WidgetRenderer.Cfg g, float dp, int main, int hi) {
         String f = g.fmt == 2 ? "HH:mm" : "h:mm";
         v.setCharSequence(R.id.k_time, "setFormat12Hour", f);
         v.setCharSequence(R.id.k_time, "setFormat24Hour", f);
@@ -186,6 +198,6 @@ final class SmartWidgets {
     private static void text(RemoteViews v, int id, String s, int col, float dp) {
         v.setTextViewText(id, L.t(s));
         v.setTextColor(id, col);
-        size(v, id, dp);
+        if (dp > 0) size(v, id, dp);   // 0: the text fits its box by itself
     }
 }
