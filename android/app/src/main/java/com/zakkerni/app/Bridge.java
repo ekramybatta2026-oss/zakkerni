@@ -254,6 +254,64 @@ public class Bridge {
         return false;
     }
 
+    /** SHA-1 of the certificate this app is signed with: Google asks for it to tie a key to the app. */
+    @JavascriptInterface
+    public String appSha1() { return sha1(":"); }
+
+    private String sha1(String sep) {
+        try {
+            android.content.pm.PackageManager pm = ctx.getPackageManager();
+            android.content.pm.Signature s = Build.VERSION.SDK_INT >= 28
+                    ? pm.getPackageInfo(ctx.getPackageName(), android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()[0]
+                    : pm.getPackageInfo(ctx.getPackageName(), android.content.pm.PackageManager.GET_SIGNATURES).signatures[0];
+            StringBuilder b = new StringBuilder();
+            for (byte x : java.security.MessageDigest.getInstance("SHA-1").digest(s.toByteArray())) { if (b.length() > 0) b.append(sep); b.append(String.format(java.util.Locale.ROOT, "%02X", x)); }
+            return b.toString();
+        } catch (Exception e) { return ""; }
+    }
+
+    /** Mosques from Google (Places API, Nearby Search) with the user's own key. circles: [[lat,lng,metres],…], 20 mosques at most in each.
+     *  Answers window.onGoogle(run, {l:[[id,name,lat,lng],…]}) or {e:status, m:message}. Nothing is stored: Google does not allow it. */
+    @JavascriptInterface
+    public void googleMosques(String key, String circles, String run) {
+        final String tag = run == null ? "0" : run.replaceAll("[^0-9]", "");
+        new Thread(() -> {
+            org.json.JSONObject out = new org.json.JSONObject();
+            try {
+                org.json.JSONArray l = new org.json.JSONArray(), c = new org.json.JSONArray(circles);
+                for (int i = 0; i < Math.min(5, c.length()); i++) {
+                    org.json.JSONArray p = c.getJSONArray(i);
+                    org.json.JSONObject body = new org.json.JSONObject().put("includedTypes", new org.json.JSONArray().put("mosque")).put("maxResultCount", 20).put("rankPreference", "DISTANCE").put("languageCode", L.en() ? "en" : "ar")
+                            .put("locationRestriction", new org.json.JSONObject().put("circle", new org.json.JSONObject().put("radius", p.getDouble(2)).put("center", new org.json.JSONObject().put("latitude", p.getDouble(0)).put("longitude", p.getDouble(1)))));
+                    java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL("https://places.googleapis.com/v1/places:searchNearby").openConnection();
+                    h.setConnectTimeout(12000); h.setReadTimeout(12000); h.setRequestMethod("POST"); h.setDoOutput(true);
+                    h.setRequestProperty("Content-Type", "application/json");
+                    h.setRequestProperty("X-Goog-Api-Key", key.trim());
+                    h.setRequestProperty("X-Goog-FieldMask", "places.id,places.displayName,places.location");
+                    h.setRequestProperty("X-Android-Package", ctx.getPackageName());
+                    h.setRequestProperty("X-Android-Cert", sha1(""));
+                    try (java.io.OutputStream o = h.getOutputStream()) { o.write(body.toString().getBytes("UTF-8")); }
+                    int code = h.getResponseCode();
+                    java.io.InputStream in = code < 400 ? h.getInputStream() : h.getErrorStream();
+                    java.io.ByteArrayOutputStream b = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[8192];
+                    if (in != null) { for (int n; (n = in.read(buf)) > 0; ) b.write(buf, 0, n); in.close(); }
+                    h.disconnect();
+                    org.json.JSONObject r = new org.json.JSONObject(b.size() == 0 ? "{}" : b.toString("UTF-8"));
+                    if (code >= 400) { org.json.JSONObject e = r.optJSONObject("error"); out.put("e", code).put("m", e == null ? "" : e.optString("message")); break; }
+                    org.json.JSONArray a = r.optJSONArray("places");
+                    for (int k = 0; a != null && k < a.length(); k++) {
+                        org.json.JSONObject x = a.getJSONObject(k), n = x.optJSONObject("displayName"), g = x.getJSONObject("location");
+                        l.put(new org.json.JSONArray().put(x.optString("id")).put(n == null ? "" : n.optString("text")).put(g.getDouble("latitude")).put(g.getDouble("longitude")));
+                    }
+                }
+                out.put("l", l);
+            } catch (Exception e) { try { out.put("e", 0).put("m", ""); } catch (Exception ignored) { } }
+            final String js = "window.onGoogle && window.onGoogle(" + tag + "," + out + ")";
+            final MainActivity m = MainActivity.current;
+            if (m != null) m.runOnUiThread(() -> { if (m.webView() != null) m.webView().evaluateJavascript(js, null); });
+        }).start();
+    }
+
     /** Street of each point [[lat,lng],…]; answers window.onStreets(index, name) one by one. */
     @JavascriptInterface
     public void streetNames(String json, String run) {
