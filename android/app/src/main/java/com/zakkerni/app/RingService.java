@@ -73,7 +73,7 @@ public class RingService extends Service {
                 .addAction(new Notification.Action.Builder(null, "إيقاف", stop).build());
         if (!timer) {
             PendingIntent sn = PendingIntent.getService(this, 10, new Intent(this, RingService.class).setAction(SNOOZE), PendingIntent.FLAG_IMMUTABLE);
-            b.addAction(new Notification.Action.Builder(null, "غفوة ١٠ د", sn).build());
+            b.addAction(new Notification.Action.Builder(null, WidgetRenderer.digits(this, "غفوة 10 د"), sn).build());
         }
         if (Build.VERSION.SDK_INT >= 29) startForeground(78, b.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         else startForeground(78, b.build());

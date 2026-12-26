@@ -2059,7 +2059,7 @@ function abgEditor() {
 function renderAdhan() {
   scheduleNative();
   const v = $('#v-adhan'), c = city(), n = nextPrayer(), list = dayTimes(0), now = Date.now();
-  const opts = (arr, cur) => arr.map(([val, label]) => `<option value="${val}" ${String(val) === String(cur) ? 'selected' : ''}>${label}</option>`).join('');
+  const opts = (arr, cur) => arr.map(([val, label]) => `<option value="${val}" ${String(val) === String(cur) ? 'selected' : ''}>${nd(label)}</option>`).join('');
   v.innerHTML = `
     <div class="sec-head" style="position:static"><h2>مواقيت الصلاة</h2><div class="time">الأذان الرسمي لتطبيق ذَكِّرني</div></div>
     <div class="next-card">
@@ -2224,7 +2224,7 @@ function renderQibla() {
       <div class="qstate" id="qState">جارٍ تشغيل البوصلة…</div>
       <div class="qinfo"><div><small>زاوية القبلة</small><b id="qDeg">—</b></div><div><small>المسافة إلى مكة</small><b id="qDist">—</b></div></div>
       <button class="btn primary" id="qPerm" style="display:none;margin-top:10px">تفعيل البوصلة</button>
-      <div class="note-s" id="qCal" style="display:none">⚠️ دقة البوصلة منخفضة: حرّك الجوال في الهواء على شكل رقم ٨ عدة مرات.</div>
+      <div class="note-s" id="qCal" style="display:none">⚠️ دقة البوصلة منخفضة: حرّك الجوال في الهواء على شكل رقم ${nd(8)} عدة مرات.</div>
     </div>
     <div class="note-s">ضع الجوال بشكل أفقي وبعيدًا عن المعادن والمغناطيس، ثم أدِره حتى تصبح الكعبة تحت المؤشر البرتقالي.</div>`;
   qBear = null;
@@ -2248,7 +2248,7 @@ function renderMosques() {
   const v = $('#v-mosques');
   v.innerHTML = `
     <div class="sec-head" style="position:static"><h2>مساجد قريبة</h2><div class="time" id="mWhere">جارٍ تحديد موقعك…</div></div>
-    <div class="seg mseg">${[[1000, '١ كم'], [2000, '٢ كم'], [5000, '٥ كم']].map(([r, l]) => `<button data-r="${r}" class="${mosqueRadius === r ? 'on' : ''}">${nd(l)}</button>`).join('')}</div>
+    <div class="seg mseg">${[[1000, nd('1 كم')], [2000, nd('2 كم')], [5000, nd('5 كم')]].map(([r, l]) => `<button data-r="${r}" class="${mosqueRadius === r ? 'on' : ''}">${nd(l)}</button>`).join('')}</div>
     <div id="mList" class="mlist"><div class="empty">${ico('mosque')}<p>جارٍ البحث عن المساجد…</p></div></div>
     <a class="btn ghost mapbtn" id="mMap" target="_blank" rel="noopener">${ico('pin')}عرض المساجد القريبة في الخرائط</a>
     <div class="note-s">بيانات المساجد من OpenStreetMap وقد لا تشمل كل المساجد؛ زر الخرائط يعرض نتائج أشمل.</div>`;
@@ -2302,7 +2302,7 @@ function renderPlayer() {
     <div class="pnow">
       <div class="part" id="pArt">${ico('music')}</div>
       <div class="pmeta"><b id="pTitle">اختر ملفًا للتشغيل</b><small id="pArtist"></small><small class="psleep" id="pSleep"></small></div>
-      <div class="pseek"><span id="pPos">٠:٠٠</span><input type="range" id="pSeekR" min="0" max="1000" value="0"><span id="pDur">٠:٠٠</span></div>
+      <div class="pseek"><span id="pPos">${nd('0:00')}</span><input type="range" id="pSeekR" min="0" max="1000" value="0"><span id="pDur">${nd('0:00')}</span></div>
       <div class="pctl">
         <button class="pb sm" id="pShuf" aria-label="عشوائي">${ico('shuffle')}</button>
         <button class="pb" id="pPrevB" aria-label="السابق">${ico('skipb')}</button>
@@ -2370,7 +2370,7 @@ function paintNow() {
   $('#pArt').innerHTML = PS.art ? `<img src="data:image/jpeg;base64,${PS.art}" alt="">` : ico('music');
   $('#pTog').innerHTML = ico(PS.playing ? 'pause' : 'play');
   $('#pShuf').classList.toggle('on', !!PS.shuffle);
-  $('#pRep').classList.toggle('on', (PS.repeat || 0) > 0); $('#pRep').dataset.one = PS.repeat === 2 ? '١' : '';
+  $('#pRep').classList.toggle('on', (PS.repeat || 0) > 0); $('#pRep').dataset.one = PS.repeat === 2 ? nd(1) : '';
   const sr = $('#pSeekR'); if (sr && !sr.matches(':active')) sr.value = PS.dur ? Math.round(PS.pos / PS.dur * 1000) : 0;
   $('#pPos').textContent = tms(PS.pos); $('#pDur').textContent = tms(PS.dur);
   const sl = PS.sleepEnd ? 'يتوقف بعد هذا المقطع' : PS.sleepAt > 0 ? `يتوقف بعد ${mmss((PS.sleepAt - Date.now()) / 1000)}` : '';
@@ -3300,7 +3300,7 @@ function qPanel(kind) {
       B.innerHTML = `<div class="seg">${[['s', 'السور'], ['j', 'الأجزاء']].map(([k, l]) => `<button data-it="${k}" class="${k === tab ? 'on' : ''}">${l}</button>`).join('')}</div>
         <div class="qi">${tab === 's' ? Q.ch.map((c, i) => `<button data-pg="${c[3]}"><span class="qn">${nd(i + 1)}</span><span class="qt"><b>${c[0]}</b><small>${c[2] === 'm' ? 'مكية' : 'مدنية'} · ${nd(c[1])} آية</small></span><span class="qpg">${nd(c[3])}</span></button>`).join('')
           : JUZ.map((pg, i) => `<button data-pg="${pg}"><span class="qn">${nd(i + 1)}</span><span class="qt"><b>الجزء ${nd(i + 1)}</b></span><span class="qpg">${nd(pg)}</span></button>`).join('')}</div>
-        <button class="btn ck-add" id="qDl">${ico('book')} تحميل المصحف كاملاً للقراءة بدون إنترنت (حوالي ٣٧ ميجا)</button>`;
+        <button class="btn ck-add" id="qDl">${ico('book')} تحميل المصحف كاملاً للقراءة بدون إنترنت (حوالي ${nd(37)} ميجا)</button>`;
       B.querySelectorAll('[data-it]').forEach(b => b.onclick = () => paint(b.dataset.it));
       B.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => go2(+b.dataset.pg));
       $('#qDl').onclick = async () => {
@@ -3367,9 +3367,9 @@ function ckAlarm() {
     ${CB() ? (() => { let fs = true, ov = true; try { fs = !AndroidBridge.canFullScreen || AndroidBridge.canFullScreen(); ov = !AndroidBridge.canOverlay || AndroidBridge.canOverlay(); } catch (e) {}
       return `<div class="ck-perm">
         <b>${ico('info')} حتى تظهر شاشة المنبه كاملة على قفل الجوال:</b>
-        ${fs ? '' : `<button class="btn" data-perm="fs">١. السماح بالإشعارات بملء الشاشة</button>`}
-        ${ov ? `<span class="ok">✓ الظهور فوق التطبيقات مفعّل</span>` : `<button class="btn primary" data-perm="ov">${fs ? '١' : '٢'}. السماح بالظهور فوق التطبيقات</button>`}
-        <button class="btn" data-perm="vivo">${fs ? (ov ? '١' : '٢') : (ov ? '٢' : '٣')}. أذونات الجوال: فعّل «النوافذ المنبثقة في الخلفية» و«العرض على شاشة القفل»</button>
+        ${fs ? '' : `<button class="btn" data-perm="fs">${nd(1)}. السماح بالإشعارات بملء الشاشة</button>`}
+        ${ov ? `<span class="ok">✓ الظهور فوق التطبيقات مفعّل</span>` : `<button class="btn primary" data-perm="ov">${nd(fs ? 1 : 2)}. السماح بالظهور فوق التطبيقات</button>`}
+        <button class="btn" data-perm="vivo">${nd(fs ? (ov ? 1 : 2) : (ov ? 2 : 3))}. أذونات الجوال: فعّل «النوافذ المنبثقة في الخلفية» و«العرض على شاشة القفل»</button>
       </div>`; })() : `<div class="ck-note">${ico('info')} المنبه يرن فقط في تطبيق الأندرويد. في هذه النسخة يمكنك تجهيز المنبهات فقط.</div>`}
     <div class="al-list">${list.length ? list.map((a, i) => `
       <div class="al ${a.on ? '' : 'off'}">
@@ -3424,7 +3424,7 @@ function ckTimer() {
       <div class="tm-pick">${[['h', 'ساعة', 23], ['m', 'دقيقة', 59], ['s', 'ثانية', 59]].map(([k, l, mx]) => `<label><button data-inc="${k}" data-mx="${mx}">+</button><input type="number" min="0" max="${mx}" data-f="${k}" value="${timerSet[k]}"><button data-dec="${k}" data-mx="${mx}">−</button><span>${l}</span></label>`).join('')}</div>
       <div class="tm-quick">${[1, 3, 5, 10, 15, 20, 30, 60].map(n => `<button data-pre="${n}">${nd(n === 60 ? 'ساعة' : n + ' د')}</button>`).join('')}</div>
     </div>
-    <div class="ck-ctl"><button class="pb" id="tmReset" aria-label="إعادة">${ico('reset')}</button><button class="pb big" id="tmGo" aria-label="تشغيل">${ico(st.run ? 'pause' : 'play')}</button><button class="pb" id="tmAdd" aria-label="زيادة دقيقة"><b>+١</b></button></div>
+    <div class="ck-ctl"><button class="pb" id="tmReset" aria-label="إعادة">${ico('reset')}</button><button class="pb big" id="tmGo" aria-label="تشغيل">${ico(st.run ? 'pause' : 'play')}</button><button class="pb" id="tmAdd" aria-label="زيادة دقيقة"><b>+${nd(1)}</b></button></div>
     <button class="al-tone tm-tone" id="tmTone">${ico('sound')}<span>نغمة المؤقت</span><b>${esc(st.toneN || 'الافتراضية')}</b></button>`;
   const fields = () => $('#ckBody').querySelectorAll('[data-f]');
   fields().forEach(i => i.oninput = () => { ckTimer.touched = true; timerSet[i.dataset.f] = Math.max(0, Math.min(+i.max, +i.value || 0)); });

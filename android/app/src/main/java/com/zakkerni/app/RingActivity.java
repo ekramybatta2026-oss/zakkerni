@@ -37,11 +37,7 @@ public class RingActivity extends Activity {
         finish();
     }
 
-    private static String toAr(int n) {
-        String s = String.valueOf(n), d = "٠١٢٣٤٥٦٧٨٩"; StringBuilder b = new StringBuilder();
-        for (char ch : s.toCharArray()) b.append(d.charAt(ch - '0'));
-        return b.toString();
-    }
+    private String toAr(int n) { return WidgetRenderer.digits(this, String.valueOf(n)); }
 
     private Typeface font(boolean bold) {
         try { if (Build.VERSION.SDK_INT >= 26) return getResources().getFont(bold ? R.font.cairo_bold : R.font.cairo_semibold); } catch (Exception ignored) { }
@@ -139,7 +135,7 @@ public class RingActivity extends Activity {
             }
             root.addView(row);
         }
-        TextView hint = text(timer ? "زر الصوت أو زر التشغيل = إيقاف" : "زر الصوت = غفوة ١٠ د  ·  زر التشغيل = إيقاف", 13, false, Color.parseColor("#B4A6C6"));
+        TextView hint = text(timer ? "زر الصوت أو زر التشغيل = إيقاف" : WidgetRenderer.digits(this, "زر الصوت = غفوة 10 د  ·  زر التشغيل = إيقاف"), 13, false, Color.parseColor("#B4A6C6"));
         hint.setPadding(0, dp(22), 0, 0);
         root.addView(hint);
         setContentView(root);

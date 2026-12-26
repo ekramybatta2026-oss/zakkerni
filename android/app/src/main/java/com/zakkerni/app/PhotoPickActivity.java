@@ -29,7 +29,7 @@ public class PhotoPickActivity extends Activity {
         if (b != null) return;
         try { startActivityForResult(picker(), 1); }
         catch (Exception e) { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 1); }
-        Toast.makeText(this, "اختر صورة أو أكثر (حتى ٣٠ صورة)", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, WidgetRenderer.digits(this, "اختر صورة أو أكثر (حتى 30 صورة)"), Toast.LENGTH_SHORT).show();
     }
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
