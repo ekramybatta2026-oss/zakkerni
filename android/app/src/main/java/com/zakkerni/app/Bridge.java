@@ -153,6 +153,20 @@ public class Bridge {
     @JavascriptInterface
     public void testReminder(String k) { if (k != null && k.matches("morning|evening|sleep")) ZikrReminder.show(ctx, k); }
 
+    /** Backup file, see BackupFile. k: save | auto | open */
+    @JavascriptInterface
+    public void backup(String k, String json) {
+        MainActivity a = MainActivity.current;
+        if (a == null) return;
+        a.runOnUiThread(() -> { if ("save".equals(k)) BackupFile.save(a, json); else if ("auto".equals(k)) BackupFile.auto(a, json); else BackupFile.open(a); });
+    }
+
+    @JavascriptInterface
+    public String trackNames() { return TrackOps.names(ctx); }
+
+    @JavascriptInterface
+    public void setTrackName(String id, String n) { try { TrackOps.setName(ctx, Long.parseLong(id), n); } catch (Exception ignored) { } }
+
     /** {"vol":80,"pre":5,"silent":0,"full":true,"city":"الرياض"} */
     @JavascriptInterface
     public void setAdhanSettings(String json) {

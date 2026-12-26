@@ -69,6 +69,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (BackupFile.result(this, req, res == RESULT_OK, data)) return;
         if (req == TrackOps.REQ) { TrackOps.result(this, res == RESULT_OK); return; }
         if (req == REQ_PHOTO) {
             java.util.List<android.net.Uri> u = res == RESULT_OK ? PhotoPickActivity.uris(data) : new java.util.ArrayList<>();

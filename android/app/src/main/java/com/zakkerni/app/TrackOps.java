@@ -30,6 +30,10 @@ final class TrackOps {
     static String name(Context c, long id, String def) { return c.getSharedPreferences("zakkerni_names", Context.MODE_PRIVATE).getString(String.valueOf(id), def); }
     private static void keepName(Context c, long id, String n) { c.getSharedPreferences("zakkerni_names", Context.MODE_PRIVATE).edit().putString(String.valueOf(id), n).apply(); }
 
+    /** The names given in the app, for the backup: {"id":"name"} */
+    static String names(Context c) { return new JSONObject(c.getSharedPreferences("zakkerni_names", Context.MODE_PRIVATE).getAll()).toString(); }
+    static void setName(Context c, long id, String n) { keepName(c, id, n); }
+
     /** On the main thread. Android itself asks the user before another app's file is changed or deleted. */
     static void start(Activity a, String k, long i, String x) {
         kind = k; id = i; arg = x == null ? "" : x.trim();
