@@ -864,6 +864,8 @@ html.en .ztrack{flex-direction:row}
 #v-home.tight .tools.t5 .ti{width:38px;height:38px;border-radius:50%}
 [data-theme="dark"] .tools.t5 .ti{background:#3A2B4E;color:#E3C9FA;box-shadow:0 6px 14px rgba(0,0,0,.5)}
 @media(min-width:600px) and (min-height:900px){#v-home .tools.t5 .ti{width:92px;height:92px;border-radius:50%}#v-home .tools.t5 .ti svg.i{width:44px;height:44px}}
+.hero .chip{background:none;padding:2px 6px;font-size:14px;color:#3A1660}
+body.athome{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transparent),color-mix(in srgb,var(--bg) 80%,transparent)),var(--pattern),var(--bg)}
 </style>
 </head>
 <body>
@@ -1485,6 +1487,7 @@ function goChrome(view) {   // everything that visibly changes the screen when e
   const wasQ = document.body.classList.contains('qfull'), isQ = view === 'quran';
   document.body.classList.remove('sec');
   if (view !== 'home') document.body.classList.remove('home1');
+  document.body.classList.toggle('athome', view === 'home');
   document.body.classList.toggle('qfull', isQ);
   if (wasQ === isQ) return;
   applySettings();
