@@ -202,7 +202,7 @@ final class ClockWidgets {
         }
         if (tier >= 3) {
             String[] dk = {"سبحان الله وبحمده، سبحان الله العظيم", "لا إله إلا الله وحده لا شريك له", "أستغفر الله العظيم وأتوب إليه", "اللهم صلِّ وسلِّم على نبينا محمد", "لا حول ولا قوة إلا بالله", "حسبي الله لا إله إلا هو عليه توكلت"};
-            txt(v, R.id.k_dhikr, (now.get(Calendar.HOUR_OF_DAY) >= 15 ? "🌙 وقت أذكار المساء\n" : now.get(Calendar.HOUR_OF_DAY) < 10 ? "☀️ وقت أذكار الصباح\n" : "") + dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
+            txt(v, R.id.k_dhikr, (asrDone(pa, now) ? "🌙 وقت أذكار المساء\n" : now.get(Calendar.HOUR_OF_DAY) < 10 ? "☀️ وقت أذكار الصباح\n" : "") + dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
             txt(v, R.id.k_greg, WidgetRenderer.digits(c, new java.text.SimpleDateFormat("d MMMM yyyy", new java.util.Locale("ar")).format(new java.util.Date())), main, 11.5f * f);
         }
         v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
@@ -270,5 +270,19 @@ final class ClockWidgets {
         Intent i = new Intent(c, ClockReceiver.class).setAction(ClockStore.A_CMD).putExtra("w", "cal").putExtra("c", cmd).putExtra("wid", wid)
                 .setData(android.net.Uri.parse("zk://cal/" + wid + "/" + cmd));
         return PendingIntent.getBroadcast(c, 600 + (wid % 1000) * 4 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** Evening adhkar are due once the Asr prayer is over: 30 minutes after its adhan. */
+    private static boolean asrDone(JSONArray pa, Calendar now) {
+        Calendar d = Calendar.getInstance();
+        for (int i = 0; pa != null && i < pa.length(); i++) {
+            JSONObject o = pa.optJSONObject(i);
+            if (o == null) continue;
+            String n = o.optString("n");
+            if (!n.contains("عصر") && !n.contains("Asr")) continue;
+            d.setTimeInMillis(o.optLong("t"));
+            if (d.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)) return now.getTimeInMillis() >= o.optLong("t") + 30 * 60000L;
+        }
+        return now.get(Calendar.HOUR_OF_DAY) >= 16;
     }
 }
