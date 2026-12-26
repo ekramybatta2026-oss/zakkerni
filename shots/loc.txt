@@ -1,0 +1,4 @@
+"Mosque · شارع دبيل | Mosque · جياد | Mosque · القياس | Mosque · Jarir | Mosque · الكوت | Mosque · الوفاء | Mosque · Al Qawaiyyah | Mosque · شارع السباق | Mosque · تيماء | Mosque · Yanbouh | Mosque · برقين | Mosque · Yanbouh | Mosque · Baljurshi | Mosque · شارع النبية"
+topResumedActivity=ActivityRecord{7faf5ce u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t10}
+Intent { act=android.intent.action.VIEW dat=google.navigation:q=24.6320253,46.5493038&mode=w flg=0x10000000 pkg=com.google.android.apps.maps cmp=com.google.android.apps.maps/com.google.android.maps.MapsActivity }
+ResumedActivity: ActivityRecord{7faf5ce u0 com.google.android.apps.maps/com.google.android.maps.MapsActivity t10}
