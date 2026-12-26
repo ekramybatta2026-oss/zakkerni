@@ -70,7 +70,7 @@ public class AdhanService extends Service {
                 : new Notification.Builder(this).setPriority(Notification.PRIORITY_MAX);
         b.setSmallIcon(R.drawable.ic_stat_zal)
                 .setColor(Color.parseColor("#7137A8"))
-                .setContentTitle(L.t("حان الآن موعد أذان " + name))
+                .setContentTitle(L.t(AdhanBanner.line(name)))
                 .setContentText(L.t((time.isEmpty() ? "" : time + " — ") + "اضغط إيقاف أو زر الصوت لإسكات الأذان"))
                 .setContentIntent(fullPi)
                 .setOngoing(true)

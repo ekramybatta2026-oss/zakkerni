@@ -1,5 +1,8 @@
 package com.zakkerni.app;
 
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
@@ -21,6 +24,7 @@ import android.widget.TextView;
 /** The adhan as a card that slides down from the top while the phone is in use. Tap: full screen · swipe up: hide the card (the adhan goes on). */
 final class AdhanBanner {
     private static View shown;
+    private static AnimatorSet beat;
 
     /** @return false when it cannot be shown (no overlay permission): the caller falls back to a normal heads-up notification. */
     static boolean show(Context ctx, String name, String time) {
@@ -31,34 +35,54 @@ final class AdhanBanner {
             final WindowManager wm = (WindowManager) c.getSystemService(Context.WINDOW_SERVICE);
             if (wm == null) return false;
             final LinearLayout card = new LinearLayout(c);
-            card.setGravity(Gravity.CENTER_VERTICAL);
+            card.setOrientation(LinearLayout.VERTICAL);
             card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-            card.setPadding(dp(c, 14), dp(c, 12), dp(c, 12), dp(c, 12));
+            card.setPadding(dp(c, 14), dp(c, 12), dp(c, 14), dp(c, 12));
             GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{Color.parseColor("#7137A8"), Color.parseColor("#4A1C78")});
             bg.setCornerRadius(dp(c, 24));
             card.setBackground(bg);
             card.setElevation(dp(c, 8));
 
-            ImageView ic = new ImageView(c);
-            ic.setImageResource(R.drawable.ic_stat_zal);
-            ic.setColorFilter(Color.parseColor("#FFB066"));
-            card.addView(ic, new LinearLayout.LayoutParams(dp(c, 30), dp(c, 30)));
+            // first line: the whole sentence, always on one line (sizes in dp, so a large system font cannot cut it)
+            TextView title = text(c, line(name), 17, true, Color.WHITE);
+            title.setGravity(Gravity.CENTER);
+            title.setSingleLine(true);
+            title.setEllipsize(null);
+            title.setAutoSizeTextTypeUniformWithConfiguration(10, 17, 1, TypedValue.COMPLEX_UNIT_DIP);
+            card.addView(title, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 32)));
 
-            LinearLayout col = new LinearLayout(c);
-            col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(text(c, "حان الآن موعد أذان " + name, 16, true, Color.WHITE));
-            if (time != null && !time.isEmpty()) col.addView(text(c, time, 13, false, Color.parseColor("#FFB066")));
-            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            cl.setMarginStart(dp(c, 12)); cl.setMarginEnd(dp(c, 8));
-            card.addView(col, cl);
+            // second line: the beating bell and the time in the middle, the stop button at the end
+            FrameLayout row = new FrameLayout(c);
+            LinearLayout mid = new LinearLayout(c);
+            mid.setGravity(Gravity.CENTER_VERTICAL);
+            FrameLayout bellBox = new FrameLayout(c);
+            View halo = new View(c);
+            GradientDrawable hb = new GradientDrawable(); hb.setShape(GradientDrawable.OVAL); hb.setColor(Color.parseColor("#F28A32"));
+            halo.setBackground(hb);
+            bellBox.addView(halo, new FrameLayout.LayoutParams(dp(c, 24), dp(c, 24), Gravity.CENTER));
+            ImageView bell = new ImageView(c);
+            bell.setImageResource(R.drawable.ic_bell);
+            bell.setColorFilter(Color.parseColor("#FFB066"));
+            bellBox.addView(bell, new FrameLayout.LayoutParams(dp(c, 24), dp(c, 24), Gravity.CENTER));
+            mid.addView(bellBox, new LinearLayout.LayoutParams(dp(c, 40), dp(c, 40)));
+            if (time != null && !time.isEmpty()) {
+                TextView tv = text(c, time, 20, true, Color.parseColor("#FFB066"));
+                LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                tl.setMarginStart(dp(c, 4));
+                mid.addView(tv, tl);
+            }
+            row.addView(mid, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
-            TextView stop = text(c, "إيقاف", 15, true, Color.WHITE);
+            TextView stop = text(c, "إيقاف", 14, true, Color.WHITE);
             stop.setGravity(Gravity.CENTER);
-            stop.setPadding(dp(c, 18), dp(c, 9), dp(c, 18), dp(c, 9));
+            stop.setPadding(dp(c, 16), 0, dp(c, 16), 0);
             GradientDrawable sb = new GradientDrawable(); sb.setColor(Color.parseColor("#F28A32")); sb.setCornerRadius(dp(c, 18));
             stop.setBackground(sb);
             stop.setOnClickListener(v -> { c.stopService(new Intent(c, AdhanService.class)); hide(); });
-            card.addView(stop);
+            row.addView(stop, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, dp(c, 38), Gravity.END | Gravity.CENTER_VERTICAL));
+            LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 44));
+            rl.topMargin = dp(c, 4);
+            card.addView(row, rl);
 
             final FrameLayout wrap = new FrameLayout(c);
             wrap.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 18));
@@ -92,6 +116,7 @@ final class AdhanBanner {
             lp.gravity = Gravity.TOP;
             wm.addView(wrap, lp);
             shown = wrap;
+            beat = heartbeat(bell, halo);
             card.setTranslationY(-dp(c, 140));
             card.animate().translationY(0).setDuration(450).setInterpolator(new android.view.animation.DecelerateInterpolator(1.8f)).start();
             return true;
@@ -103,15 +128,36 @@ final class AdhanBanner {
 
     static void hide() {
         final View w = shown; shown = null;
+        if (beat != null) { beat.cancel(); beat = null; }
         if (w == null) return;
         final Runnable rm = () -> { try { ((WindowManager) w.getContext().getSystemService(Context.WINDOW_SERVICE)).removeView(w); } catch (Exception ignored) { } };
         try { ((FrameLayout) w).getChildAt(0).animate().translationY(-dp(w.getContext(), 140)).setDuration(260).withEndAction(rm).start(); }
         catch (Exception e) { rm.run(); }
     }
 
-    private static TextView text(Context c, String s, int sp, boolean bold, int color) {
+    /** The sentence of the card and of the notification. */
+    static String line(String name) { return "الصلاة".equals(name) ? "حان الآن موعد الصلاة" : "حان الآن موعد صلاة " + name; }
+
+    /** Two quick beats and a rest, with a small swing and a ring that spreads behind the bell. */
+    private static AnimatorSet heartbeat(View bell, View halo) {
+        final long ms = 1200;
+        ObjectAnimator[] a = {
+                ObjectAnimator.ofFloat(bell, View.SCALE_X, 1f, 1.3f, 1f, 1.2f, 1f, 1f, 1f),
+                ObjectAnimator.ofFloat(bell, View.SCALE_Y, 1f, 1.3f, 1f, 1.2f, 1f, 1f, 1f),
+                ObjectAnimator.ofFloat(bell, View.ROTATION, 0f, -14f, 12f, -9f, 5f, 0f, 0f),
+                ObjectAnimator.ofFloat(halo, View.SCALE_X, .8f, 1.65f),
+                ObjectAnimator.ofFloat(halo, View.SCALE_Y, .8f, 1.65f),
+                ObjectAnimator.ofFloat(halo, View.ALPHA, .55f, 0f)};
+        for (ObjectAnimator x : a) { x.setDuration(ms); x.setRepeatCount(ValueAnimator.INFINITE); }
+        AnimatorSet set = new AnimatorSet();
+        set.playTogether(a);
+        set.start();
+        return set;
+    }
+
+    private static TextView text(Context c, String s, int dip, boolean bold, int color) {
         TextView t = new TextView(c);
-        t.setText(L.t(s)); t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp); t.setTextColor(color); t.setMaxLines(1);
+        t.setText(L.t(s)); t.setTextSize(TypedValue.COMPLEX_UNIT_DIP, dip); t.setTextColor(color); t.setMaxLines(1);
         t.setEllipsize(android.text.TextUtils.TruncateAt.END);
         try { t.setTypeface(c.getResources().getFont(bold ? R.font.cairo_bold : R.font.cairo_semibold)); }
         catch (Exception e) { t.setTypeface(bold ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT); }
