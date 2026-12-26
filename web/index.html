@@ -847,6 +847,9 @@ html.en .tools.t5 b{font-size:10.5px}html.en .nav button{font-size:9.5px}
 @media(min-width:600px) and (min-height:900px){body.home1 #v-home>.tools{max-height:34dvh}body.home1 #v-home>.sec-cards{max-height:28dvh}
 #v-home .tools.t5 .ti{width:58px;height:58px;border-radius:18px}#v-home .tools.t5 .ti svg.i{width:32px;height:32px}#v-home .tools.t5 b{font-size:16px}
 #v-home .sec-card .ic{width:58px;height:58px;border-radius:18px}#v-home .sec-card .ic svg{width:32px;height:32px}#v-home .sec-card h4{font-size:19px}#v-home .sec-card small{font-size:14px}#v-home .quote p{font-size:19px}#v-home .hero-word{width:170px}}
+main{touch-action:pan-y}
+body.tab-sw main{overflow-x:clip}body.tab-sw .view{animation:none;will-change:transform}
+html.en .ztrack{flex-direction:row}
 </style>
 </head>
 <body>
@@ -1814,6 +1817,62 @@ zAudio.addEventListener('ended', () => {
 function pagerHTML(items, showSection) {
   return `<div class="zlist" id="zl"><div class="ztrack">${items.map((z, i) => `<div class="zpage" data-i="${i}">${cardHTML(z, showSection, `${ar(i + 1)} / ${ar(items.length)}`)}</div>`).join('')}</div></div>`;
 }
+const SW = EN ? -1 : 1;   // which way "next" is
+/* ---------- Swipe between the tabs of the bottom bar ---------- */
+const TABS = [...document.querySelectorAll('#nav button')].map(b => b.dataset.go);
+let tabBusy = false;
+const tabNext = (step) => { const i = TABS.indexOf(current); return i < 0 ? null : TABS[i + step] || null; };
+function tabStep(step, from = 0) {   // from: how far the finger has already moved the page
+  const to = tabNext(step); if (!to || tabBusy) return false;
+  const out = document.querySelector('.view.active'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !out || !out.animate;
+  if (calm) { go(to); return true; }
+  tabBusy = true;
+  const d = step * SW * innerWidth;
+  document.body.classList.add('tab-sw');
+  const a = out.animate([{ transform: `translateX(${from}px)`, opacity: 1 - Math.abs(from) / innerWidth * .5 }, { transform: `translateX(${d * .6}px)`, opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' });
+  setTimeout(() => {
+    out.style.transform = ''; out.style.opacity = '';
+    go(to); a.cancel();
+    const v = document.querySelector('.view.active');
+    const b = v && v.animate([{ transform: `translateX(${-d * .45}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    setTimeout(() => { if (b) b.cancel(); document.body.classList.remove('tab-sw'); document.body.classList.add('q-nofade'); tabBusy = false; }, 265);
+  }, 130);
+  return true;
+}
+(() => {
+  const m = document.querySelector('main'); let x0 = 0, y0 = 0, dx = 0, t0 = 0, mode = 'off', v = null;
+  const sideways = (e) => { for (; e && e !== m; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
+  m.addEventListener('touchstart', (e) => {
+    mode = 'off';
+    // the zikr pages have their own swipe; sliders and rows that scroll sideways keep theirs
+    if (tabBusy || e.touches.length > 1 || !TABS.includes(current) || e.target.closest('#zl,input,select') || sideways(e.target)) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); mode = null; v = document.querySelector('.view.active');
+    const g = e.target;   // if the page redraws under the finger, the end of the touch is only told to the removed element
+    g.addEventListener('touchend', () => { if (!g.isConnected) end(true); }, { once: true });
+  }, { passive: true });
+  m.addEventListener('touchmove', (e) => {
+    if (mode === 'off' || mode === 'v') return;
+    if (e.touches.length > 1) { end(true); return; }
+    const a = e.touches[0].clientX - x0, b = e.touches[0].clientY - y0;
+    if (!mode) { if (Math.abs(a) > 10 && Math.abs(a) > Math.abs(b) * 1.4) mode = 'h'; else if (Math.abs(b) > 10) mode = 'v'; }
+    if (mode !== 'h' || !v) return;
+    if (e.cancelable) e.preventDefault();
+    dx = a * (tabNext(a * SW > 0 ? 1 : -1) ? 1 : .25);   // resistance on the first and last tab
+    document.body.classList.add('tab-sw');
+    v.style.transform = `translateX(${dx}px)`; v.style.opacity = 1 - Math.abs(dx) / innerWidth * .5;
+  }, { passive: false });
+  const end = (cancel) => {
+    if (mode !== 'h' || !v) { mode = 'off'; return; }
+    mode = 'off'; const step = dx * SW > 0 ? 1 : -1, el = v, far = Math.abs(dx) > Math.min(90, innerWidth * .22) || (Math.abs(dx) > 36 && Date.now() - t0 < 260);
+    m.dataset.dragged = '1'; setTimeout(() => delete m.dataset.dragged, 60);
+    if (cancel !== true && far && tabStep(step, dx)) return;
+    el.style.transform = ''; el.style.opacity = '';
+    if (el.animate) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    setTimeout(() => { if (!tabBusy) document.body.classList.remove('tab-sw'); }, 230);
+  };
+  m.addEventListener('touchend', () => end(false)); m.addEventListener('touchcancel', () => end(true));
+  m.addEventListener('click', (e) => { if (m.dataset.dragged) { e.stopPropagation(); e.preventDefault(); } }, true);   // a swipe is not a tap
+})();
 let PG = null; // { zl, track, pages, i }
 function showPage(i, animate = true) {
   if (!PG) return;
@@ -1821,7 +1880,7 @@ function showPage(i, animate = true) {
   const moved = PG.i !== i;
   PG.i = i;
   PG.track.style.transition = animate ? 'transform .42s cubic-bezier(.2,.8,.2,1)' : 'none';
-  PG.track.style.transform = `translate3d(${i * 100}%,0,0)`;
+  PG.track.style.transform = `translate3d(${i * 100 * SW}%,0,0)`;
   PG.pages.forEach((p, k) => p.classList.toggle('cur', k === i));
   if (moved && !autoNav) followAudio(PG.pages[i]);
 }
@@ -1849,17 +1908,17 @@ function setupPager(root, startIndex) {
     if (mode !== 'h') return;
     if (ev && ev.cancelable) ev.preventDefault();
     dx = ddx;
-    const edge = (PG.i === 0 && dx < 0) || (PG.i === PG.pages.length - 1 && dx > 0) ? 0.35 : 1; // resistance at ends
+    const edge = (PG.i === 0 && dx * SW < 0) || (PG.i === PG.pages.length - 1 && dx * SW > 0) ? 0.35 : 1; // resistance at ends
     track.style.transition = 'none';
-    track.style.transform = `translate3d(calc(${PG.i * 100}% + ${dx * edge}px),0,0)`;
+    track.style.transform = `translate3d(calc(${PG.i * 100 * SW}% + ${dx * edge}px),0,0)`;
   };
   const up = () => {
     if (mode === 'h') {
       zl.dataset.dragged = '1'; setTimeout(() => delete zl.dataset.dragged, 60);
       const th = Math.min(80, w * 0.18);
-      if (dx > th) showPage(PG.i + 1);       // finger moves right → next (RTL)
-      else if (dx < -th) showPage(PG.i - 1); // finger moves left → previous
-      else showPage(PG.i);
+      const step = dx * SW > th ? 1 : dx * SW < -th ? -1 : 0;   // Arabic: finger to the right → next; English: to the left
+      if (step && !PG.pages[PG.i + step] && tabStep(step)) { mode = null; return; }   // past the first / last zikr: the neighbouring tab
+      showPage(PG.i + step);
     }
     mode = null;
   };
@@ -1879,8 +1938,8 @@ function goPage(page) { if (page && PG && PG.pages.includes(page)) showPage(PG.p
 function curPage() { const p = document.querySelector('.view.active .zpage.cur'); return p; }
 document.addEventListener('keydown', (e) => {
   if (!PG || !document.querySelector('.view.active #zl')) return;
-  if (e.key === 'ArrowLeft') showPage(PG.i + 1);
-  if (e.key === 'ArrowRight') showPage(PG.i - 1);
+  if (e.key === (EN ? 'ArrowRight' : 'ArrowLeft')) showPage(PG.i + 1);
+  if (e.key === (EN ? 'ArrowLeft' : 'ArrowRight')) showPage(PG.i - 1);
 });
 
 /* ---------- Section ---------- */
@@ -2159,7 +2218,7 @@ function updateClock() {
   const left = countdown(n.at - Date.now());
   const hn = $('#hnText'); if (hn) hn.innerHTML = `الصلاة القادمة: <b>${n.name}</b> ${fmtTime(n.at)} · بعد ${left}`;
   const cd = $('#pCd'); if (cd) cd.textContent = left;
-  if (current === 'adhan' && $('#pName') && $('#pName').textContent !== n.name) renderAdhan();
+  if (current === 'adhan' && $('#pName') && $('#pName').textContent !== tr(n.name)) renderAdhan();
   checkAdhan();
 }
 const audio = $('#adhanAudio');
