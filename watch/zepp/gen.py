@@ -36,6 +36,14 @@ mod=lambda:{'page':{'pages':['page/index','page/alert','page/settings','page/cit
 # devices with Zepp OS 3 or newer (older ones have no persistent alarms)
 DEV={'r480':[(8519936,8519937,8519939),(9568512,9568513,9568515),(11141376,11141377,11141379),(11075840,11075841),(8716544,8716545,8716547),(10551552,10551553,10551555),(10682624,10682625,10682627),(10879232,10879233,10879235),(10813697,10813699),(9961728,9961729),(11010304,11010305,11010307),(10944768,10944769,10944771,10948867),(8126720,8126721),(8913152,8913153,8913155,8913159,10092800,10092801,10092803,10092807),(8192256,8192257),(6553856,6553857),(7930112,7930113,7864577)],
  'r416':[(414,415),(8388864,8388865)],'s390':[(10223872,10223873,10223875),(9765120,9765121,10158337),(8323328,8323329),(8257793,),(7995648,7995649),(11206915,)],'s320':[(8782081,8782088,8782089)]}
+# the packager refuses a target when it does not know one of its devices, and asks a question when there are several targets
+try:
+    import urllib.request
+    known=set(map(int,re.findall(r'"deviceSource"\s*:\s*"?(\d+)',urllib.request.urlopen('https://upload-cdn.zepp.com/zeppos/devkit/zeus/v1/devices.json',timeout=30).read().decode())))
+except Exception as e: known=set();print('device list not available:',e)
+for t in DEV:
+    a=sum(map(list,DEV[t]),[]);DEV[t]=[[x for x in a if not known or x in known]];print(t,'left out:',[x for x in a if x not in DEV[t][0]])
+SC={t:SC[t] for t in SC if os.environ.get('ONLY',t)==t}
 json.dump({'configVersion':'v2','app':{'appId':1096731,'appName':'Zakkerni','appType':'app','version':{'code':int(os.environ.get('GITHUB_RUN_NUMBER','1')),'name':'1.0.'+os.environ.get('GITHUB_RUN_NUMBER','1')},'icon':'icon.png','vender':'Ekramy Farouk','description':'Prayer times and tasbih'},
  'permissions':['data:os.device.info','device:os.local_storage','device:os.alarm','device:os.geolocation'],
  'runtime':{'apiVersion':{'compatible':'3.0.0','target':'3.0.0','minVersion':'3.0'}},'debug':False,

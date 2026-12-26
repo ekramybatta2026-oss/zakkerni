@@ -1,9 +1,6 @@
 """dist/*.zab holds one .zpk per screen type; the Zepp app installs a single .zpk."""
 import zipfile, glob, json, io
 z = zipfile.ZipFile(glob.glob('dist/*.zab')[0])
-print(z.namelist())
-for n in z.namelist():
-    if n.endswith('.json'): print(n, z.read(n).decode()[:1500])
 for n in z.namelist():
     if not n.endswith('.zpk'): continue
     b = z.read(n); dev = zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(io.BytesIO(b)).read('device.zip')))

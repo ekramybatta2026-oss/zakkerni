@@ -25,10 +25,14 @@ jobs:
         working-directory: watch/zepp
         run: |
           pip install pillow
-          python3 gen.py
-          npx --yes @zeppos/zeus-cli@1.10.3 build
-          ls -la dist
-          mkdir -p out && python3 split.py
+          npm i -g @zeppos/zeus-cli@1.10.3 > /dev/null 2>&1
+          mkdir -p out
+          for t in r480 r416 s390 s320; do
+            rm -rf dist; ONLY=$t python3 gen.py | grep $t
+            zeus build < /dev/null
+            python3 split.py
+          done
+          ls -la out
       - uses: actions/upload-artifact@v4
         with:
           name: zakkerni-zepp
