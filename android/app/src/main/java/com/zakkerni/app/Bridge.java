@@ -218,6 +218,9 @@ public class Bridge {
 
     /** Share a PNG rendered by the page (data: URL) through the system share sheet. */
     @JavascriptInterface
+    public void preciseLocation() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::preciseLocate); }
+
+    @JavascriptInterface
     public void requestLocation() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::nativeLocate); }
 
     @JavascriptInterface
