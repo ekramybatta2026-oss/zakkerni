@@ -774,6 +774,27 @@ body.qfull .topbar,body.qfull .nav{display:none}
 html:has(body.q-zoom),body.q-zoom{overflow-x:clip}
 body.q-nofade .view{animation:none}
 .q-bar button#qBack{flex:1 1 0;width:auto;height:auto;border-radius:0;box-shadow:none;background:none}
+/* compact prayer page + soft shadow around every option (no borders) */
+.next-card{padding:10px 14px;border-radius:20px;text-align:start}
+.nc-r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nc-t{min-width:0}.nc-n{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.next-card .lbl{font-size:11.5px;line-height:1.4}
+.next-card .nm{font-size:22px;line-height:1.35}
+.next-card .tm{font-size:14px}
+.next-card .cd{margin:0;padding:4px 14px;font-size:19px;flex:none}
+.nc-b{margin-top:6px}
+.next-card .city{margin:0;font-size:12px;min-width:0}
+.loc-btn{margin:0;padding:4px 12px;font-size:11.5px;white-space:nowrap}
+#v-adhan .sec-head{padding:8px 16px 6px;margin-bottom:8px}
+.pt-list{border-radius:18px}
+.pt-row{padding:4px 12px;min-height:38px;box-sizing:border-box}
+.pt-row .nm,.pt-row .tm{font-size:14.5px;line-height:1.4}
+.pt-row .bell{width:30px;height:30px;border-radius:50%}.pt-row .bell svg.i{width:17px;height:17px}
+.pt-list,.next-card,.set-group>.set-row,.set-group>*>.set-row,#v-adhan .actions .btn{box-shadow:0 4px 14px rgba(40,15,70,.2),0 1px 3px rgba(40,15,70,.16);border:0}
+.set-group>.set-row,.set-group>*>.set-row{margin-bottom:10px}
+[data-theme="dark"] .pt-list,[data-theme="dark"] .next-card,[data-theme="dark"] .set-group>.set-row,[data-theme="dark"] .set-group>*>.set-row{box-shadow:0 4px 14px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35)}
+.set-row .sel{-webkit-appearance:none;appearance:none;font-size:12px;line-height:1.5;padding:6px 10px 6px 24px;max-width:50%;text-align:center;text-align-last:center;text-overflow:ellipsis;border-radius:999px;box-shadow:0 2px 7px rgba(40,15,70,.2);background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B6BB0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 8px center/11px}
+.set-row .pplay{box-shadow:0 2px 7px rgba(40,15,70,.22)}
 </style>
 </head>
 <body>
@@ -1945,7 +1966,7 @@ function scheduleNative() {
     if (p.k === 'sunrise') return;
     list.push({ t: p.at.getTime(), n: p.name, s: fmtTime(p.at), a: !!(S.prayer.on && p.adhan && S.prayer.per[p.k]), f: voiceFile(p.k) });
   });
-  try { AndroidBridge.setAdhanSettings && AndroidBridge.setAdhanSettings(JSON.stringify({ dig: S.settings.digits || 'ar', tz: city().tz, vol: S.prayer.vol, pre: S.prayer.pre, silent: S.prayer.silent ? 1 : 0, sil: S.prayer.sil, silmode: S.prayer.silmode || 'silent', pretone: (S.prayer.preTone || {}).u || '', prevol: S.prayer.preVol ?? 80, keepalive: S.prayer.keep !== false, bkfajr: S.prayer.bk !== false, flipstop: S.prayer.flip !== false, siltone: (S.prayer.silTone || {}).u || '', fullmode: S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'), sdelay: S.prayer.sdelay ?? 5, full: S.prayer.full, city: city().name })); } catch (e) {}
+  try { AndroidBridge.setAdhanSettings && AndroidBridge.setAdhanSettings(JSON.stringify({ dig: S.settings.digits || 'ar', tz: city().tz, vol: S.prayer.vol, pre: S.prayer.pre, silent: S.prayer.silent ? 1 : 0, sil: S.prayer.sil, silmode: S.prayer.silmode || 'silent', pretone: (S.prayer.preTone || {}).u || '', prevol: S.prayer.preVol ?? 80, keepalive: S.prayer.keep !== false,  flipstop: S.prayer.flip !== false, siltone: (S.prayer.silTone || {}).u || '', fullmode: S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'), sdelay: S.prayer.sdelay ?? 5, full: S.prayer.full, city: city().name })); } catch (e) {}
   try { AndroidBridge.scheduleAdhans(JSON.stringify(list), !!S.prayer.pin, city().name); } catch (e) {}
   try { const C = city(); if (AndroidBridge.setLocation && C.lat != null) AndroidBridge.setLocation(+C.lat, +C.lng); } catch (e) {}
 }
@@ -1987,7 +2008,7 @@ function permRows() {
     if (B.canExact && !B.canExact()) h += row('pExact', 'اسمح بالمنبّهات الدقيقة', 'ليُرفع الأذان في وقته تمامًا والتطبيق مغلق');
     if (S.prayer.full && B.canFullScreen && !B.canFullScreen()) h += row('pFS', 'اسمح بالشاشة الكاملة', 'لتظهر شاشة الأذان والجوال مقفول');
     const fm = S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto');
-    if (fm !== 'banner' && B.canOverlay && !B.canOverlay()) h += row('pOv', 'اسمح بالظهور فوق التطبيقات', 'مطلوب لتفتح شاشة الأذان كاملة والجوال مفتوح');
+    if (B.canOverlay && !B.canOverlay()) h += row('pOv', 'اسمح بالظهور فوق التطبيقات', 'مطلوب ليظهر الأذان من أعلى الشاشة والجوال مفتوح');
     if (fm !== 'banner') h += `<button class="set-row" id="pVen" style="width:100%;text-align:right"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>أذونات الجهاز (فيفو وغيرها)</b><small>لو الأذان لسه بيظهر شريط فقط: فعّل «النوافذ المنبثقة في الخلفية» و«الشاشة على القفل»</small></div></button>`;
     if (S.prayer.silent > 0 && B.hasDnd && !B.hasDnd()) h += row('pDnd', 'اسمح بالتحكم في وضع عدم الإزعاج', 'مطلوب لتحويل الجوال إلى الصامت بعد الأذان');
     if (B.isIgnoringBattery && !B.isIgnoringBattery()) h += row('pBat', 'استثنِ ذَكِّرني من توفير البطارية', 'ليبقى الأذان يعمل في الخلفية دائمًا');
@@ -2042,12 +2063,11 @@ function renderAdhan() {
   v.innerHTML = `
     <div class="sec-head" style="position:static"><h2>مواقيت الصلاة</h2><div class="time">الأذان الرسمي لتطبيق ذَكِّرني</div></div>
     <div class="next-card">
-      <div class="lbl">الصلاة القادمة</div>
-      <div class="nm" id="pName">${n.name}</div>
-      <div class="tm">${fmtTime(n.at)}</div>
-      <div class="cd" id="pCd">${countdown(n.at - now)}</div>
-      <div><span class="city">${ico('pin')}${c.name}${c.auto ? (c.pending ? ' · لم يُحدَّد الموقع بعد' : ' · تلقائي') : ''}</span></div>
-      <button class="loc-btn" id="pLocate">${ico('pin')}تحديد موقعي الآن</button>
+      <div class="nc-r"><div class="nc-t"><div class="lbl">الصلاة القادمة</div>
+        <div class="nc-n"><span class="nm" id="pName">${n.name}</span><span class="tm">${fmtTime(n.at)}</span></div></div>
+        <div class="cd" id="pCd">${countdown(n.at - now)}</div></div>
+      <div class="nc-r nc-b"><span class="city">${ico('pin')}${c.name}${c.auto ? (c.pending ? ' · لم يُحدَّد الموقع بعد' : ' · تلقائي') : ''}</span>
+        <button class="loc-btn" id="pLocate">تحديد موقعي الآن</button></div>
     </div>
     <div class="pt-list">${list.map(p => `
       <div class="pt-row ${p.at <= now ? 'passed' : ''} ${n && n.key === p.key ? 'next' : ''}">
@@ -2071,8 +2091,7 @@ function renderAdhan() {
       ${[['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']].map(([k, n]) => `<div class="set-row sub"><div class="lbl"><b>مدة الصامت — ${n}</b></div><select class="sel" data-sil="${k}">${opts([0, 10, 15, 20, 25, 30, 40, 45, 60, 90].map(m => [m, m ? nd(m + (m === 10 ? ' دقائق' : ' دقيقة')) : 'بدون']), S.prayer.sil[k])}</select></div>`).join('')}` : ''}
       ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('vib')}</div><div class="lbl"><b>إيقاف الأذان بقلب الجوال</b><small>اقلب الجوال على وجهه فيسكت الأذان</small></div><button class="switch ${S.prayer.flip !== false ? 'on' : ''}" id="pFlip" aria-label="قلب الجوال"></button></div>` : ''}
       ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>ضمان الأذان في موعده</b><small>يُبقي التطبيق نشطًا مع إشعار صغير حتى لا يؤخّره نظام فيفو</small></div><button class="switch ${S.prayer.keep !== false ? 'on' : ''}" id="pKeep" aria-label="ضمان الأذان"></button></div>` : ''}
-      ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>منبّه احتياطي للفجر</b><small>يضيف منبّهًا في ساعة النظام بعد الفجر بـ6 دقائق، يرن فقط لو التطبيق لم يعمل</small></div><button class="switch ${S.prayer.bk !== false ? 'on' : ''}" id="pBk" aria-label="منبّه احتياطي"></button></div>` : ''}
-      <div class="set-row"><div class="ic2">${ico('mosque')}</div><div class="lbl"><b>طريقة ظهور الأذان</b></div><select class="sel" id="pFullM">${opts([['auto', 'تلقائي'], ['always', 'شاشة كاملة دائمًا'], ['banner', 'شريط علوي فقط']], S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'))}</select></div>
+      <div class="set-row"><div class="ic2">${ico('mosque')}</div><div class="lbl"><b>طريقة ظهور الأذان</b></div><select class="sel" id="pFullM">${opts([['auto', 'تلقائي'], ['always', 'شاشة كاملة'], ['banner', 'شريط علوي']], S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto'))}</select></div>
       <div class="set-row col"><div class="lbl"><b>خلفية شاشة الأذان</b><small>اختر لونًا أو صورة من جهازك</small></div>
         <div class="abg">${ABG.map(([k, n, css]) => `<button data-abg="${k}" class="${adhanBg() === k ? 'on' : ''}"><i style="${css}">${k === 'custom' ? '＋' : ''}</i>${n}</button>`).join('')}</div>
         ${adhanBg() === 'custom' ? `<button class="btn" id="abgEdit">ضبط الصورة (تكبير وتحريك)</button>` : ''}
@@ -2098,7 +2117,6 @@ function renderAdhan() {
   pv.onchange = () => scheduleNative();
   $('#pPre').onchange = (e) => { S.prayer.pre = +e.target.value; save(); renderAdhan(); };
   const pfl = $('#pFlip'); if (pfl) pfl.onclick = () => { S.prayer.flip = S.prayer.flip === false; save(); scheduleNative(); renderAdhan(); };
-  const pb = $('#pBk'); if (pb) pb.onclick = () => { S.prayer.bk = S.prayer.bk === false; save(); scheduleNative(); renderAdhan(); };
   const pk = $('#pKeep'); if (pk) pk.onclick = () => { S.prayer.keep = S.prayer.keep === false; save(); scheduleNative(); renderAdhan(); };
   const ps = $('#pSil'); if (ps) ps.onclick = () => { S.prayer.silent = S.prayer.silent ? 0 : 1; save(); renderAdhan(); if (S.prayer.silent && !AndroidBridge.hasDnd()) toast('اسمح للتطبيق بالتحكم في وضع عدم الإزعاج'); };
   const evTone = (id, key) => { const b = $(id); if (b) b.onclick = () => { const cur = (S.prayer[key] || {}).u || ''; const L = [['__file', '📁 اختيار ملف صوتي من الجوال'], ['', 'الصوت الافتراضي'], ['none', 'بدون صوت']].concat(toneList().filter(x => x[0] && !x[0].startsWith('asset:'))); sheet('اختر الصوت', L.map(([u, l]) => [u, l, cur === u]), (u) => { if (u === '__file') { try { AndroidBridge.pickTone(key); } catch (e) {} return; } const it = L.find(x => x[0] === u); S.prayer[key] = { u, n: it ? it[1].replace(/<[^>]+>/g, '').replace(/ · .*/, '').trim() : '' }; if (u && u !== 'none') previewTone(u); save(); scheduleNative(); renderAdhan(); }); }; };

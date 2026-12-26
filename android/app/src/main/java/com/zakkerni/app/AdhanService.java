@@ -52,9 +52,12 @@ public class AdhanService extends Service {
         curName = name; curTime = time; running = true;
 
         AdhanScheduler.createChannels(this);
-        // auto: full screen when locked, banner when in use · always: full screen both ways · banner: never full screen
+        // auto: full screen when locked / screen off, top banner while the phone is in use · always: full screen both ways · banner: never full screen
+        // decided here and not by the system: vivo opens every full-screen intent, even on an unlocked phone
         String mode = AdhanScheduler.prefs(this).getString("fullmode", AdhanScheduler.prefs(this).getBoolean(AdhanScheduler.KEY_FULL, true) ? "auto" : "banner");
-        boolean full = !"banner".equals(mode);
+        boolean inUse = inUse();
+        boolean full = "always".equals(mode) || ("auto".equals(mode) && !inUse);
+        boolean bar = inUse && !full && AdhanBanner.show(this, name, time);   // our own banner; without the overlay permission the system's heads-up is used
 
         Intent fs = new Intent(this, AdhanActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
@@ -74,12 +77,12 @@ public class AdhanService extends Service {
                 .setCategory(Notification.CATEGORY_ALARM)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .addAction(new Notification.Action.Builder(null, "إيقاف الأذان", stop).build());
-        if (full) b.setFullScreenIntent(fullPi, true); // locked: full screen; in use: heads-up banner
+        if (full) b.setFullScreenIntent(fullPi, true);
+        if (bar && Build.VERSION.SDK_INT >= 26) b.setGroup("adhan").setGroupAlertBehavior(Notification.GROUP_ALERT_SUMMARY);   // stays in the shade, no second banner
         Notification n = b.build();
         try {
             boolean ov = Build.VERSION.SDK_INT < 23 || android.provider.Settings.canDrawOverlays(this);
-            android.app.KeyguardManager k0 = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-            AdhanLog.add(this, "عرض الأذان: " + mode + (k0 != null && k0.isKeyguardLocked() ? " — الجوال مقفول" : " — الجوال مفتوح") + " — فوق التطبيقات: " + (ov ? "مسموح" : "غير مسموح"));
+            AdhanLog.add(this, "عرض الأذان: " + mode + (inUse ? " — الجوال مفتوح" : " — الجوال مقفول") + (full ? " — شاشة كاملة" : bar ? " — شريط علوي" : " — إشعار") + " — فوق التطبيقات: " + (ov ? "مسموح" : "غير مسموح"));
         } catch (Exception ignored) { }
         if ("always".equals(mode)) {
             try {
@@ -96,6 +99,15 @@ public class AdhanService extends Service {
         startFlipStop();
         play(file);
         return START_NOT_STICKY;
+    }
+
+    /** Screen on and unlocked: somebody is using the phone. */
+    private boolean inUse() {
+        try {
+            android.app.KeyguardManager km = (android.app.KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+            PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+            return pm != null && pm.isInteractive() && (km == null || !km.isKeyguardLocked());
+        } catch (Exception e) { return false; }
     }
 
     /** Turn the screen on for the adhan. */
@@ -202,6 +214,7 @@ public class AdhanService extends Service {
             AudioManager au = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             if (au != null && savedAlarmVol >= 0) { try { au.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarmVol, 0); } catch (Exception ignored) { } }
             running = false;
+            AdhanBanner.hide();
             sendBroadcast(new Intent(ACTION_DONE).setPackage(getPackageName()));
         }
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);

@@ -22,7 +22,6 @@ import android.widget.TextView;
 
 /** Full-screen adhan screen shown over the lock screen. */
 public class AdhanActivity extends Activity {
-    static volatile boolean showing;
     private final BroadcastReceiver done = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) { finish(); }
     };
@@ -31,7 +30,6 @@ public class AdhanActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        showing = true;
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true);
             setTurnScreenOn(true);
@@ -114,12 +112,6 @@ public class AdhanActivity extends Activity {
 
     private boolean preview = false;
 
-    @Override public void finish() {
-        if (!preview && !isFinishing()) BackupAlarm.hideClock(this);   // the clock app may be sitting right behind this screen
-        super.finish();
-    }
-    @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); if (!isFinishing()) BackupAlarm.forgetClock(); }
-
     /** Background presets for the adhan screen, or the user's own picture. */
     private void applyBackground(LinearLayout root, String theme) {
         android.graphics.drawable.Drawable base; int top, bottom; int patRes = R.drawable.adhan_pat_dark; int patAlpha = 255;
@@ -186,7 +178,6 @@ public class AdhanActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        showing = false;
         try { unregisterReceiver(done); } catch (Exception ignored) { }
         super.onDestroy();
     }
