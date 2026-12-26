@@ -1,5 +1,8 @@
 package com.zakkerni.app;
 
+import android.animation.AnimatorSet;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.KeyguardManager;
 import android.content.BroadcastReceiver;
@@ -58,32 +61,47 @@ public class AdhanActivity extends Activity {
         root.addView(word, new LinearLayout.LayoutParams(dp(200), dp(126)));
 
         TextView small = text("حان الآن موعد أذان", 19, false, orL);
-        small.setPadding(0, dp(30), 0, dp(8));
+        small.setPadding(0, dp(Math.round(24 * Math.min(1f, getResources().getConfiguration().screenHeightDp / 760f))), 0, dp(6));
         root.addView(small);
         String name = AdhanService.curName.isEmpty() || preview ? (preview ? "المغرب" : "الصلاة") : AdhanService.curName;
         root.addView(text(name, 52, true, or));
 
         String tm = preview ? WidgetRenderer.fmtTime(this, System.currentTimeMillis(), 1) : AdhanService.curTime;
-        TextView time = text(tm, 32, true, orL);
-        time.setPadding(dp(36), dp(8), dp(36), dp(8));
-        time.setBackground(frame(dp(26), frameFill, 0));
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        tl.topMargin = dp(18);
-        root.addView(time, tl);
-
+        // the time, the city and the weather share one circle with a glow that fades out around it
+        int hDp = Math.round(getResources().getDisplayMetrics().heightPixels / getResources().getDisplayMetrics().density);
+        float k = Math.max(.7f, Math.min(1f, hDp / 760f));
+        int glow = dp(Math.round(42 * k)), box = dp(Math.round(200 * k)) + glow * 2;
+        LinearLayout disc = new LinearLayout(this);
+        disc.setOrientation(LinearLayout.VERTICAL);
+        disc.setGravity(Gravity.CENTER);
+        disc.setBackground(new Disc(glow, light ? 0x4A1C78 : 0xF28A32, light));
+        TextView time = text(tm, 38, true, orL);
+        time.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 38 * k);
+        time.setMaxLines(1);
+        disc.addView(time);
         String city = AdhanScheduler.prefs(this).getString(AdhanScheduler.KEY_CITY, "");
         if (!city.isEmpty()) {
-            String wx = Weather.text(this);
-            TextView c = text(city + (wx.isEmpty() ? "" : "   " + wx), 19, false, orL);
-            c.setPadding(dp(22), dp(6), dp(22), dp(6));
-            c.setBackground(frame(dp(30), frameFill, 0));
-            android.graphics.drawable.Drawable pin = getDrawable(R.drawable.ic_pin_m);
-            if (pin != null) { pin.setTint(orL); c.setCompoundDrawablesRelativeWithIntrinsicBounds(pin, null, null, null); c.setCompoundDrawablePadding(dp(6)); }
+            TextView c = text(city, 18, true, orL);
+            c.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18 * k);
+            c.setMaxLines(1);
+            c.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            c.setMaxWidth(dp(Math.round(160 * k)));
             c.setGravity(Gravity.CENTER_VERTICAL);
+            android.graphics.drawable.Drawable pin = getDrawable(R.drawable.ic_pin_m);
+            if (pin != null) { pin = pin.mutate(); pin.setTint(orL); c.setCompoundDrawablesRelativeWithIntrinsicBounds(pin, null, null, null); c.setCompoundDrawablePadding(dp(4)); }
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            cl.topMargin = dp(18);
-            root.addView(c, cl);
+            cl.topMargin = dp(Math.round(10 * k));
+            disc.addView(c, cl);
+            String wx = Weather.text(this);
+            if (!wx.isEmpty()) {
+                TextView w = text(wx, 21, true, orL);
+                w.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21 * k);
+                LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                wl.topMargin = dp(Math.round(8 * k));
+                disc.addView(w, wl);
+            }
         }
+        root.addView(disc, new LinearLayout.LayoutParams(box, box));
 
         Button stop = new Button(this);
         stop.setText(L.t("إيقاف الأذان"));
@@ -93,13 +111,23 @@ public class AdhanActivity extends Activity {
         stop.setTextColor(orL);
         stop.setBackground(frame(dp(30), frameFill, 0));   // same soft panel as the time, no border
         stop.setStateListAnimator(null);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(240), dp(60));
-        lp.topMargin = dp(46);
-        root.addView(stop, lp);
+        // while the adhan plays the button beats, and a copy of its shape spreads and fades behind it
+        android.widget.FrameLayout stopBox = new android.widget.FrameLayout(this);
+        stopBox.setClipChildren(false);
+        root.setClipChildren(false);
+        android.view.View ring = new android.view.View(this);
+        ring.setBackground(frame(dp(30), Color.parseColor(light ? "#FFF1DC" : "#F28A32"), 0));
+        ring.setAlpha(0f);
+        stopBox.addView(ring, new android.widget.FrameLayout.LayoutParams(dp(240), dp(60), Gravity.CENTER));
+        stopBox.addView(stop, new android.widget.FrameLayout.LayoutParams(dp(240), dp(60), Gravity.CENTER));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(300), dp(84));
+        lp.topMargin = dp(Math.round(14 * k));
+        root.addView(stopBox, lp);
+        if (AdhanService.running || preview) beat = heartbeat(stop, ring);
         stop.setOnClickListener(v -> stopAdhan());
 
         TextView hint = text(preview ? "معاينة — اضغط للإغلاق" : "أو اضغط زر رفع/خفض الصوت", 14, false, Color.parseColor(light ? "#5A2690" : "#B4A6C6"));
-        hint.setPadding(0, dp(18), 0, 0);
+        hint.setPadding(0, dp(8), 0, 0);
         root.addView(hint);
 
         setContentView(root);
@@ -111,6 +139,42 @@ public class AdhanActivity extends Activity {
     }
 
     private boolean preview = false;
+    private AnimatorSet beat;
+
+    private static AnimatorSet heartbeat(android.view.View v, android.view.View ring) {
+        android.util.Property<android.view.View, Float> X = android.view.View.SCALE_X, Y = android.view.View.SCALE_Y;
+        ObjectAnimator[] a = {
+                ObjectAnimator.ofFloat(v, X, 1f, 1.075f, 1f, 1.045f, 1f, 1f, 1f), ObjectAnimator.ofFloat(v, Y, 1f, 1.075f, 1f, 1.045f, 1f, 1f, 1f),
+                ObjectAnimator.ofFloat(ring, X, 1f, 1.2f), ObjectAnimator.ofFloat(ring, Y, 1f, 1.38f),
+                ObjectAnimator.ofFloat(ring, android.view.View.ALPHA, .42f, 0f)};
+        for (ObjectAnimator x : a) { x.setDuration(1300); x.setRepeatCount(ValueAnimator.INFINITE); }
+        AnimatorSet set = new AnimatorSet();
+        set.playTogether(a);
+        set.start();
+        return set;
+    }
+
+    /** A soft filled circle with a glow that fades to nothing at the edge of the view. */
+    static class Disc extends android.graphics.drawable.Drawable {
+        private final int glow, rgb; private final boolean light;
+        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+        Disc(int glow, int rgb, boolean light) { this.glow = glow; this.rgb = rgb; this.light = light; }
+        private int a(int alpha) { return (alpha << 24) | rgb; }
+        @Override public void draw(android.graphics.Canvas c) {
+            android.graphics.Rect b = getBounds();
+            float cx = b.exactCenterX(), cy = b.exactCenterY(), out = Math.min(b.width(), b.height()) / 2f, in = out - glow, q = in / out, d = 1 - q;
+            p.setShader(new android.graphics.RadialGradient(cx, cy, out, new int[]{a(0), a(0), a(120), a(62), a(20), a(0)},
+                    new float[]{0f, q - .004f, q, q + d * .35f, q + d * .7f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+            c.drawCircle(cx, cy, out, p);
+            p.setShader(null);
+            p.setColor(light ? 0x59FFE2BA : 0xFF2B1F33);   // the panel under the text
+            c.drawCircle(cx, cy, in, p);
+            if (!light) { p.setColor(a(34)); c.drawCircle(cx, cy, in, p); }
+        }
+        @Override public void setAlpha(int x) { }
+        @Override public void setColorFilter(android.graphics.ColorFilter f) { }
+        @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
 
     /** Background presets for the adhan screen, or the user's own picture. */
     private void applyBackground(LinearLayout root, String theme) {
@@ -178,6 +242,7 @@ public class AdhanActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (beat != null) beat.cancel();
         try { unregisterReceiver(done); } catch (Exception ignored) { }
         super.onDestroy();
     }
