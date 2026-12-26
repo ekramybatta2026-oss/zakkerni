@@ -121,9 +121,10 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             case A_SHUFFLE_T: setShuffle(!shuffle); toast(shuffle ? "تشغيل عشوائي" : "التشغيل بالترتيب"); break;
             case A_REPEAT_C: repeat = (repeat + 1) % 3; toast(new String[]{"بدون تكرار", "تكرار القائمة", "تكرار المقطع الحالي"}[repeat]); changed(false); break;
             case A_SLEEP_C: {
-                int[] steps = {15, 30, 60, 0};
+                if (queue.length == 0) { toast("شغّل ملفًا أولًا"); break; }
+                int[] steps = {30, 60, 0};   // tap: 30 minutes, again: an hour, again: off
                 int curMin = sleepAt > 0 ? (int) ((sleepAt - System.currentTimeMillis() + 59_999) / 60_000) : 0;
-                int nextMin = 15;
+                int nextMin = sleepAt > 0 ? 0 : 30;
                 for (int k = 0; k < steps.length; k++) if (sleepAt > 0 && curMin <= steps[k]) { nextMin = steps[(k + 1) % steps.length]; break; }
                 setSleep(nextMin, false);
                 toast(nextMin > 0 ? WidgetRenderer.digits(this, "مؤقت النوم: " + nextMin + " دقيقة") : "تم إلغاء مؤقت النوم");
@@ -419,7 +420,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
                 artist = c.getString(1);
                 duration = c.getLong(2);
                 if (artist == null || artist.startsWith("<")) artist = "";
-                art = loadArt(this, id, c.getLong(3), 300);
+                art = loadArt(this, id, c.getLong(3), 600);
             }
         } catch (Exception ignored) { }
         if (art != null) {
@@ -432,8 +433,22 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
 
     static Bitmap loadArt(Context c, long id, long albumId, int px) {
         try {
-            if (Build.VERSION.SDK_INT >= 29)
-                return c.getContentResolver().loadThumbnail(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id), new Size(px, px), null);
+            if (Build.VERSION.SDK_INT >= 29) {
+                Uri t = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
+                try { return c.getContentResolver().loadThumbnail(t, new Size(px, px), null); }
+                catch (Exception e) {   // the system has no thumbnail: read the picture written inside the file
+                    android.media.MediaMetadataRetriever r = new android.media.MediaMetadataRetriever();
+                    try {
+                        r.setDataSource(c, t);
+                        byte[] b = r.getEmbeddedPicture();
+                        if (b == null) return null;
+                        BitmapFactory.Options o = new BitmapFactory.Options();
+                        o.inJustDecodeBounds = true; BitmapFactory.decodeByteArray(b, 0, b.length, o);
+                        o.inSampleSize = Math.max(1, Math.min(o.outWidth, o.outHeight) / px); o.inJustDecodeBounds = false;
+                        return BitmapFactory.decodeByteArray(b, 0, b.length, o);
+                    } finally { r.release(); }
+                }
+            }
             Uri u = ContentUris.withAppendedId(Uri.parse("content://media/external/audio/albumart"), albumId);
             return BitmapFactory.decodeStream(c.getContentResolver().openInputStream(u));
         } catch (Exception e) { return null; }

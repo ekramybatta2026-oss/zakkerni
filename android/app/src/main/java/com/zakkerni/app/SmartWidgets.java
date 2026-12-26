@@ -178,7 +178,7 @@ final class SmartWidgets {
         int px = k == WIDE ? 160 : 420;
         if (art != null) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(art, px, px, px * .16f));
         v.setViewVisibility(R.id.p_art, View.VISIBLE);
-        if (g.art) v.setInt(R.id.wscrim, "setImageAlpha", Math.round(2.55f * g.opacity * .62f));
+        if (g.art) v.setInt(R.id.wscrim, "setImageAlpha", Math.round(2.55f * g.opacity * (p != null && p.art != null ? .46f : .62f)));
         int sub = g.art ? 0xDDF1E8F8 : sub(g);
         size(v, R.id.p_title, 15.5f * s); size(v, R.id.p_artist, 12.5f * s);
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
