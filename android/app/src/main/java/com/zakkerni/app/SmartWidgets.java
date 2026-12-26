@@ -96,7 +96,7 @@ final class SmartWidgets {
         String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, ""), wx = Weather.text(c);
         if (k == ROW) { v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); }
         else {
-            text(v, R.id.w_city, place ? "📍 " + city : k == TALL && !wx.isEmpty() ? city + "   " + wx : city, place ? main : sub, 0);
+            text(v, R.id.w_city, place ? "📍 " + city : k == TALL && !wx.isEmpty() ? city + "   \u2066" + wx + "\u2069" : city, place ? main : sub, 0);
             v.setViewVisibility(R.id.w_city, g.city && !city.isEmpty() ? View.VISIBLE : View.GONE);
         }
         if (list) {
@@ -206,7 +206,7 @@ final class SmartWidgets {
 
     private static String greg(Context c, String f) { return WidgetRenderer.digits(c, new java.text.SimpleDateFormat(f, new Locale("ar")).format(new Date())); }
 
-    private static String deg(Context c, float t) { return WidgetRenderer.digits(c, Math.round(t) + "°"); }
+    private static String deg(Context c, float t) { return "\u2066" + WidgetRenderer.digits(c, Math.round(t) + "°") + "\u2069"; }   // kept left-to-right inside Arabic text
 
     private static void go(Context c, RemoteViews v, int id, String page) {
         int code = "clock".equals(page) ? 200 : "weather".equals(page) ? 201 : "calendar".equals(page) ? 202 : 203;

@@ -7,6 +7,7 @@ public class ShotTest {
     void times(long shift) throws Exception { JSONArray a = new JSONArray(); String[] n = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"}; long base = System.currentTimeMillis() - shift; long[] off = {0, 400, 575, 700, 790};
         for (int d = -1; d < 3; d++) for (int i = 0; i < 5; i++) a.put(new JSONObject().put("n", n[i]).put("t", base + d * 86400_000L + off[i] * 60000L));
         AdhanScheduler.prefs(c).edit().putString(AdhanScheduler.KEY, a.toString()).putString("city", "الرياض").putString("dig", "en").putString("tz", "Asia/Riyadh").commit(); }
+    String js(MainActivity a, String x) throws Exception { java.util.concurrent.CompletableFuture<String> f = new java.util.concurrent.CompletableFuture<>(); in.runOnMainSync(() -> a.webView().evaluateJavascript(x, f::complete)); return f.get(20, java.util.concurrent.TimeUnit.SECONDS); }
     @Test public void shots() throws Exception {
         L.init(c); TimeZone.setDefault(TimeZone.getTimeZone("Asia/Riyadh")); long now = System.currentTimeMillis();
         Weather.prefs(c).edit().putFloat("temp", 18).putInt("code", 3).putBoolean("day", true).putFloat("max", 23).putFloat("min", 10).putLong("ts", now).commit();
@@ -23,15 +24,14 @@ public class ShotTest {
                 in.runOnMainSync(() -> { vv[0].draw(new Canvas(b)); ((ViewGroup) vv[0].getParent()).removeView(vv[0]); });
                 save(b, "w" + (t + since * 2) + "_" + q + "_" + st);
             } }
-        PrintWriter log = new PrintWriter(new File(c.getExternalFilesDir(null), "geo.txt"));
-        try { android.location.Geocoder g = new android.location.Geocoder(c, new Locale("ar")); log.println("present " + android.location.Geocoder.isPresent());
-            for (String q : new String[]{"مسجد", "جامع", "mosque"}) { try { List<android.location.Address> l = g.getFromLocationName(q, 20, 24.61, 46.55, 24.65, 46.59); log.println(q + " " + l.size()); for (android.location.Address a : l) log.println("  " + a.getFeatureName() + " | " + a.getLatitude() + "," + a.getLongitude() + " | " + a.getAddressLine(0)); } catch (Exception e) { log.println(q + " " + e); } }
-            for (double[] d : new double[][]{{24.6399609, 46.5554822}, {24.6466449, 46.5634639}, {24.6320253, 46.5493038}}) { try { for (android.location.Address a : g.getFromLocation(d[0], d[1], 5)) log.println("rev " + a.getFeatureName() + " | " + a.getThoroughfare() + " | " + a.getSubLocality() + " | " + a.getAddressLine(0)); } catch (Exception e) { log.println("rev " + e); } }
-        } catch (Throwable e) { log.println(e); } log.close();
-        final android.webkit.WebView[] wv = new android.webkit.WebView[1];
-        in.runOnMainSync(() -> { android.webkit.WebView w = new android.webkit.WebView(act); w.getSettings().setJavaScriptEnabled(true); w.getSettings().setDomStorageEnabled(true); wv[0] = w; act.setContentView(w);
-            w.loadDataWithBaseURL("https://appassets.androidplatform.net/", "<body style='margin:0'><iframe style='border:0;width:100vw;height:95vh' src='https://maps.google.com/maps?q=" + android.net.Uri.encode("مسجد") + "&sll=24.629,46.571&ll=24.629,46.571&z=15&hl=ar&output=embed'></iframe>", "text/html", "utf-8", null); });
-        Thread.sleep(14000); save(in.getUiAutomation().takeScreenshot(), "embed");
+        PrintWriter log = new PrintWriter(new File(c.getExternalFilesDir(null), "loc.txt"));
+        final MainActivity a = (MainActivity) in.startActivitySync(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        Thread.sleep(9000); js(a, "zGo('mosques')"); Thread.sleep(16000); save(in.getUiAutomation().takeScreenshot(), "p_map");
+        js(a, "document.querySelector('[data-mt=list]').click()"); Thread.sleep(16000); save(in.getUiAutomation().takeScreenshot(), "p_list");
+        log.println(js(a, "[...document.querySelectorAll('.minfo b')].map(b=>b.textContent).join(' | ')"));
+        js(a, "document.querySelector('.mgo').click()"); Thread.sleep(8000); save(in.getUiAutomation().takeScreenshot(), "p_nav");
+        android.os.ParcelFileDescriptor d = in.getUiAutomation().executeShellCommand("dumpsys activity activities"); BufferedReader r = new BufferedReader(new InputStreamReader(new android.os.ParcelFileDescriptor.AutoCloseInputStream(d))); String l; while ((l = r.readLine()) != null) if (l.contains("ResumedActivity") || l.contains("dat=google.navigation")) log.println(l.trim());
+        log.close();
         in.runOnMainSync(act::finish);
     }
 }

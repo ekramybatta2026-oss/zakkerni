@@ -220,6 +220,44 @@ public class Bridge {
     @JavascriptInterface
     public void preciseLocation() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::preciseLocate); }
 
+    /** Straight into the Google Maps app (no browser in between): route to a point, or a search around one. */
+    @JavascriptInterface
+    public boolean openMaps(String uri, String web) {
+        if (uri == null || !(uri.startsWith("google.navigation:") || uri.startsWith("geo:"))) return false;
+        Context a = MainActivity.current != null ? MainActivity.current : ctx;
+        try { a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(uri)).setPackage("com.google.android.apps.maps").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Exception ignored) { }
+        try { if (web != null && web.startsWith("https://www.google.com/maps/")) { a.startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(web)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } } catch (Exception ignored) { }
+        return false;
+    }
+
+    /** Street of each point [[lat,lng],…]; answers window.onStreets(index, name) one by one. */
+    @JavascriptInterface
+    public void streetNames(String json, String run) {
+        final String tag = run == null ? "0" : run.replaceAll("[^0-9]", "");
+        new Thread(() -> {
+            try {
+                if (!android.location.Geocoder.isPresent()) return;
+                android.location.Geocoder g = new android.location.Geocoder(ctx, new java.util.Locale(L.en() ? "en" : "ar"));
+                org.json.JSONArray p = new org.json.JSONArray(json);
+                for (int i = 0; i < Math.min(25, p.length()); i++) {
+                    String n = "";
+                    java.util.List<android.location.Address> l = g.getFromLocation(p.getJSONArray(i).getDouble(0), p.getJSONArray(i).getDouble(1), 5);
+                    if (l != null) for (android.location.Address x : l) {
+                        String t = x.getThoroughfare();
+                        if (t == null || t.isEmpty()) continue;
+                        if (n.isEmpty()) n = t;
+                        if (L.en() || t.matches(".*[\\u0621-\\u064a].*")) { n = t; break; }
+                    }
+                    if (n.isEmpty()) continue;
+                    final String js = "window.onStreet && window.onStreet(" + tag + "," + i + "," + org.json.JSONObject.quote(n) + ")";
+                    final MainActivity m = MainActivity.current;
+                    if (m == null) return;
+                    m.runOnUiThread(() -> { if (m.webView() != null) m.webView().evaluateJavascript(js, null); });
+                }
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
     @JavascriptInterface
     public void requestLocation() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::nativeLocate); }
 
