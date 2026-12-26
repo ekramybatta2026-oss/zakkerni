@@ -72,8 +72,8 @@ final class ZikrReminder {
         long late = System.currentTimeMillis() - i.getLongExtra("at", System.currentTimeMillis());
         AdhanScheduler.prefs(c).edit().remove("azkar_later").remove("azkar_later_k").apply();
         if (k != null && !k.isEmpty()) {
-            AdhanLog.add(c, "وصل تذكير أذكار " + word(k) + (late > 60_000 ? " متأخرًا " + (late / 60_000) + " دقيقة" : " في موعده"));
-            if (late < 90 * 60_000L) show(c, k);   // still worth saying an hour late, unlike an adhan
+            AdhanLog.add(c, "وصل تذكير " + ("suhoor".equals(k) ? "السحور" : "أذكار " + word(k)) + (late > 60_000 ? " متأخرًا " + (late / 60_000) + " دقيقة" : " في موعده"));
+            if (late < ("suhoor".equals(k) ? 15 : 90) * 60_000L) show(c, k);   // still worth saying an hour late, unlike an adhan
         }
         arm(c);
     }
@@ -97,21 +97,22 @@ final class ZikrReminder {
             ch.enableVibration(true);
             nm.createNotificationChannel(ch);
         }
-        int n = "morning".equals(k) ? 1 : "evening".equals(k) ? 2 : 3;
-        PendingIntent open = PendingIntent.getActivity(c, 60 + n, new Intent(c, MainActivity.class).setData(Uri.parse("zakkerni://open/" + k)).putExtra("go", k)
+        boolean suhoor = "suhoor".equals(k);   // Ramadan: some minutes before Fajr
+        int n = "morning".equals(k) ? 1 : "evening".equals(k) ? 2 : suhoor ? 4 : 3;
+        PendingIntent open = PendingIntent.getActivity(c, 60 + n, new Intent(c, MainActivity.class).setData(Uri.parse("zakkerni://open/" + k)).putExtra("go", suhoor ? "ramadan" : k)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent later = PendingIntent.getBroadcast(c, 70 + n, new Intent(c, AdhanReceiver.class).setAction(ACTION_LATER).setData(Uri.parse("zakkerni://later/" + k)).putExtra("k", k),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL)
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
-                .setContentTitle(L.t("وقت أذكار " + word(k)))
-                .setContentText(L.t("اضغط لتبدأ القراءة"))
+                .setContentTitle(L.t(suhoor ? "وقت السحور" : "وقت أذكار " + word(k)))
+                .setContentText(L.t(suhoor ? "اقترب أذان الفجر" : "اضغط لتبدأ القراءة"))
                 .setContentIntent(open).setAutoCancel(true)
-                .setTimeoutAfter(4 * 3_600_000L)
+                .setTimeoutAfter(suhoor ? 3_600_000L : 4 * 3_600_000L)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
-                .setCategory(Notification.CATEGORY_REMINDER)
-                .addAction(new Notification.Action.Builder(null, L.t("ابدأ"), open).build())
+                .setCategory(Notification.CATEGORY_REMINDER);
+        if (!suhoor) b.addAction(new Notification.Action.Builder(null, L.t("ابدأ"), open).build())
                 .addAction(new Notification.Action.Builder(null, L.t("بعد ساعة"), later).build());
         AdhanScheduler.prefs(c).edit().putString("azkar_shown", k).apply();
         try { nm.notify(ID, b.build()); } catch (SecurityException ignored) { }

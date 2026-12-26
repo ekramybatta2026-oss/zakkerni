@@ -539,6 +539,6 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     static boolean goOk(String g) {
-        return g != null && java.util.Arrays.asList("morning", "evening", "sleep", "after", "adhan", "player", "clock", "weather", "alarm", "timer", "stopwatch", "calendar").contains(g);
+        return g != null && java.util.Arrays.asList("morning", "evening", "sleep", "after", "adhan", "player", "clock", "weather", "alarm", "timer", "stopwatch", "calendar", "ramadan").contains(g);
     }
 }
