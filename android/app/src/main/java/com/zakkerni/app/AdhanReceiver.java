@@ -13,6 +13,8 @@ public class AdhanReceiver extends BroadcastReceiver {
             WidgetRenderer.updateAll(c);
             return;
         }
+        if (ZikrReminder.ACTION.equals(action)) { ZikrReminder.onAlarm(c, intent); return; }
+        if (ZikrReminder.ACTION_LATER.equals(action)) { ZikrReminder.later(c, intent); return; }
         if (AdhanScheduler.ACTION_SILENCE.equals(action)) {
             AdhanScheduler.applySilence(c);
             return;
@@ -57,6 +59,7 @@ public class AdhanReceiver extends BroadcastReceiver {
         }
         // after any event, boot, time change or update: refresh notification/widget, arm the next event
         AdhanScheduler.scheduleNext(c);
+        ZikrReminder.arm(c);
         KeepAliveService.sync(c);
         AdhanScheduler.updatePinned(c);
     }
