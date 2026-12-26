@@ -69,6 +69,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == TrackOps.REQ) { TrackOps.result(this, res == RESULT_OK); return; }
         if (req == REQ_PHOTO) {
             java.util.List<android.net.Uri> u = res == RESULT_OK ? PhotoPickActivity.uris(data) : new java.util.ArrayList<>();
             if (!u.isEmpty() && photoFor != 0) {
@@ -345,6 +346,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     void requestAudio() {
         requestPermissions(new String[]{Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE}, REQ_AUDIO);
     }
+
+    void js(String code) { if (web != null) web.evaluateJavascript(code, null); }
 
     void pushPlayer(String json) {
         if (web != null) web.evaluateJavascript("window.onPlayer && window.onPlayer(" + json + ")", null);

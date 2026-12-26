@@ -185,6 +185,35 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         load(true);
     }
 
+    /** Puts a file right after the one that is playing. */
+    void playNext(long id) {
+        if (queue.length == 0) { setQueue(new long[]{id}, 0); return; }
+        queue = java.util.Arrays.copyOf(queue, queue.length + 1);
+        queue[queue.length - 1] = id;
+        order.add(Math.min(idx + 1, order.size()), queue.length - 1);
+        changed(false);
+    }
+
+    /** The file was deleted: take it out of the queue; if it was the current one, go on to the next. */
+    void drop(long id) {
+        if (queue.length == 0) return;
+        boolean cur = id == curId, was = isPlaying();
+        List<Integer> keep = new ArrayList<>();
+        int at = 0;
+        for (int k = 0; k < order.size(); k++) {
+            if (queue[order.get(k)] == id) continue;
+            if (k < idx) at++;
+            keep.add(order.get(k));
+        }
+        if (keep.size() == order.size()) return;
+        if (keep.isEmpty()) { curId = -1; title = ""; artist = ""; stopAll(); changed(false); return; }
+        order = keep;
+        idx = Math.min(at, order.size() - 1);
+        if (cur) { pendingSeek = 0; load(was); } else changed(false);
+    }
+
+    void renamed(long id) { if (id == curId) { readMeta(id); changed(true); } }
+
     /* ---------- playback ---------- */
     private void load(boolean play) {
         if (queue.length == 0 || order.isEmpty()) return;
@@ -390,7 +419,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
                 new String[]{MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.ALBUM_ID},
                 MediaStore.Audio.Media._ID + "=?", new String[]{String.valueOf(id)}, null)) {
             if (c != null && c.moveToFirst()) {
-                title = c.getString(0);
+                title = TrackOps.name(this, id, c.getString(0));
                 artist = c.getString(1);
                 duration = c.getLong(2);
                 if (artist == null || artist.startsWith("<")) artist = "";

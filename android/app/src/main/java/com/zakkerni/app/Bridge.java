@@ -471,7 +471,7 @@ public class Bridge {
                 "duration >= 3000", null, "title COLLATE NOCASE")) {
             while (c != null && c.moveToNext()) {
                 org.json.JSONObject o = new org.json.JSONObject();
-                o.put("i", c.getLong(0)); o.put("t", c.getString(1)); o.put("a", c.getString(2)); o.put("al", c.getString(3)); o.put("d", c.getLong(4));
+                o.put("i", c.getLong(0)); o.put("t", TrackOps.name(ctx, c.getLong(0), c.getString(1))); o.put("a", c.getString(2)); o.put("al", c.getString(3)); o.put("d", c.getLong(4));
                 String f = c.getString(5);
                 if (f != null && Build.VERSION.SDK_INT < 29) { int s = f.lastIndexOf('/'); f = s > 0 ? f.substring(0, s) : f; int t = f.lastIndexOf('/'); f = t >= 0 ? f.substring(t + 1) : f; }
                 else if (f != null) { f = f.replaceAll("/+$", ""); int t = f.lastIndexOf('/'); f = t >= 0 ? f.substring(t + 1) : f; }
@@ -489,6 +489,23 @@ public class Bridge {
         try { for (int k = 0; k < parts.length; k++) ids[k] = Long.parseLong(parts[k].trim()); } catch (Exception e) { return; }
         send(new Intent(ctx, PlayerService.class).setAction(PlayerService.A_QUEUE).putExtra("ids", ids).putExtra("start", start));
     }
+
+    /** long-press menu of a file; k: rename | delete | restore | share | next. Answers through window.onTrackOp(k, id, status) */
+    @JavascriptInterface
+    public void trackOp(String k, String id, String arg) {
+        MainActivity a = MainActivity.current;
+        final long i;
+        try { i = Long.parseLong(id); } catch (Exception e) { return; }
+        if (a == null) return;
+        a.runOnUiThread(() -> {
+            if ("share".equals(k)) TrackOps.share(a, i);
+            else if ("next".equals(k)) { if (PlayerService.inst != null) PlayerService.inst.playNext(i); }
+            else TrackOps.start(a, k, i, arg);
+        });
+    }
+
+    @JavascriptInterface
+    public String trackInfo(String id) { try { return TrackOps.info(ctx, Long.parseLong(id)); } catch (Exception e) { return "{}"; } }
 
     /** cmd: toggle|play|pause|next|prev|stop|seek|shuffle|repeat|speed|sleep|eq|jump */
     @JavascriptInterface
