@@ -202,7 +202,7 @@ final class ClockWidgets {
         }
         if (tier >= 3) {
             String[] dk = {"سبحان الله وبحمده، سبحان الله العظيم", "لا إله إلا الله وحده لا شريك له", "أستغفر الله العظيم وأتوب إليه", "اللهم صلِّ وسلِّم على نبينا محمد", "لا حول ولا قوة إلا بالله", "حسبي الله لا إله إلا هو عليه توكلت"};
-            txt(v, R.id.k_dhikr, (asrDone(pa, now) ? "🌙 وقت أذكار المساء\n" : now.get(Calendar.HOUR_OF_DAY) < 10 ? "☀️ وقت أذكار الصباح\n" : "") + dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
+            txt(v, R.id.k_dhikr, due(pa) + dk[now.get(Calendar.DAY_OF_YEAR) % dk.length], hi, 12.5f * f);
             txt(v, R.id.k_greg, WidgetRenderer.digits(c, new java.text.SimpleDateFormat("d MMMM yyyy", new java.util.Locale("ar")).format(new java.util.Date())), main, 11.5f * f);
         }
         v.setOnClickPendingIntent(R.id.widget_root, open(c, "clock", 99));
@@ -272,17 +272,22 @@ final class ClockWidgets {
         return PendingIntent.getBroadcast(c, 600 + (wid % 1000) * 4 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Evening adhkar are due once the Asr prayer is over: 30 minutes after its adhan. */
-    private static boolean asrDone(JSONArray pa, Calendar now) {
-        Calendar d = Calendar.getInstance();
+    /** Which adhkar are due now, same rule as the app: 30 min after Fajr / Asr, two hours after Isha. */
+    private static String due(JSONArray pa) {
+        long now = System.currentTimeMillis(), at = 0; String last = "";
         for (int i = 0; pa != null && i < pa.length(); i++) {
             JSONObject o = pa.optJSONObject(i);
-            if (o == null) continue;
-            String n = o.optString("n");
-            if (!n.contains("عصر") && !n.contains("Asr")) continue;
-            d.setTimeInMillis(o.optLong("t"));
-            if (d.get(Calendar.DAY_OF_YEAR) == now.get(Calendar.DAY_OF_YEAR)) return now.getTimeInMillis() >= o.optLong("t") + 30 * 60000L;
+            if (o == null || o.optLong("t") > now || o.optLong("t") < at) continue;
+            at = o.optLong("t"); last = o.optString("n");
         }
-        return now.get(Calendar.HOUR_OF_DAY) >= 16;
+        long gone = now - at, m = 60000L;
+        if (at > 0 && gone < 14 * 60 * m) {
+            if (last.contains("فجر") || last.contains("Fajr")) return gone >= 30 * m ? "☀️ وقت أذكار الصباح\n" : "";
+            if (last.contains("عصر") || last.contains("Asr") ) return gone >= 30 * m ? "🌙 وقت أذكار المساء\n" : "";
+            if (last.contains("مغرب") || last.contains("Maghrib")) return "🌙 وقت أذكار المساء\n";
+            if (last.contains("عشاء") || last.contains("Isha")) return gone >= 120 * m ? "🌙 وقت أذكار النوم\n" : "";
+        }
+        // past midnight the list may start at today's Fajr, without last night's Isha
+        return at == 0 && Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 4 ? "🌙 وقت أذكار النوم\n" : "";
     }
 }
