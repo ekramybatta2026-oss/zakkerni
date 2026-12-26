@@ -11,8 +11,8 @@ public class PlayerWidget extends PrayerWidget {
     static void update(Context c) {
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
-            Class<?>[] cls = {PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class};
-            int[] types = {WidgetRenderer.T_PLAYER, WidgetRenderer.T_PLAYER_S, WidgetRenderer.T_PLAYER_L};
+            Class<?>[] cls = {PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, SmartPlayer.class};
+            int[] types = {WidgetRenderer.T_PLAYER, WidgetRenderer.T_PLAYER_S, WidgetRenderer.T_PLAYER_L, WidgetRenderer.T_SPLAY};
             for (int k = 0; k < cls.length; k++) {
                 int[] ids = m.getAppWidgetIds(new ComponentName(c, cls[k]));
                 if (ids == null) continue;

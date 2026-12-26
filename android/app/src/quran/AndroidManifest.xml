@@ -21,6 +21,9 @@
         <activity android:name=".AdhanActivity" tools:node="remove" />
         <activity android:name=".WidgetConfigActivity" tools:node="remove" />
         <receiver android:name=".WidgetStack" tools:node="remove" />
+        <receiver android:name=".SmartClock" tools:node="remove" />
+        <receiver android:name=".SmartPrayer" tools:node="remove" />
+        <receiver android:name=".SmartPlayer" tools:node="remove" />
         <service android:name=".StackService" tools:node="remove" />
         <receiver android:name=".WidgetNext" tools:node="remove" />
         <receiver android:name=".WidgetDay" tools:node="remove" />

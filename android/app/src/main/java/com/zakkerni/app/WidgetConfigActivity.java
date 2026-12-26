@@ -70,7 +70,8 @@ public class WidgetConfigActivity extends Activity {
         preview = new FrameLayout(this);
         int[] ph = {150, 120, 170, 300, 86, 160, 180};
         int[] pw = {170, -1, -1, 190, -1, 160, -1};
-        FrameLayout.LayoutParams plp = new FrameLayout.LayoutParams(pw[type] < 0 ? -1 : dp(pw[type]), dp(ph[type]), Gravity.CENTER);
+        FrameLayout.LayoutParams plp = type < ph.length ? new FrameLayout.LayoutParams(pw[type] < 0 ? -1 : dp(pw[type]), dp(ph[type]), Gravity.CENTER)
+                : new FrameLayout.LayoutParams(dp(cfg.wdp > 0 ? Math.min(cfg.wdp, 300) : 170), dp(cfg.hdp > 0 ? Math.min(SmartWidgets.height(cfg), 380) : 160), Gravity.CENTER);
         wall.addView(preview, plp);
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2);
         wl.topMargin = dp(14);
@@ -101,14 +102,14 @@ public class WidgetConfigActivity extends Activity {
         box.addView(segment(new String[]{"حادة", "مستديرة", "دائرية"}, cfg.radius, i -> cfg.radius = i, false));
         box.addView(head("لون النص"));
         box.addView(segment(new String[]{"تلقائي", "أبيض", "داكن"}, cfg.text, i -> cfg.text = i, false));
-        if (type < WidgetRenderer.T_PLAYER || type == WidgetRenderer.T_ALARM || type == WidgetRenderer.T_CLOCK) {
+        if (type < WidgetRenderer.T_PLAYER || type == WidgetRenderer.T_ALARM || type == WidgetRenderer.T_CLOCK || type == WidgetRenderer.T_SCLOCK || type == WidgetRenderer.T_SPRAY) {
             box.addView(head("صيغة الوقت"));
             box.addView(segment(new String[]{digits("05:19"), digits("5:19 ص"), digits("17:19")}, cfg.fmt, i -> cfg.fmt = i, false));
         }
         box.addView(head("حجم الخط"));
         box.addView(segment(new String[]{"صغير", "عادي", "كبير"}, cfg.font, i -> cfg.font = i, false));
 
-        if (type >= WidgetRenderer.T_PLAYER && type <= WidgetRenderer.T_PLAYER_L) {
+        if (type >= WidgetRenderer.T_PLAYER && type <= WidgetRenderer.T_PLAYER_L || type == WidgetRenderer.T_SPLAY) {
             LinearLayout box3 = section(col);
             box3.addView(toggle("صورة الملف الصوتي كخلفية (والأرابيسك إن لم توجد صورة)", cfg.art, v -> cfg.art = v));
         } else if (type < WidgetRenderer.T_PLAYER) {
