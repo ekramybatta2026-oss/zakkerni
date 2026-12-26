@@ -1840,7 +1840,7 @@ function navDrag(step) {
   const finish = () => {
     const ok = over; live.forEach(x => x.cancel());
     if (ok) {
-      goSoft = false; goHush(); try { history.pushState({ view: to }, '', '#' + to); } catch (e) {}
+      goSoft = false; goHush(); histTo(from, to);
       vtNow = t; vtEnd(t, run(p, 1, 160 + 200 * (1 - p))[1]); hold.cancel(); tabBusy = false; if (CKS.includes(from) && CKS.includes(to)) ckPlay();
     } else {
       const an = run(p, 0, 140 + 160 * p);
@@ -1881,7 +1881,14 @@ function go(view, push = true) {
     goRender(view);
     window.scrollTo({ top: 0 });
   }
-  if (push) { try { history.pushState({ view }, '', '#' + (view === 'settings' ? 'prefs' : view)); } catch (e) {} }
+  if (!MENU.includes(view)) viaTools = false;
+  if (push) histTo(prev, view);
+}
+/* moving between the tools of the menu keeps one step in the history, so one "back" always returns to the menu */
+let viaTools = false;   // the open tool was picked from the tools menu
+function histTo(prev, view) {
+  const same = viaTools && MENU.includes(prev) && MENU.includes(view);
+  try { history[same ? 'replaceState' : 'pushState']({ view }, '', '#' + (view === 'settings' ? 'prefs' : view)); } catch (e) {}
 }
 document.querySelectorAll('#nav button').forEach(b => b.onclick = () => navTo(b.dataset.go));
 $('#gearBtn').onclick = () => navTo('settings');
@@ -1899,7 +1906,11 @@ window.zBack = () => {
   if (current === 'adhan' && $('#v-adhan').classList.contains('more')) { adMore(false); return true; }
   return false;
 };
-window.addEventListener('popstate', (e) => navTo((e.state && e.state.view) || 'home', false));
+window.addEventListener('popstate', (e) => {
+  const to = (e.state && e.state.view) || 'home';
+  if (viaTools && MENU.includes(current) && to === 'home') { clearTimeout(navHold); vtPend = null; go('home', false); toolsSheet(); return; }
+  navTo(to, false);
+});
 
 /* shrink text until it fits on one line; wrap if it still can't */
 function fitLine(el, min) {
@@ -3028,7 +3039,7 @@ function holdRows(el, L) {
 function toolsSheet() {   // the tools under one icon of the home page
   const T = [['weather', 'الطقس', 'sun'], ['calendar', 'التقويم', 'cal'], ['clock', 'الساعة', 'clock'], ['alarm', 'المنبه', 'alarm'], ['timer', 'المؤقت', 'hourglass'], ['stopwatch', 'الإيقاف', 'stopwatch'], ['favs', 'المفضلة', 'heart']];
   const sh = bottomSheet(`<div class="tr-h"><b>أدوات</b></div><div class="tr-g tl-g">${T.map(([k, l, i]) => `<button data-tl="${k}"><span class="ti">${ico(i)}</span><b>${l}</b></button>`).join('')}</div>`);
-  sh.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { sh.classList.remove('show'); navTo(b.dataset.tl); });
+  sh.querySelectorAll('[data-tl]').forEach(b => b.onclick = () => { sh.classList.remove('show'); viaTools = true; navTo(b.dataset.tl); });
 }
 function bottomSheet(html) {
   let sh = document.getElementById('zSheet');
