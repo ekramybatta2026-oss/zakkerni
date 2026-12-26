@@ -1,17 +1,28 @@
 package com.zakkerni.app;
-import android.app.*; import android.content.*; import android.graphics.*; import android.webkit.*;
-import androidx.test.platform.app.InstrumentationRegistry; import org.junit.Test; import java.io.*; import java.util.concurrent.*;
+import android.app.*; import android.content.*; import android.graphics.*; import android.view.*; import android.widget.*;
+import androidx.test.platform.app.InstrumentationRegistry; import org.json.*; import org.junit.Test; import java.io.*; import java.util.*;
 public class ShotTest {
-    final Instrumentation in = InstrumentationRegistry.getInstrumentation(); final Context c = in.getTargetContext(); PrintWriter log;
-    void shot(String n) throws Exception { try (OutputStream o = new FileOutputStream(new File(c.getExternalFilesDir(null), n + ".png"))) { in.getUiAutomation().takeScreenshot().compress(Bitmap.CompressFormat.PNG, 100, o); } }
-    String js(MainActivity a, String s) throws Exception { CompletableFuture<String> f = new CompletableFuture<>(); in.runOnMainSync(() -> a.web.evaluateJavascript(s, f::complete)); return f.get(20, TimeUnit.SECONDS); }
+    final Instrumentation in = InstrumentationRegistry.getInstrumentation(); final Context c = in.getTargetContext();
+    void save(Bitmap b, String n) throws Exception { try (OutputStream o = new FileOutputStream(new File(c.getExternalFilesDir(null), n + ".png"))) { b.compress(Bitmap.CompressFormat.PNG, 100, o); } }
+    void times(long shift) throws Exception { JSONArray a = new JSONArray(); String[] n = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"}; long base = System.currentTimeMillis() - shift; long[] off = {0, 400, 575, 700, 790};
+        for (int d = -1; d < 3; d++) for (int i = 0; i < 5; i++) a.put(new JSONObject().put("n", n[i]).put("t", base + d * 86400_000L + off[i] * 60000L));
+        AdhanScheduler.prefs(c).edit().putString(AdhanScheduler.KEY, a.toString()).putString("city", "الرياض").putString("dig", "en").putString("tz", "Asia/Riyadh").commit(); }
     @Test public void shots() throws Exception {
-        log = new PrintWriter(new File(c.getExternalFilesDir(null), "loc.txt"));
-        MainActivity a = (MainActivity) in.startActivitySync(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        Thread.sleep(9000);
-        js(a, "(()=>{for(const k in localStorage){}})()"); js(a, "zGo('mosques')");
-        for (int i = 0; i < 5; i++) { Thread.sleep(4000); log.println(i * 4 + "s " + js(a, "[document.querySelector('#mWhere').textContent, decodeURIComponent(document.querySelector('#mMap').href), document.querySelectorAll('.mrow').length, [...document.querySelectorAll('.mrow')].slice(0,3).map(r=>r.innerText.replace(/\\n/g,' ')+' '+r.querySelector('a').href)].join(' | ')")); log.flush(); }
-        shot("mosques");
-        js(a, "document.querySelector('#mMap').click()"); Thread.sleep(6000); shot("maps_app"); log.close();
+        L.init(c); TimeZone.setDefault(TimeZone.getTimeZone("Asia/Riyadh")); long now = System.currentTimeMillis();
+        Weather.prefs(c).edit().putFloat("temp", 18).putInt("code", 3).putBoolean("day", true).putFloat("max", 23).putFloat("min", 10).putLong("ts", now).commit();
+        final Activity act = in.startActivitySync(new Intent(c, AdhanActivity.class).putExtra("preview", true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        Thread.sleep(1500); final float den = c.getResources().getDisplayMetrics().density;
+        int[][] sizes = {{140, 135, 167, 181}, {140, 130, 140, 130}, {300, 140, 340, 181}, {140, 330, 167, 360}, {150, 340, 167, 265}, {330, 330, 340, 360}, {300, 140, 300, 140}};
+        for (int since = 0; since < 2; since++) { times(since == 1 ? 802 * 60000L : 660 * 60000L);
+            for (int t = 13 + since; t <= 14; t++) for (int q = 0; q < sizes.length; q++) for (int st : q == 0 ? new int[]{9, 4} : new int[]{9}) {
+                final int[] z = sizes[q]; final WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = st; g.wdp = z[0]; g.hdp = z[1];
+                final int ty = t; final View[] vv = new View[1]; final Throwable[] er = new Throwable[1]; final int w = Math.round(z[2] * den), h = Math.round(z[3] * den);
+                in.runOnMainSync(() -> { try { FrameLayout f = new FrameLayout(act); f.addView(WidgetRenderer.build(c, ty, g).apply(act.getApplicationContext(), f)); f.setBackgroundColor(0xFF8899AA); ((ViewGroup) act.findViewById(android.R.id.content)).addView(f, new FrameLayout.LayoutParams(w, h)); vv[0] = f; } catch (Throwable e) { er[0] = e; } });
+                if (er[0] != null) throw new RuntimeException(er[0]);
+                Thread.sleep(1400); final Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                in.runOnMainSync(() -> { vv[0].draw(new Canvas(b)); ((ViewGroup) vv[0].getParent()).removeView(vv[0]); });
+                save(b, "w" + (t + since * 2) + "_" + q + "_" + st);
+            } }
+        in.runOnMainSync(act::finish);
     }
 }

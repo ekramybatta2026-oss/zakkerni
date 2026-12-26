@@ -42,7 +42,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     private long lastHeadingPush = 0;
     private final float[] rot = new float[9], ori = new float[3], remapped = new float[9];
     private FrameLayout root;
-    WebView web;
+    private WebView web;
     WebView webView() { return web; }
 
     static final int REQ_ADHAN_BG = 7701;

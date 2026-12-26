@@ -20,25 +20,11 @@
     <application>
         <activity android:name=".AdhanActivity" tools:node="remove" />
         <activity android:name=".WidgetConfigActivity" tools:node="remove" />
-        <receiver android:name=".WidgetStack" tools:node="remove" />
         <receiver android:name=".SmartClock" tools:node="remove" />
         <receiver android:name=".SmartPrayer" tools:node="remove" />
         <receiver android:name=".SmartPlayer" tools:node="remove" />
         <service android:name=".StackService" tools:node="remove" />
-        <receiver android:name=".WidgetNext" tools:node="remove" />
-        <receiver android:name=".WidgetDay" tools:node="remove" />
-        <receiver android:name=".WidgetList" tools:node="remove" />
-        <receiver android:name=".PrayerWidget" tools:node="remove" />
-        <receiver android:name=".PlayerWidgetSmall" tools:node="remove" />
-        <receiver android:name=".PlayerWidgetLarge" tools:node="remove" />
-        <receiver android:name=".PlayerWidget" tools:node="remove" />
-        <receiver android:name=".WidgetClock" tools:node="remove" />
-        <receiver android:name=".WidgetAlarm" tools:node="remove" />
-        <receiver android:name=".WidgetTimer" tools:node="remove" />
-        <receiver android:name=".WidgetStopwatch" tools:node="remove" />
-        <receiver android:name=".PhotoWidget" tools:node="remove" />
         <activity android:name=".PhotoPickActivity" tools:node="remove" />
-        <receiver android:name=".WidgetCalendar" tools:node="remove" />
         <activity android:name=".RingActivity" tools:node="remove" />
         <service android:name=".KeepAliveService" tools:node="remove" />
         <service android:name=".RingService" tools:node="remove" />

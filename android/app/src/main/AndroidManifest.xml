@@ -76,79 +76,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/smart_player_info" />
         </receiver>
-        <receiver android:name=".WidgetStack" android:label="@string/wl_stack" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_stack_info" />
-        </receiver>
         <service android:name=".StackService" android:exported="false" android:permission="android.permission.BIND_REMOTEVIEWS" />
-        <receiver android:name=".WidgetNext" android:label="@string/wl_next" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_info" />
-        </receiver>
-        <receiver android:name=".WidgetDay" android:label="@string/wl_day" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_day_info" />
-        </receiver>
-        <receiver android:name=".WidgetList" android:label="@string/wl_list" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_list_info" />
-        </receiver>
 
-        <receiver
-            android:name=".PrayerWidget"
-            android:label="@string/widget_label"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/prayer_widget_info" />
-        </receiver>
 
-        <receiver android:name=".PlayerWidgetSmall" android:label="@string/wl_player_s" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_player_s_info" />
-        </receiver>
-        <receiver android:name=".PlayerWidgetLarge" android:label="@string/wl_player_l" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_player_l_info" />
-        </receiver>
-        <receiver android:name=".PlayerWidget" android:label="@string/wl_player" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_player_info" />
-        </receiver>
 
-        <receiver android:name=".WidgetClock" android:label="@string/wl_clock" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_clock_info" />
-        </receiver>
-        <receiver android:name=".WidgetAlarm" android:label="@string/wl_alarm" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_alarm_info" />
-        </receiver>
-        <receiver android:name=".WidgetTimer" android:label="@string/wl_timer" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_timer_info" />
-        </receiver>
-        <receiver android:name=".WidgetStopwatch" android:label="@string/wl_sw" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_sw_info" />
-        </receiver>
-        <receiver android:name=".PhotoWidget" android:label="@string/wl_photo" android:exported="true">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="com.zakkerni.app.PHOTO_NEXT" />
-            </intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_photo_info" />
-        </receiver>
         <activity android:name=".PhotoPickActivity" android:exported="true" android:excludeFromRecents="true" android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" /></intent-filter>
         </activity>
-        <receiver android:name=".WidgetCalendar" android:label="@string/wl_cal" android:exported="true">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_cal_info" />
-        </receiver>
         <activity
             android:name=".RingActivity"
             android:exported="false"

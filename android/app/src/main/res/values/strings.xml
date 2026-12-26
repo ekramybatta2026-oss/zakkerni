@@ -29,9 +29,9 @@
     <string name="wd_clock">مربع ٢×٢: الساعة والطقس والتاريخ</string>
     <string name="wl_stack">ذَكِّرني المكدّس</string>
     <string name="wd_stack">اسحب لأعلى أو لأسفل للتنقل: الساعة والطقس، الصلاة القادمة، المشغّل، المنبه</string>
-    <string name="wl_smart_clock">١ · الساعة والطقس (يتغير مع الحجم)</string>
-    <string name="wl_smart_prayer">٢ · مواقيت الصلاة (يتغير مع الحجم)</string>
-    <string name="wl_smart_player">٣ · المشغّل (يتغير مع الحجم)</string>
+    <string name="wl_smart_clock">الساعة والطقس (يتغير مع الحجم)</string>
+    <string name="wl_smart_prayer">مواقيت الصلاة (يتغير مع الحجم)</string>
+    <string name="wl_smart_player">المشغّل (يتغير مع الحجم)</string>
     <string name="wd_smart_clock">كبّره لتظهر المدينة والعظمى والصغرى والتاريخ الهجري</string>
     <string name="wd_smart_prayer">كبّره لتظهر كل الصلوات والساعة والتاريخ</string>
     <string name="wd_smart_player">كبّره لتظهر الصورة وشريط التقدم وباقي الأزرار</string>
