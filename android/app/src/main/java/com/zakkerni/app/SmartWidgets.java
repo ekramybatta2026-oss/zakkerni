@@ -24,7 +24,7 @@ final class SmartWidgets {
     /** vivo reports the portrait height too large and the landscape one too small. */
     static int height(WidgetRenderer.Cfg g) { return g.hmin > 0 ? (g.hmin + g.hdp) / 2 : g.hdp; }
 
-    private static int shape(WidgetRenderer.Cfg g) { return height(g) >= 230 ? TALL : g.wdp >= 220 ? WIDE : SMALL; }
+    private static int shape(WidgetRenderer.Cfg g) { int h = height(g); return h >= 300 || h >= 230 && g.wdp < 220 ? TALL : g.wdp >= 220 ? WIDE : SMALL; }
 
     /** Text scale: 1 at the size the layout was drawn for. */
     private static float scale(WidgetRenderer.Cfg g, float w, float h, float max) {
@@ -48,7 +48,7 @@ final class SmartWidgets {
     /* ---------- clock + weather + date ---------- */
     private static RemoteViews clock(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
-        float s = k == SMALL ? scale(g, 155, 150, 1.3f) : k == WIDE ? scale(g, 320, 150, 1.25f) : scale(g, 155, 290, 1.6f);
+        float s = k == SMALL ? scale(g, 155, 150, 1.3f) : k == WIDE ? scale(g, 300, 150, 1.4f) : scale(g, 155, 300, 1.6f);
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_clock_s : k == WIDE ? R.layout.sw_clock_w : R.layout.sw_clock_t);
         WidgetRenderer.applyBg(v, g);
         int main = main(g), sub = sub(g), hi = hi(g);
@@ -88,7 +88,7 @@ final class SmartWidgets {
 
     private static RemoteViews prayer(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g), fmt = g.fmt == 2 ? 2 : 1;
-        float s = k == SMALL ? scale(g, 155, 150, 1.3f) : k == WIDE ? scale(g, 330, 150, 1.25f) : scale(g, 155, 300, 1.5f);
+        float s = k == SMALL ? scale(g, 155, 164, 1.3f) : k == WIDE ? scale(g, 310, 150, 1.3f) : scale(g, 155, 338, 1.5f);
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_pray_s : k == WIDE ? R.layout.sw_pray_w : R.layout.sw_pray_t);
         WidgetRenderer.applyBg(v, g);
         int main = main(g), sub = sub(g), hi = hi(g);
@@ -143,7 +143,7 @@ final class SmartWidgets {
     private static RemoteViews player(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
         if (k == SMALL) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_S);
-        float s = k == WIDE ? scale(g, 330, 150, 1.2f) : scale(g, 155, 290, 1.5f);
+        float s = k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
         RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t);
         PlayerService p = PlayerService.inst;
         android.graphics.Bitmap art = p != null && p.art != null ? p.art : WidgetRenderer.fallbackArt(c);
