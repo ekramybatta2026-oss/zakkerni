@@ -171,6 +171,10 @@ public class MainActivity extends Activity implements SensorEventListener {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                if (!request.isForMainFrame() && u.getHost() != null && u.getHost().endsWith("google.com")) return false;   // the map inside the mosques page
+                if (u.getHost() != null && u.getHost().endsWith("google.com") && u.getPath() != null && u.getPath().startsWith("/maps")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u).setPackage("com.google.android.apps.maps")); return true; } catch (Exception ignored) { }
+                }
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
                 return true;
             }
