@@ -1028,6 +1028,11 @@ body.home1 #v-home>.tools.h4{flex:.6 0 auto;max-height:120px}body.home1 #v-home>
 .ck-tabs button.on svg.i{fill:currentColor;fill-opacity:.22}
 body:not(.qapp) #splash{transition:opacity .5s ease,visibility .5s}
 html.fly,html.fly body{overflow:clip!important}
+/* lists zoom out of the tapped icon and zoom back into it */
+#sheet{display:flex;visibility:hidden;opacity:0;pointer-events:none;backdrop-filter:none;-webkit-backdrop-filter:none;transition:opacity .14s ease .19s,visibility 0s .34s}
+#sheet.show{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .13s ease,visibility 0s}
+#sheet .modal-card{animation:none;transform:translate(var(--zx,0px),var(--zy,0px)) scale(.06);will-change:transform;transition:transform .33s cubic-bezier(.45,0,.7,.6)}
+#sheet.show .modal-card{transform:none;transition:transform .46s cubic-bezier(.2,1.18,.35,1)}
 </style>
 </head>
 <body>
@@ -1774,6 +1779,13 @@ const icOf = (t) => {   // the icon of the tapped control
   if (!b) return null;
   return own && b.contains(own) ? own : b.querySelector('svg.i');
 };
+document.addEventListener('click', (e) => {   // where a list opened by this tap zooms from
+  const m = $('#sheet'); if (!m || m.classList.contains('show') || !e.target.closest) return;
+  const b = e.target.closest('button,a,label'), q = b && (b.querySelector('.ti') || b).getBoundingClientRect(), c = m.querySelector('.modal-card');
+  const x = q ? q.left + q.width / 2 : e.clientX, y = q ? q.top + q.height / 2 : e.clientY;
+  c.style.transition = 'none'; m.style.setProperty('--zx', x - innerWidth / 2 + 'px'); m.style.setProperty('--zy', y - innerHeight / 2 + 'px');
+  void getComputedStyle(c).transform; c.style.transition = '';
+}, true);
 document.addEventListener('click', (e) => {
   if (icCalm() || !e.target.closest) return;
   const svg = icOf(e.target); if (!svg) return;
