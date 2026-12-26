@@ -874,6 +874,12 @@ body.athome{background:linear-gradient(color-mix(in srgb,var(--bg) 80%,transpare
 .q-home .ti{background:#fff;color:#5A2690;border-radius:50%!important;box-shadow:0 3px 8px rgba(30,20,50,.18)}
 [data-theme="dark"] #v-home .q-home,[data-theme="dark"] .q-home{background:linear-gradient(160deg,#45434D,#36343D);color:#EDE7F5;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 [data-theme="dark"] .q-home .qt b{color:#fff}[data-theme="dark"] .q-home .qt small{color:#C9C4D2}[data-theme="dark"] .q-home .ti{background:#57545F;color:#fff}
+.nav{view-transition-name:nav}
+::view-transition{pointer-events:none;background:var(--bg)}
+::view-transition-group(root),::view-transition-image-pair(root),::view-transition-old(root),::view-transition-new(root),::view-transition-old(nav){animation:none}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;will-change:transform}
+::view-transition-group(nav){animation:none;z-index:5}::view-transition-old(nav){display:none}::view-transition-new(nav){animation:none}
+html.vt-back::view-transition-old(root){z-index:2}
 </style>
 </head>
 <body>
@@ -1567,6 +1573,75 @@ function goZoom(view) {   // in: zoom into the mushaf; out: zoom back. The swap 
   ]);
 }
 const qReady = () => !!(qCur || $('#qRetry'));   // the page is drawn (or failed to load)
+let goSoft = false;   // true while the finger may still bring the old page back
+function goHush() { if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; } }
+/* ---------- Moving between pages: both pages move together (View Transitions; older phones keep the simple fade) ---------- */
+const vtOn = () => !!document.startViewTransition && !QAPP && goBoot && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vtAnim = (which, kf, ms, ease) => document.documentElement.animate(kf, { duration: ms, easing: ease, fill: 'both', pseudoElement: `::view-transition-${which}(root)` });
+let vtNow = null;   // the transition on screen; it is closed by hand: some browsers leave the finished picture over the page
+const vtEnd = (t, an) => { const f = () => { if (vtNow === t) vtNow = null; t.skipTransition(); setTimeout(() => document.getAnimations().forEach(x => { if (x.playState === 'finished' && x.effect && (x.effect.pseudoElement || '').startsWith('::view-transition')) x.cancel(); }), 60); }; an.finished.then(f, f); };
+/* a touch during the movement finishes it at once and still counts */
+document.addEventListener('pointerdown', (e) => { if (vtNow && !tabBusy && e.target === document.documentElement) { const t = vtNow; vtNow = null; t.skipTransition(); vtTap = [e.clientX, e.clientY, Date.now()]; } }, true);
+let vtTap = null;
+document.addEventListener('click', (e) => {
+  const k = vtTap; vtTap = null;
+  if (!k || e.target.closest('button,a,input,select') || Date.now() - k[2] > 500 || Math.hypot(e.clientX - k[0], e.clientY - k[1]) > 12) return;
+  const el = document.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('button,a,input,select'); if (b) b.click();
+}, true);
+const vtX = (x) => ({ transform: `translate3d(${x}px,0,0)` });
+let vtPend = null;   // asked for but not drawn yet
+function navTo(view, push = true) {
+  const prev = vtPend ? vtPend.view : current;
+  if (vtPend && view === prev) return;
+  if (!vtOn() || view === prev || view === 'quran' || prev === 'quran' || tabBusy) { vtPend = null; return go(view, push); }
+  const a = TABS.indexOf(prev), b = TABS.indexOf(view), W = innerWidth, S1 = SW * W, root = document.documentElement;
+  const tabs = a >= 0 && b >= 0, back = !tabs && (!push || b >= 0);
+  root.classList.toggle('vt-back', back);
+  const me = vtPend = { view };
+  const t = document.startViewTransition(() => { if (vtPend !== me) return; vtPend = null; go(view, push); document.body.classList.add('q-nofade'); });
+  vtNow = t;
+  t.ready.then(() => {
+    let an;
+    const E1 = 'cubic-bezier(.22,.9,.24,1)';
+    if (tabs) { const d = b > a ? S1 : -S1; vtAnim('old', [vtX(0), vtX(d)], 400, E1); an = vtAnim('new', [vtX(-d), vtX(0)], 400, E1); }
+    else if (back) { vtAnim('old', [vtX(0), vtX(-S1)], 400, E1); an = vtAnim('new', [{ ...vtX(S1 * .28), opacity: .55 }, { ...vtX(0), opacity: 1 }], 400, E1); }
+    else { vtAnim('old', [{ ...vtX(0), opacity: 1 }, { ...vtX(S1 * .28), opacity: .55 }], 400, E1); an = vtAnim('new', [vtX(-S1), vtX(0)], 400, E1); }
+    vtEnd(t, an);
+  }).catch(() => {});
+  t.finished.catch(() => {}).then(() => { if (vtNow === t) vtNow = null; });
+}
+/* the same movement, led by the finger */
+function navDrag(step) {
+  const from = current, to = tabNext(step), W = innerWidth, d = step * SW * W, y = scrollY, zi = PG && SECTIONS[from] ? PG.i : -1;
+  let p = 0, live = null, hold = null, over = null, ended = false;
+  tabBusy = true; goSoft = true; document.documentElement.classList.remove('vt-back');
+  const done = () => { if (ended) return; ended = true; tabBusy = false; goSoft = false; };
+  const run = (a, b, ms) => [vtAnim('old', [vtX(d * a), vtX(d * b)], ms, ms === 1000 ? 'linear' : 'cubic-bezier(.22,.8,.3,1)'), vtAnim('new', [vtX(d * (a - 1)), vtX(d * (b - 1))], ms, ms === 1000 ? 'linear' : 'cubic-bezier(.22,.8,.3,1)')];
+  const t = document.startViewTransition(() => { go(to, false); document.body.classList.add('q-nofade'); });
+  const finish = () => {
+    const ok = over; live.forEach(x => x.cancel());
+    if (ok) {
+      goSoft = false; goHush(); try { history.pushState({ view: to }, '', '#' + to); } catch (e) {}
+      vtNow = t; vtEnd(t, run(p, 1, 160 + 200 * (1 - p))[1]); hold.cancel(); tabBusy = false;
+    } else {
+      const an = run(p, 0, 140 + 160 * p);
+      an[0].finished.catch(() => {}).then(() => {   // nothing changed: put the old page back under the picture, then remove the picture
+        if (current === to) { go(from, false); document.body.classList.add('q-nofade'); if (zi >= 0) showPage(zi, false); window.scrollTo(0, y); }
+        done(); t.skipTransition();
+      });
+    }
+  };
+  t.ready.then(() => {
+    hold = document.documentElement.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1000, pseudoElement: '::view-transition-group(root)' }); hold.pause();
+    live = run(0, 1, 1000); live.forEach(x => { x.pause(); x.currentTime = p * 1000; });
+    if (over !== null) finish();
+  }).catch(() => { if (over === null) over = true; goSoft = false; goHush(); done(); });
+  t.finished.catch(() => {}).then(done);
+  return {
+    move(dx) { p = Math.max(0, Math.min(1, dx * step * SW / W)); if (live && over === null) live.forEach(x => { x.currentTime = p * 1000; }); },
+    end(ok) { if (over !== null) return; over = !!ok; if (live) finish(); }
+  };
+}
 function go(view, push = true) {
   if (QAPP) view = 'quran';
   if (qTrans) qTrans();
@@ -1576,7 +1651,7 @@ function go(view, push = true) {
   current = view;
   qKeepApply();
   if (view !== 'qibla') stopCompass();
-  if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; }
+  if (!goSoft) goHush();
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.go === view));
   if (anim) goZoom(view);
   else {
@@ -1588,8 +1663,8 @@ function go(view, push = true) {
   }
   if (push) { try { history.pushState({ view }, '', '#' + (view === 'settings' ? 'prefs' : view)); } catch (e) {} }
 }
-document.querySelectorAll('#nav button').forEach(b => b.onclick = () => go(b.dataset.go));
-$('#gearBtn').onclick = () => go('settings');
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => navTo(b.dataset.go));
+$('#gearBtn').onclick = () => navTo('settings');
 window.zGo = (v) => go(v);
 window.zQ = (n) => qShow(n);
 window.zCv = async (k, a, b) => (k === 'p' ? qJoin(await Promise.all(Array.from({ length: b || 1 }, (_, i) => qPageCanvas(a + i, b > 1 ? 1200 : 1440, !(b > 1))))) : await qVersesCanvas(a, b)).toDataURL('image/png');
@@ -1602,7 +1677,7 @@ window.zBack = () => {
   if (bar && bar.classList.contains('show')) { bar.classList.remove('show'); return true; }
   return false;
 };
-window.addEventListener('popstate', (e) => go((e.state && e.state.view) || 'home', false));
+window.addEventListener('popstate', (e) => navTo((e.state && e.state.view) || 'home', false));
 
 /* shrink text until it fits on one line; wrap if it still can't */
 function fitLine(el, min) {
@@ -1675,8 +1750,8 @@ function renderHome() {
         </button>`).join('')}
     </div>
     <div class="quote"><div class="lbl">✦ ذِكرُ اليوم</div><p class="fit">${clean(q.t)}</p><small>${q.s}</small></div>`;
-  $('#v-home').querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(b.dataset.open));
-  $('#homeNext').onclick = () => go('adhan');
+  $('#v-home').querySelectorAll('[data-open]').forEach(b => b.onclick = () => navTo(b.dataset.open));
+  $('#homeNext').onclick = () => navTo('adhan');
   updateClock();
   fitHome();
 }
@@ -1854,6 +1929,7 @@ let tabBusy = false;
 const tabNext = (step) => { const i = TABS.indexOf(current); return i < 0 ? null : TABS[i + step] || null; };
 function tabStep(step, from = 0) {   // from: how far the finger has already moved the page
   const to = tabNext(step); if (!to || tabBusy) return false;
+  if (vtOn()) { navTo(to); return true; }
   const out = document.querySelector('.view.active'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches || !out || !out.animate;
   if (calm) { go(to); return true; }
   tabBusy = true;
@@ -1870,30 +1946,43 @@ function tabStep(step, from = 0) {   // from: how far the finger has already mov
   return true;
 }
 (() => {
-  const m = document.querySelector('main'); let x0 = 0, y0 = 0, dx = 0, t0 = 0, mode = 'off', v = null;
+  const m = document.querySelector('main'); let x0 = 0, y0 = 0, dx = 0, t0 = 0, mode = 'off', v = null, nd1 = null, px = 0, pt = 0, vx = 0;
   const sideways = (e) => { for (; e && e !== m; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true; } return false; };
-  m.addEventListener('touchstart', (e) => {
+  document.addEventListener('touchstart', (e) => {
     mode = 'off';
+    let tg = e.target; if (tg === document.documentElement) { const f = e.touches[0]; tg = document.elementFromPoint(f.clientX, f.clientY) || tg; }
+    if (!m.contains(tg) || document.querySelector('.modal.show')) return;
     // the zikr pages have their own swipe; sliders and rows that scroll sideways keep theirs
-    if (tabBusy || e.touches.length > 1 || !TABS.includes(current) || e.target.closest('#zl,input,select') || sideways(e.target)) return;
+    if (tabBusy || e.touches.length > 1 || !TABS.includes(current) || tg.closest('#zl,input,select') || sideways(tg)) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; t0 = Date.now(); mode = null; v = document.querySelector('.view.active');
     const g = e.target;   // if the page redraws under the finger, the end of the touch is only told to the removed element
-    g.addEventListener('touchend', () => { if (!g.isConnected) end(true); }, { once: true });
+    const off = () => !m.contains(g), mv = (ev) => { if (off()) move(ev); }, up = (ev) => { g.removeEventListener('touchmove', mv); g.removeEventListener('touchend', up); g.removeEventListener('touchcancel', up); if (off()) end(ev.type === 'touchcancel' || !nd1); };
+    g.addEventListener('touchmove', mv, { passive: false }); g.addEventListener('touchend', up); g.addEventListener('touchcancel', up);
+    nd1 = null; vx = 0; px = x0; pt = t0;
   }, { passive: true });
-  m.addEventListener('touchmove', (e) => {
+  const move = (e) => {
     if (mode === 'off' || mode === 'v') return;
     if (e.touches.length > 1) { end(true); return; }
     const a = e.touches[0].clientX - x0, b = e.touches[0].clientY - y0;
     if (!mode) { if (Math.abs(a) > 10 && Math.abs(a) > Math.abs(b) * 1.4) mode = 'h'; else if (Math.abs(b) > 10) mode = 'v'; }
     if (mode !== 'h' || !v) return;
     if (e.cancelable) e.preventDefault();
+    const now = Date.now(); if (now > pt) { vx = .6 * (e.touches[0].clientX - px) / (now - pt) + .4 * vx; px = e.touches[0].clientX; pt = now; }
+    if (!nd1 && vtOn() && tabNext(a * SW > 0 ? 1 : -1)) { nd1 = navDrag(a * SW > 0 ? 1 : -1); nd1.step = a * SW > 0 ? 1 : -1; }
+    if (nd1) { dx = a; nd1.move(a); return; }
     dx = a * (tabNext(a * SW > 0 ? 1 : -1) ? 1 : .25);   // resistance on the first and last tab
     document.body.classList.add('tab-sw');
     v.style.transform = `translateX(${dx}px)`; v.style.opacity = 1 - Math.abs(dx) / innerWidth * .5;
-  }, { passive: false });
+  };
+  m.addEventListener('touchmove', move, { passive: false });
   const end = (cancel) => {
     if (mode !== 'h' || !v) { mode = 'off'; return; }
-    mode = 'off'; const step = dx * SW > 0 ? 1 : -1, el = v, far = Math.abs(dx) > Math.min(90, innerWidth * .22) || (Math.abs(dx) > 36 && Date.now() - t0 < 260);
+    mode = 'off';
+    if (nd1) {   // far enough, or a quick flick the same way
+      const s = nd1.step * SW, f = vx * s, k = nd1; nd1 = null; m.dataset.dragged = '1'; setTimeout(() => delete m.dataset.dragged, 60);
+      k.end(cancel !== true && dx * s > 0 && (f > .35 || (dx * s > innerWidth * .33 && f > -.2))); return;
+    }
+    const step = dx * SW > 0 ? 1 : -1, el = v, far = Math.abs(dx) > Math.min(90, innerWidth * .22) || (Math.abs(dx) > 36 && Date.now() - t0 < 260);
     m.dataset.dragged = '1'; setTimeout(() => delete m.dataset.dragged, 60);
     if (cancel !== true && far && tabStep(step, dx)) return;
     el.style.transform = ''; el.style.opacity = '';
@@ -2089,7 +2178,7 @@ function renderSettings() {
       <b>ملاحظات للمراجعة:</b>
       <ul>${REVIEW_NOTES.map(n => `<li>${n}</li>`).join('')}</ul>
     </div>`;
-  $('#sFavs').onclick = () => go('favs');
+  $('#sFavs').onclick = () => navTo('favs');
   v.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => {
     if ((EN ? 'en' : 'ar') === b.dataset.lang) return;
     S.settings.lang = b.dataset.lang; if (b.dataset.lang === 'en') S.settings.digits = 'en'; save(); scheduleNative();
