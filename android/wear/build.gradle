@@ -12,7 +12,7 @@ android {
         applicationId 'com.zakkerni.app'
         minSdk 26
         targetSdk 34
-        versionCode = 1000000 + Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionCode = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')   // same package as the phone app: keep it lower
         versionName = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
     sourceSets.main.assets.srcDirs = ['src/main/assets', '../app/src/main/res/font', '../../watch/sounds', '../../watch/shared']

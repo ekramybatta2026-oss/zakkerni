@@ -12,7 +12,7 @@ android {
         applicationId 'com.zakkerni.app'
         minSdk 24
         targetSdk 36
-        versionCode = Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionCode = 2000000 + Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')   // always above the watch build, so that one can never replace this app
         versionName = '1.0.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
     }
 
