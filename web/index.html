@@ -795,6 +795,11 @@ body.q-nofade .view{animation:none}
 [data-theme="dark"] .pt-list,[data-theme="dark"] .next-card,[data-theme="dark"] .set-group>.set-row,[data-theme="dark"] .set-group>*>.set-row{box-shadow:0 4px 14px rgba(0,0,0,.45),0 1px 3px rgba(0,0,0,.35)}
 .set-row .sel{-webkit-appearance:none;appearance:none;font-size:12px;line-height:1.5;padding:6px 10px 6px 24px;max-width:50%;text-align:center;text-align-last:center;text-overflow:ellipsis;border-radius:999px;box-shadow:0 2px 7px rgba(40,15,70,.2);background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B6BB0' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 8px center/11px}
 .set-row .pplay{box-shadow:0 2px 7px rgba(40,15,70,.22)}
+.ctq{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:11px 16px;border:0;border-radius:999px;background:var(--surface-2);color:var(--text);margin-bottom:10px;outline:none;box-shadow:inset 0 1px 4px rgba(40,15,70,.18)}
+#ctL .shi{display:flex;align-items:center;justify-content:space-between;gap:10px}#ctL .shi small{color:var(--muted);font-weight:500;font-size:12px;text-align:end}
+.ctn{text-align:center;color:var(--muted);font-size:13.5px;padding:14px 0}
+.ic.after{background:linear-gradient(135deg,#9B4DB8,#5A2690);color:#fff}
+#ctL .shi{width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -933,14 +938,33 @@ const PrayerCalc = (() => {
     return { decl: asin(sin(e) * sin(L)), eqt: q / 15 - fixHour(RA) };
   }
 
+  /* adj: official safety minutes added by that authority */
   const METHODS = {
-    umm:   { name: 'أم القرى (السعودية)', fajr: 18.5, isha: { min: 90 } },
-    egypt: { name: 'الهيئة المصرية العامة للمساحة', fajr: 19.5, isha: { angle: 17.5 } },
-    mwl:   { name: 'رابطة العالم الإسلامي', fajr: 18, isha: { angle: 17 } },
+    umm:       { name: 'أم القرى (السعودية)', en: 'Umm Al-Qura (Saudi Arabia)', fajr: 18.5, isha: { min: 90 } },
+    egypt:     { name: 'الهيئة المصرية العامة للمساحة', en: 'Egyptian General Authority of Survey', fajr: 19.5, isha: { angle: 17.5 } },
+    mwl:       { name: 'رابطة العالم الإسلامي', en: 'Muslim World League', fajr: 18, isha: { angle: 17 } },
+    karachi:   { name: 'جامعة العلوم الإسلامية بكراتشي', en: 'Univ. of Islamic Sciences, Karachi', fajr: 18, isha: { angle: 18 } },
+    isna:      { name: 'أمريكا الشمالية (ISNA)', en: 'North America (ISNA)', fajr: 15, isha: { angle: 15 } },
+    gulf:      { name: 'منطقة الخليج', en: 'Gulf Region', fajr: 19.5, isha: { min: 90 } },
+    kuwait:    { name: 'الكويت', en: 'Kuwait', fajr: 18, isha: { angle: 17.5 } },
+    qatar:     { name: 'قطر', en: 'Qatar', fajr: 18, isha: { min: 90 } },
+    dubai:     { name: 'الإمارات (دبي)', en: 'UAE (Dubai)', fajr: 18.2, isha: { angle: 18.2 }, adj: { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 } },
+    turkey:    { name: 'تركيا (ديانت)', en: 'Turkey (Diyanet)', fajr: 18, isha: { angle: 17 }, adj: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 } },
+    morocco:   { name: 'المغرب (الأوقاف)', en: 'Morocco (Habous)', fajr: 19, isha: { angle: 17 } },
+    algeria:   { name: 'الجزائر', en: 'Algeria', fajr: 18, isha: { angle: 17 } },
+    tunisia:   { name: 'تونس', en: 'Tunisia', fajr: 18, isha: { angle: 18 } },
+    jordan:    { name: 'الأردن', en: 'Jordan', fajr: 18, isha: { angle: 18 }, adj: { maghrib: 5 } },
+    france:    { name: 'فرنسا (UOIF)', en: 'France (UOIF)', fajr: 12, isha: { angle: 12 } },
+    singapore: { name: 'سنغافورة وماليزيا وإندونيسيا', en: 'Singapore, Malaysia, Indonesia', fajr: 20, isha: { angle: 18 } },
   };
+  const COUNTRY = { SA: 'umm', YE: 'umm', EG: 'egypt', SD: 'egypt', SS: 'egypt', LY: 'egypt', SY: 'egypt', LB: 'egypt', PS: 'egypt', IL: 'egypt', IQ: 'egypt',
+    PK: 'karachi', IN: 'karachi', BD: 'karachi', AF: 'karachi', LK: 'karachi', NP: 'karachi', US: 'isna', CA: 'isna', MX: 'isna', BH: 'gulf', OM: 'gulf',
+    KW: 'kuwait', QA: 'qatar', AE: 'dubai', TR: 'turkey', MA: 'morocco', EH: 'morocco', DZ: 'algeria', TN: 'tunisia', JO: 'jordan', FR: 'france',
+    SG: 'singapore', MY: 'singapore', ID: 'singapore', BN: 'singapore' };
 
   /* returns UTC hours (may be <0 or >24) for the given local calendar date */
   function compute(y, m, d, lat, lng, methodKey, asrFactor, ramadan) {
+    if (Math.abs(lat) > 65) lat = 65 * Math.sign(lat);   // polar regions: no sunrise / sunset on some days, so follow the nearest latitude that has them
     const M = METHODS[methodKey] || METHODS.umm;
     const jDate = julian(y, m, d) - lng / (15 * 24);
     const midDay = t => fixHour(12 - sunPosition(jDate + t).eqt);
@@ -965,6 +989,14 @@ const PrayerCalc = (() => {
         isha: M.isha.angle ? angleTime(M.isha.angle, p.isha) : 18,
       };
     }
+    // high latitudes: twilight may never end, so fajr / isha are limited to their share of the night (angle / 60)
+    const night = fixHour(t.sunrise - t.sunset);
+    const cap = (ang) => ang / 60 * night;
+    if (isNaN(t.fajr) || fixHour(t.sunrise - t.fajr) > cap(M.fajr)) { if (isNaN(t.fajr) || Math.abs(lat) > 48) t.fajr = t.sunrise - cap(M.fajr); }
+    if (M.isha.angle && (isNaN(t.isha) || (Math.abs(lat) > 48 && fixHour(t.isha - t.sunset) > cap(M.isha.angle)))) t.isha = t.sunset + cap(M.isha.angle);
+    if (M.isha.angle && t.isha < t.sunset) t.isha += 24;
+    const A = M.adj || {};
+    for (const k in A) { const q = k === 'maghrib' ? 'sunset' : k; t[q] += A[k] / 60; }
     const off = -lng / 15;                 // local solar -> UTC
     const out = {
       fajr: t.fajr + off, sunrise: t.sunrise + off, dhuhr: t.dhuhr + off,
@@ -973,7 +1005,7 @@ const PrayerCalc = (() => {
     out.isha = M.isha.min ? out.maghrib + (M.isha.min + (ramadan && methodKey === 'umm' ? 30 : 0)) / 60 : t.isha + off;
     return out;
   }
-  return { compute, METHODS };
+  return { compute, METHODS, COUNTRY };
 })();
 
 const CITIES = [
@@ -1137,10 +1169,28 @@ function buildSection(kind) {
   return EVENING_ORDER.map(id => pick(pool[id]));
 }
 
+const TAHLIL = 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ';
+const TASBIH_FADL = 'من قال ذلك دبر كل صلاة ثم قال تمام المائة: لا إله إلا الله وحده لا شريك له، غُفرت خطاياه وإن كانت مثل زبد البحر.';
+const AFTER = [
+  { id: 'p_istighfar', text: 'أَسْتَغْفِرُ اللَّهَ', count: 3, note: 'ثلاث مرات بعد السلام مباشرة', ref: 'أخرجه مسلم' },
+  { id: 'p_salam', text: 'اللَّهُمَّ أَنْتَ السَّلَامُ، وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ', count: 1, ref: 'أخرجه مسلم' },
+  { id: 'p_lamani', text: TAHLIL + '، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ', count: 1, ref: 'أخرجه البخاري ومسلم' },
+  { id: 'p_mukhlisin', text: TAHLIL + '، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ، لَا إِلَهَ إِلَّا اللَّهُ، وَلَا نَعْبُدُ إِلَّا إِيَّاهُ، لَهُ النِّعْمَةُ وَلَهُ الْفَضْلُ وَلَهُ الثَّنَاءُ الْحَسَنُ، لَا إِلَهَ إِلَّا اللَّهُ مُخْلِصِينَ لَهُ الدِّينَ وَلَوْ كَرِهَ الْكَافِرُونَ', count: 1, ref: 'أخرجه مسلم' },
+  { id: 'p_subhan', text: 'سُبْحَانَ اللَّهِ', count: 33, ref: 'أخرجه مسلم', fadl: TASBIH_FADL },
+  { id: 'p_hamd', text: 'الْحَمْدُ لِلَّهِ', count: 33, ref: 'أخرجه مسلم', fadl: TASBIH_FADL },
+  { id: 'p_akbar', text: 'اللَّهُ أَكْبَرُ', count: 33, ref: 'أخرجه مسلم', fadl: TASBIH_FADL },
+  { id: 'p_tamam', text: TAHLIL, count: 1, note: 'تمام المائة', ref: 'أخرجه مسلم', fadl: TASBIH_FADL },
+  { id: 'p_kursi', title: 'آية الكرسي', text: AYAT_KURSI, count: 1, quran: true, note: 'عقب كل صلاة', ref: 'أخرجه النسائي في عمل اليوم والليلة، وصححه الألباني', fadl: 'من قرأها دبر كل صلاة لم يمنعه من دخول الجنة إلا أن يموت.' },
+  { id: 'p_muawwidhat', title: 'المعوذات', text: MUAWWIDHAT, count: 1, quran: true, note: 'مرة بعد كل صلاة، وثلاث مرات بعد الفجر والمغرب', ref: 'أخرجه أبو داود والترمذي والنسائي' },
+  { id: 'p_tahlil10', text: 'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، يُحْيِي وَيُمِيتُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ', count: 10, only: ['fajr', 'maghrib'], note: 'عشر مرات بعد صلاتي الفجر والمغرب', ref: 'أخرجه الترمذي وأحمد' },
+  { id: 'p_ilman', text: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا', count: 1, only: ['fajr'], note: 'بعد السلام من صلاة الفجر', ref: 'أخرجه ابن ماجه' },
+];
+
 const SECTIONS = {
   morning: { key: 'morning', name: 'أذكار الصباح', short: 'الصباح', icon: 'sun', time: 'من الفجر حتى الشروق', items: buildSection('m') },
   evening: { key: 'evening', name: 'أذكار المساء', short: 'المساء', icon: 'moon', time: 'من العصر حتى المغرب', items: buildSection('e') },
   sleep:   { key: 'sleep',   name: 'أذكار النوم',  short: 'النوم',  icon: 'star', time: 'عند الأوي إلى الفراش', items: SLEEP.map(z => ({ ...z })) },
+  after:   { key: 'after',   name: 'أذكار بعد الصلاة', short: 'بعد الصلاة', icon: 'mosque', time: 'بعد السلام من كل صلاة', items: AFTER.map(z => ({ ...z })) },
 };
 
 const DAILY_QUOTES = [
@@ -1203,6 +1253,8 @@ const ZIKR_AUDIO = {
  "m_ilman": "audio/morning-v2/19-ilman.mp3",
  "m_istighfar100": "audio/morning-v2/20-istighfar100.mp3",
  "m_salat": "audio/morning-v2/21-salat.mp3",
+ "p_kursi": "audio/morning-v2/01-kursi.mp3",
+ "p_ilman": "audio/morning-v2/19-ilman.mp3",
  "m_tahlil10": "audio/morning-v2/17-tahlil10.mp3"
 };
 
@@ -1460,6 +1512,7 @@ function suggested() {
 }
 function renderHome() {
   const { hijri, greg, day } = dates();
+  afterReset();
   const keys = ['morning', 'evening', 'sleep'];
   const st = keys.map(secStats);
   const doneAll = st.reduce((a, s) => a + s.done, 0), totalAll = st.reduce((a, s) => a + s.total, 0);
@@ -1486,12 +1539,12 @@ function renderHome() {
     </div>
     <div class="sec-title">أذكارك اليومية</div>
     <div class="sec-cards">
-      ${keys.map((k, i) => `
-        <button class="sec-card ${st[i].pct === 100 ? 'done' : ''}" data-open="${k}">
+      ${[...keys, 'after'].map((k) => [k, secStats(k)]).map(([k, s]) => `
+        <button class="sec-card ${s.pct === 100 ? 'done' : ''}" data-open="${k}">
           <div class="ic ${k}">${ico(SECTIONS[k].icon)}</div>
-          <div class="body"><h4>${SECTIONS[k].name}</h4><small>${SECTIONS[k].time} · ${ar(st[i].done)} من ${ar(st[i].total)}</small>
-            <div class="mini"><i style="width:${st[i].pct}%"></i></div></div>
-          <div class="pct">${ar(st[i].pct)}٪</div>
+          <div class="body"><h4>${SECTIONS[k].name}</h4><small>${SECTIONS[k].time} · ${ar(s.done)} من ${ar(s.total)}</small>
+            <div class="mini"><i style="width:${s.pct}%"></i></div></div>
+          <div class="pct">${ar(s.pct)}٪</div>
         </button>`).join('')}
     </div>
     <div class="quote"><div class="lbl">✦ ذِكرُ اليوم</div><p class="fit">${clean(q.t)}</p><small>${q.s}</small></div>`;
@@ -1737,7 +1790,17 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ---------- Section ---------- */
+/* the after-prayer adhkar start again with every prayer, and only show what is said after that prayer */
+function afterReset() {
+  const now = Date.now(), done = [...dayTimes(-1), ...dayTimes(0)].filter(p => p.k !== 'sunrise' && p.at <= now).pop();
+  if (!done) return;
+  SECTIONS.after.items = AFTER.filter(z => !z.only || z.only.includes(done.k)).map(z => ({ ...z, count: z.id === 'p_muawwidhat' && (done.k === 'fajr' || done.k === 'maghrib') ? 3 : z.count }));
+  SECTIONS.after.items.forEach(z => { ALL[z.id] = { ...z, section: 'after' }; });
+  SECTIONS.after.time = `بعد صلاة ${done.name}`;
+  if (S.afterKey !== done.key) { S.afterKey = done.key; AFTER.forEach(z => { delete S.counts[z.id]; }); delete S.celebrated.after; save(); }
+}
 function renderSection(key) {
+  if (key === 'after') afterReset();
   const sec = SECTIONS[key];
   const v = $('#v-section');
   v.innerHTML = `
@@ -1836,7 +1899,7 @@ function renderSettings() {
     </div>
     <div class="set-group about">
       <b style="color:var(--purple);display:flex;align-items:center;gap:6px">${ico('book')} عن التطبيق والمصادر</b>
-      <p style="margin:6px 0"><b>ذَكِّرني — Zakkerni</b> · رفيقك في الذكر اليومي.<br>المصدر: كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني. يعمل التطبيق دون إنترنت، ويحفظ تقدمك على جهازك فقط، ويبدأ يومًا جديدًا تلقائيًا كل يوم.</p>
+      <p style="margin:6px 0"><b>ذَكِّرني — Zakkerni</b> · رفيقك في الذكر اليومي.<br>المصدر: كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني. بيانات المدن من GeoNames (رخصة CC BY 4.0). يعمل التطبيق دون إنترنت، ويحفظ تقدمك على جهازك فقط، ويبدأ يومًا جديدًا تلقائيًا كل يوم.</p>
       <b>ملاحظات للمراجعة:</b>
       <ul>${REVIEW_NOTES.map(n => `<li>${n}</li>`).join('')}</ul>
     </div>`;
@@ -1849,8 +1912,59 @@ function renderSettings() {
 }
 
 /* ---------- Prayer times & adhan ---------- */
+/* every city of 5000+ people (GeoNames, CC BY 4.0): loaded only when it is needed */
+let WC = null, wcLoading = null;
+const cNorm = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[-'’ʻ`]/g, ' ').replace(/(^| )(ال|al |el |ad |ar |as |ash |an |at |az )/g, '$1').replace(/\s+/g, ' ').trim();
+function citiesLoad() {
+  if (WC) return Promise.resolve(WC);
+  return wcLoading || (wcLoading = fetch('cities.txt').then(r => r.text()).then(t => {
+    const L = t.split('\n'), tz = L[0].split(',');
+    WC = L.slice(1).filter(Boolean).map(l => { const [a, en, cc, lat, lng, z, alt] = l.split('|'); return { name: a || en, en, cc, lat: +lat, lng: +lng, tz: tz[+z], alt }; });
+    return WC;
+  }).catch(e => { wcLoading = null; throw e; }));
+}
+const countryName = (cc) => { if (cc === 'PS') return 'فلسطين'; try { return new Intl.DisplayNames(['ar'], { type: 'region' }).of(cc); } catch (e) { return cc; } };
+const countryMethod = (cc) => PrayerCalc.COUNTRY[cc] || 'mwl';
+function citySearch(q) {
+  const n = cNorm(q); if (!n) return [];
+  const a = [], b = [], c = [];
+  for (const x of WC) {
+    if (!x.n) x.n = [cNorm(x.name), cNorm(x.en), ...(x.alt ? x.alt.split(';').map(cNorm) : [])];
+    if (x.n.some(s => s === n)) a.push(x); else if (x.n.some(s => s.startsWith(n))) b.push(x); else if (n.length > 2 && x.n.some(s => s.includes(' ' + n))) c.push(x);
+    if (a.length > 40) break;
+  }
+  return [...a, ...b, ...c].slice(0, 40);
+}
+function pickCity(c) {   // a listed city keeps its own entry (official centre), any other one is stored with the settings
+  const near = CITIES.find(k => distKm(k.lat, k.lng, c.lat, c.lng) < 6);
+  if (near) { S.prayer.city = near.id; S.prayer.fallback = near.id; }
+  else { S.prayer.city = 'db'; S.prayer.cityObj = { id: 'db', name: c.name, en: c.en, cc: c.cc, lat: c.lat, lng: c.lng, tz: c.tz, method: countryMethod(c.cc) }; }
+  save(); renderAdhan(); updateClock(); scheduleNative(); try { wxLoad(true).catch(() => {}); } catch (e) {}
+  toast('تم تحديث المواقيت');
+}
+function citySheet() {
+  const m = $('#sheet'); $('#shTitle').textContent = 'اختر المدينة';
+  $('#shList').innerHTML = `<input class="ctq" id="ctQ" type="search" placeholder="ابحث باسم المدينة، عربي أو إنجليزي" autocomplete="off"><div id="ctL"></div>`;
+  const row = (key, a, b, on) => `<button class="shi ${on ? 'on' : ''}" data-c="${key}"><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</button>`;
+  const L = $('#ctL'), qi = $('#ctQ'); let res = [];
+  const draw = () => {
+    const q = qi.value.trim();
+    if (!q) L.innerHTML = row('auto', '📍 تلقائي حسب موقعي', '', S.prayer.city === 'auto') + CITIES.map(c => row(c.id, c.name, countryName(c.tz === 'Africa/Cairo' ? 'EG' : 'SA'), S.prayer.city === c.id)).join('');
+    else if (!WC) { L.innerHTML = '<p class="ctn">جارٍ تحميل قائمة المدن…</p>'; citiesLoad().then(draw).catch(() => { L.innerHTML = '<p class="ctn">تعذّر تحميل قائمة المدن</p>'; }); return; }
+    else { res = citySearch(q); L.innerHTML = res.map((c, i) => row('#' + i, c.name, (c.name !== c.en ? c.en + ' · ' : '') + countryName(c.cc))).join('') || '<p class="ctn">لا توجد مدينة بهذا الاسم. جرّب كتابتها بالإنجليزية.</p>'; }
+    L.querySelectorAll('[data-c]').forEach(b => b.onclick = () => {
+      m.classList.remove('show'); const k = b.dataset.c;
+      if (k === 'auto') { S.prayer.city = 'auto'; save(); renderAdhan(); locate(true); }
+      else if (k[0] === '#') pickCity(res[+k.slice(1)]);
+      else pickCity(cityById(k));
+    });
+  };
+  let t = 0; qi.oninput = () => { clearTimeout(t); t = setTimeout(draw, 120); };
+  draw(); m.classList.add('show'); citiesLoad().catch(() => {});
+}
 const cityById = (id) => CITIES.find(c => c.id === id) || CITIES[0];
 function city() {
+  if (S.prayer.city === 'db' && S.prayer.cityObj) return S.prayer.cityObj;
   if (S.prayer.city !== 'auto') return cityById(S.prayer.city);
   const L = S.prayer.loc;
   if (L) {
@@ -1882,6 +1996,14 @@ function applyLoc(lat, lng, acc, geoName) {
   else if (prev && prev.name !== name) toast(`تم تحديث موقعك: ${name}`);
   if (current === 'adhan') renderAdhan(); updateClock(); scheduleNative();
   try { wxLoad(true).catch(() => {}); } catch (e) {}
+  // the country decides the calculation method: find it from the nearest city in the world list
+  citiesLoad().then(W => {
+    let nb = null, bd = 1e9; for (const c of W) { if (Math.abs(c.lat - lat) > 2) continue; const dd = distKm(lat, lng, c.lat, c.lng); if (dd < bd) { bd = dd; nb = c; } }
+    const L = S.prayer.loc; if (!nb || !L || L.lat !== lat || bd > 300) return;
+    const m2 = countryMethod(nb.cc), n2 = L.name === 'موقعي الحالي' && bd < 40 ? nb.name : L.name;
+    if (m2 === L.method && n2 === L.name) return;
+    L.method = m2; L.name = n2; save(); if (current === 'adhan') renderAdhan(); updateClock(); scheduleNative();
+  }).catch(() => {});
 }
 window.onNativeLoc = (lat, lng, acc, name) => applyLoc(lat, lng, acc, name);
 window.onNativeLocFail = (why) => {
@@ -2098,8 +2220,8 @@ function renderAdhan() {
         <button class="btn" id="abgPrev">${ico('play')} معاينة الشاشة</button></div>` : ''}
       ${NATIVE ? `<div class="set-row" id="pLog"><div class="ic2">${ico('book')}</div><div class="lbl"><b>سجل الأذان</b><small>متى ضُبط كل أذان ومتى وصل — للتأكد من عمله</small></div>${ico('chev-l')}</div>` : ''}
       ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('bell')}</div><div class="lbl"><b>مواقيت الصلاة في الإشعارات</b><small>إشعار دائم بالصلاة القادمة وعدّاد تنازلي</small></div><button class="switch ${S.prayer.pin ? 'on' : ''}" id="pPin" aria-label="إشعار المواقيت"></button></div>` : ''}
-      <div class="set-row"><div class="ic2">${ico('pin')}</div><div class="lbl"><b>المدينة</b></div><select class="sel" id="pCity">${opts([['auto', '📍 تلقائي حسب موقعي'], ...CITIES.map(x => [x.id, x.name])], S.prayer.city)}</select></div>
-      <div class="set-row"><div class="ic2">${ico('book')}</div><div class="lbl"><b>طريقة الحساب</b></div><select class="sel" id="pMethod">${opts([['', 'تلقائي حسب المدينة'], ...Object.entries(PrayerCalc.METHODS).map(([k, m]) => [k, m.name])], S.prayer.method)}</select></div>
+      <div class="set-row"><div class="ic2">${ico('pin')}</div><div class="lbl"><b>المدينة</b></div><button class="sel" id="pCity">${c.auto ? 'تلقائي' : esc(c.name)}</button></div>
+      <div class="set-row"><div class="ic2">${ico('book')}</div><div class="lbl"><b>طريقة الحساب</b></div><select class="sel" id="pMethod">${opts([['', 'تلقائي: ' + PrayerCalc.METHODS[city().method].name], ...Object.entries(PrayerCalc.METHODS).map(([k, m]) => [k, m.name])], S.prayer.method)}</select></div>
       <div class="set-row"><div class="ic2">${ico('sun')}</div><div class="lbl"><b>حساب العصر</b></div><select class="sel" id="pAsr">${opts([[1, 'الجمهور (المثل)'], [2, 'الحنفي (المثلين)']], S.prayer.asr)}</select></div>
       ${permRows()}
       <div class="note-s">المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي. ${NATIVE ? 'يُرفع الأذان في وقته حتى والتطبيق مغلق، ومعه إشعار فيه زر إيقاف.' : 'يعمل الأذان التلقائي أثناء فتح التطبيق؛ وللأذان والتطبيق مغلق ثبّت نسخة الأندرويد.'}</div>
@@ -2139,11 +2261,7 @@ function renderAdhan() {
   $('#pVoice').onchange = (e) => { S.prayer.voice = e.target.value; save(); stopAdhan(); setVoiceSrc(); renderAdhan(); };
   const pp = $('#pPin'); if (pp) pp.onclick = () => { S.prayer.pin = !S.prayer.pin; save(); renderAdhan(); };
   $('#pOn').onclick = () => { S.prayer.on = !S.prayer.on; save(); renderAdhan(); };
-  $('#pCity').onchange = (e) => {
-    const v2 = e.target.value;
-    if (v2 === 'auto') { S.prayer.city = 'auto'; save(); renderAdhan(); locate(true); return; }
-    S.prayer.city = v2; S.prayer.fallback = v2; save(); renderAdhan(); toast('تم تحديث المواقيت');
-  };
+  $('#pCity').onclick = citySheet;
   const lb = $('#pLocate'); if (lb) lb.onclick = () => { S.prayer.city = 'auto'; save(); locate(true); };
   $('#pMethod').onchange = (e) => { S.prayer.method = e.target.value; save(); renderAdhan(); };
   $('#pAsr').onchange = (e) => { S.prayer.asr = +e.target.value; save(); renderAdhan(); };
