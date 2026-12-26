@@ -13,12 +13,11 @@ import android.widget.RemoteViews;
 
 /**
  * The playing card in the notification shade / lock screen of phones that show media as an ordinary notification (vivo):
- * one orange card, centred text, and white round buttons with a shadow. Other phones build their own player from MediaStyle.
- * The system draws the frame around it (app icon and arrow); it takes the same orange when it honours setColorized,
- * which Android allows only while the notification belongs to a foreground service.
+ * the system's own background, with the text and white round buttons in one row beside the app icon. It has no expanded
+ * form, because that one gets a header line that pushes the icon off centre. Other phones build a player from MediaStyle.
  */
 final class NotifCard {
-    static final int ORANGE = 0xFFF5923B, PURPLE = 0xFF5A2690;
+    private static final int PURPLE = 0xFF5A2690;
 
     static boolean use() {
         String m = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT);
@@ -26,14 +25,12 @@ final class NotifCard {
     }
 
     static void apply(Context c, Notification.Builder b, String title, String sub, boolean playing, PendingIntent prev, PendingIntent toggle, PendingIntent next) {
-        b.setColor(ORANGE).setStyle(new Notification.DecoratedCustomViewStyle());
-        if (Build.VERSION.SDK_INT >= 26) b.setColorized(true);
-        b.setCustomContentView(view(c, R.layout.notif_card_s, title, sub, playing, prev, toggle, next));
-        b.setCustomBigContentView(view(c, R.layout.notif_card, title, sub, playing, prev, toggle, next));
+        if (Build.VERSION.SDK_INT < 31) b.setStyle(new Notification.DecoratedCustomViewStyle());   // from 31 on the system adds the icon by itself
+        b.setCustomContentView(view(c, title, sub, playing, prev, toggle, next));
     }
 
-    private static RemoteViews view(Context c, int layout, String title, String sub, boolean playing, PendingIntent prev, PendingIntent toggle, PendingIntent next) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+    private static RemoteViews view(Context c, String title, String sub, boolean playing, PendingIntent prev, PendingIntent toggle, PendingIntent next) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.notif_card);
         v.setTextViewText(R.id.nc_title, title);
         v.setTextViewText(R.id.nc_artist, sub);
         v.setViewVisibility(R.id.nc_artist, sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);
@@ -56,17 +53,17 @@ final class NotifCard {
     private static synchronized Bitmap circle(Context c, int icon) {
         Bitmap o = cache.get(icon);
         if (o != null) return o;
-        int s = 192; float r = s * .36f, y = s * .47f;
+        int s = 192; float r = s * .41f, y = s * .46f;
         o = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(o);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(0xFFFFFFFF);
-        p.setShadowLayer(s * .085f, 0, s * .045f, 0x66280F46);
+        p.setShadowLayer(s * .055f, 0, s * .03f, 0x73280F46);
         cv.drawCircle(s / 2f, y, r, p);
         Drawable d = c.getDrawable(icon);
         if (d != null) {
             d = d.mutate(); d.setTint(PURPLE);
-            int k = Math.round(s * .19f);
+            int k = Math.round(s * .23f);
             d.setBounds(s / 2 - k, Math.round(y) - k, s / 2 + k, Math.round(y) + k);
             d.draw(cv);
         }

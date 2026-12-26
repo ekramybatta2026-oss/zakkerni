@@ -267,14 +267,10 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         changed(false);
     }
 
-    private final Runnable letGo = () -> { if (!isPlaying()) stopFg(false); };
-
     void pause() {
         try { if (mp.isPlaying()) mp.pause(); } catch (Exception ignored) { }
         wantPlay = false;
-        h.removeCallbacks(letGo);
-        if (NotifCard.use() && foreground) h.postDelayed(letGo, 10 * 60_000L);   // the card loses its colour once it leaves the foreground
-        else stopFg(false);
+        stopFg(false);
         changed(false);
         save();
     }
