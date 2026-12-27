@@ -1,5 +1,5 @@
-const CACHE = 'zakkerni-v77';
-const FILES = ['./', './index.html', './privacy.html', './adhan.mp3', './adhan-fajr.mp3', './icon-192.png', './icon-512.png', './manifest.webmanifest', './quran.json', './tajweed.json'];
+const CACHE = 'zakkerni-v78';
+const FILES = ['./', './index.html', './privacy.html', './licenses.html', './adhan.mp3', './adhan-fajr.mp3', './icon-192.png', './icon-512.png', './manifest.webmanifest', './quran.json', './tajweed.json'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== 'qcf4').map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
