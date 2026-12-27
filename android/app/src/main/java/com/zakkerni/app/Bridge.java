@@ -237,6 +237,10 @@ public class Bridge {
     @JavascriptInterface
     public void splashDone() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::splashDone); }
 
+    /** How far magnetic north is from true north at a place (degrees, east positive): the compass gives the first, the qibla is counted from the second. */
+    @JavascriptInterface
+    public float declination(double lat, double lng) { return new android.hardware.GeomagneticField((float) lat, (float) lng, 0, System.currentTimeMillis()).getDeclination(); }
+
     @JavascriptInterface
     public void setDarkBars(boolean dark) {
         MainActivity a = MainActivity.current;

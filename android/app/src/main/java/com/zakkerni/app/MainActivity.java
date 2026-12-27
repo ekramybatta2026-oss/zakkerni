@@ -494,7 +494,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         SensorManager.remapCoordinateSystem(rot, ax, ay, remapped);
         SensorManager.getOrientation(remapped, ori);
         double deg = (Math.toDegrees(ori[0]) + 360) % 360;
-        if (web != null) web.evaluateJavascript("window.onHeading && window.onHeading(" + String.format(java.util.Locale.US, "%.1f", deg) + "," + compassAcc + ")", null);
+        if (web != null) web.evaluateJavascript("window.onHeading && window.onHeading(" + String.format(java.util.Locale.US, "%.1f", deg) + "," + compassAcc + "," + Math.round(Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, rot[8]))))) + ")", null);
     }
 
     @Override
