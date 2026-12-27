@@ -1102,13 +1102,14 @@ html.en .rmt th{font-size:10.5px}html.en .rmt table{font-size:12px}
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],.txt,.qs-ayah,.qs-taf,.alog{-webkit-user-select:text;user-select:text}
 /* the splash clears quickly, so the icons are seen coming in */
-body:not(.qapp) #splash{transition:opacity .3s ease-out,visibility .3s}body:not(.qapp) #splash.hide>*{animation:none}
+body:not(.qapp) #splash{transition:opacity .2s ease-out,visibility .2s}body:not(.qapp) #splash.hide>*{animation:none}
 /* mosques from Google */
 .gsrc{font:500 14px Roboto,Arial,sans-serif;color:var(--muted);text-align:center;padding:12px}
 .gask{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;font-weight:800;font-size:13.5px;text-align:start;color:var(--purple);border-bottom:1px solid var(--line)}.gask span{flex:1}[data-theme="dark"] .gask{color:#D9B8F5}
 .gk-p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 12px}.gk-b{margin:12px 0}#gkIn{text-align:left;font-family:monospace}
 .gk-id{display:block;width:100%;text-align:center;padding:10px;border-radius:14px;background:var(--surface-2);color:var(--text)}.gk-id small{display:block;color:var(--muted);font-size:12px;direction:rtl}.gk-id b{display:block;font:600 11.5px/1.7 monospace;overflow-wrap:anywhere}
 .fly-log{text-align:center;color:var(--muted);font:500 13px monospace;margin:10px 0}
+body:not(.qapp) #splash img{animation-duration:.42s}body:not(.qapp) #splash :is(h1,.en,.tag){animation-duration:.32s;animation-delay:.08s}
 </style>
 </head>
 <body>
@@ -4752,11 +4753,11 @@ function ckCal() {
 load(); applySettings();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.settings.theme === 'auto' && applySettings()); } catch (e) {}
 window.onSystemTheme = () => { if (S.settings.theme === 'auto') applySettings(); };
-if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 4000);   // after the entry animation
+if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 3000);   // after the entry animation
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !QAPP) autoLocateIfStale(); });
 /* the heavy work (a month of alarms, the widgets) after the entry animation; at once if the app is left before that */
 let schedDue = true; const schedNow = () => { if (schedDue) { schedDue = false; scheduleNative(); } };
-setTimeout(schedNow, current === 'home' && !location.hash ? 5000 : 800);
+setTimeout(schedNow, current === 'home' && !location.hash ? 3500 : 800);
 document.addEventListener('visibilitychange', () => { if (document.hidden) schedNow(); });
 // installable web app (iPhone / any browser)
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
@@ -4764,12 +4765,12 @@ let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'sett
 go(SECTIONS[start] || ['favs', 'settings', 'adhan', 'qibla', 'mosques', 'player', 'clock', 'weather', 'quran', 'alarm', 'timer', 'stopwatch', 'calendar', 'ramadan', 'kahf'].includes(start) ? start : 'home', false);
 try { history.replaceState({ view: current }, '', '#' + (current === 'settings' ? 'prefs' : current)); } catch (e) {}
 if (QAPP && window.__qLogo) { const t0 = Date.now(); const iv = setInterval(() => { if (window.__qLogoDone || Date.now() - t0 > 3200) { clearInterval(iv); setTimeout(() => $('#splash').classList.add('hide'), 350); } }, 100); }
-else { setTimeout(flyPrep, 900); setTimeout(flyIn, 1600); }
+else { setTimeout(flyPrep, 250); setTimeout(flyIn, 650); }
 /* entering the app, as an iPhone unlocks: every icon and card starts in front of the screen (large, spread out from the middle) and
    sinks into its place on a soft spring, the middle first and the edges last. All in transforms worked out beforehand, so the phone only moves ready pictures */
-const FLY = { ms: 1100, wait: 70, spread: 240 };
-const flySpring = Array.from({ length: 46 }, (_, i) => {   // how far it still has to go, 1 to 0: sets off gently, lands with a very small give
-  const t = i / 45 * FLY.ms / 1000, w = 6.9, d = .8, r = w * Math.sqrt(1 - d * d), k = Math.exp(-d * w * t) * (Math.cos(r * t) + d * w / r * Math.sin(r * t));
+const FLY = { ms: 760, wait: 30, spread: 140 };
+const flySpring = Array.from({ length: 46 }, (_, i) => {   // how far it still has to go, 1 to 0: sets off gently, settles without a bounce
+  const t = i / 45 * FLY.ms / 1000, w = 10, d = .94, r = w * Math.sqrt(1 - d * d), k = Math.exp(-d * w * t) * (Math.cos(r * t) + d * w / r * Math.sin(r * t));
   return i === 45 ? 0 : k;
 });
 /* Smoothness: each piece becomes a picture of its own at its real size while the splash still covers it. Made only when the animation starts, the
@@ -4800,24 +4801,24 @@ function flyIn() {
   const an = L.flatMap(([e, q]) => {
     const dx = q.left + q.width / 2 - X, dy = q.top + q.height / 2 - Y, far = Math.min(1, Math.hypot(dx, dy) / R), delay = FLY.wait + far * FLY.spread * (bar.contains(e) ? .3 : 1), a = 1 - 1 / (1.8 + far * .6);
     const m = run(e, flySpring.map(x => { const s = 1 / (1 - a * x); return { transform: `translate3d(${(dx * (s - 1)).toFixed(2)}px,${(dy * (s - 1)).toFixed(2)}px,0) scale(${s.toFixed(4)})` }; }), { delay, duration: FLY.ms });
-    const f = run(e, [{ opacity: .01 }, { opacity: 1 }], { delay, duration: 340, easing: 'ease-in-out' });
+    const f = run(e, [{ opacity: .01 }, { opacity: 1 }], { delay, duration: 220, easing: 'ease-in-out' });
     m.onfinish = () => { m.cancel(); f.cancel(); };
     return [m, f];
   });
-  const b = run(bar, [{ transform: 'translate3d(0,130%,0)' }, { transform: 'none' }], { delay: FLY.wait + 60, duration: 680, easing: 'cubic-bezier(.22,.8,.3,1)' }); b.onfinish = () => b.cancel(); an.push(b);
-  const pill = $('#navPill'); if (pill) { const c = run(pill, [{ opacity: 0 }, { opacity: 1 }], { delay: FLY.wait + 480, duration: 260 }); c.onfinish = () => c.cancel(); an.push(c); }
-  // sets off when the phone has drawn everything and gone quiet: eight even frames in a row, or after 1.5 s at the latest
+  const b = run(bar, [{ transform: 'translate3d(0,130%,0)' }, { transform: 'none' }], { delay: FLY.wait + 20, duration: 460, easing: 'cubic-bezier(.22,.8,.3,1)' }); b.onfinish = () => b.cancel(); an.push(b);
+  const pill = $('#navPill'); if (pill) { const c = run(pill, [{ opacity: 0 }, { opacity: 1 }], { delay: FLY.wait + 320, duration: 200 }); c.onfinish = () => c.cancel(); an.push(c); }
+  // sets off when the phone has drawn everything and gone quiet: five even frames in a row, or after half a second at the latest
   let calm = 0, prev = 0, low = 1e3, ran = false; const t0 = performance.now(), fr = [];
   const watch = (t) => { if (prev) fr.push(t - prev); prev = t; if (flyL) requestAnimationFrame(watch); else flyReport(fr, t0); };
   const go1 = (t) => {
     if (ran) return;
     if (prev) { const d = t - prev; low = Math.min(low, Math.max(d, 4)); calm = d < Math.max(low * 1.6, 10) ? calm + 1 : 0; } prev = t;
-    if (calm < 8 && performance.now() - t0 < 1500) return requestAnimationFrame(go1);
+    if (calm < 5 && performance.now() - t0 < 500) return requestAnimationFrame(go1);
     ran = true; prev = 0; flyWait = Math.round(performance.now() - t0); leave(); an.forEach(x => x.play()); requestAnimationFrame(watch); setTimeout(land, FLY.wait + FLY.spread + FLY.ms + 300);
   };
   const land = () => { leave(); an.forEach(x => { if (x.playState !== 'idle') x.finish(); }); flyEnd(); };
   requestAnimationFrame(go1);
-  setTimeout(() => { if (!ran) { ran = true; land(); } }, 3000);   // never leaves anything hidden
+  setTimeout(() => { if (!ran) { ran = true; land(); } }, 1500);   // never leaves anything hidden
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.date !== todayKey()) { rollDay(); go(current, false); } else if (!document.hidden && current === 'alarm') ckAlarm(); });
 })();
