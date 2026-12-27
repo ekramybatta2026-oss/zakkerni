@@ -131,9 +131,11 @@ public class MainActivity extends Activity implements SensorEventListener {
 
         current = this;
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#FAF6FD"));
+        root.setBackgroundColor(getColor(R.color.splash));
         fastScreen(true);
         web = new WebView(this);
+        web.setBackgroundColor(getColor(R.color.splash));   // before the page draws: the splash's own colour, no white flash
+        root.postDelayed(this::splashDone, 4500);   // in case the page never says so
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 
@@ -412,12 +414,31 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     boolean darkUi = false;
 
-    void applyBars(boolean dark) {
-        darkUi = dark;
-        int bg = Color.parseColor(dark ? "#1D1726" : "#FAF6FD");
+    private boolean splash = true;   // the bars keep the splash's colour until it leaves
+
+    private void paintBars(int bg) {
         if (root != null) root.setBackgroundColor(bg);
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
+    }
+
+    void splashDone() {
+        if (!splash) return;
+        splash = false;
+        int from = getColor(R.color.splash), to = Color.parseColor(darkUi ? "#1D1726" : "#FAF6FD");
+        android.animation.ValueAnimator a = android.animation.ValueAnimator.ofArgb(from, to);
+        a.setDuration(200);
+        a.addUpdateListener(x -> paintBars((int) x.getAnimatedValue()));
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator x) { if (web != null) web.setBackgroundColor(to); applyBars(darkUi); }
+        });
+        a.start();
+    }
+
+    void applyBars(boolean dark) {
+        darkUi = dark;
+        paintBars(splash ? getColor(R.color.splash) : Color.parseColor(dark ? "#1D1726" : "#FAF6FD"));
+        if (splash) dark = true;   // white signs on the splash
         int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();

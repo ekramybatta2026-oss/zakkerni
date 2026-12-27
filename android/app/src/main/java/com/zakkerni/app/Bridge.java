@@ -235,6 +235,9 @@ public class Bridge {
     }
 
     @JavascriptInterface
+    public void splashDone() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::splashDone); }
+
+    @JavascriptInterface
     public void setDarkBars(boolean dark) {
         MainActivity a = MainActivity.current;
         if (a != null) a.runOnUiThread(() -> a.applyBars(dark));

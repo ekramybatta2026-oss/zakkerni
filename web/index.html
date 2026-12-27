@@ -1110,6 +1110,8 @@ body:not(.qapp) #splash{transition:opacity .2s ease-out,visibility .2s}body:not(
 .gk-id{display:block;width:100%;text-align:center;padding:10px;border-radius:14px;background:var(--surface-2);color:var(--text)}.gk-id small{display:block;color:var(--muted);font-size:12px;direction:rtl}.gk-id b{display:block;font:600 11.5px/1.7 monospace;overflow-wrap:anywhere}
 .fly-log{text-align:center;color:var(--muted);font:500 13px monospace;margin:10px 0}
 body:not(.qapp) #splash img{animation-duration:.42s}body:not(.qapp) #splash :is(h1,.en,.tag){animation-duration:.32s;animation-delay:.08s}
+/* the glow stays round the logo, so the edges are one colour with the window and the bars around the page */
+#splash{background:radial-gradient(circle at 50% 42%,var(--purple-l),var(--purple-d) 44%)}.qapp #splash{background:radial-gradient(circle at 50% 42%,#1FA36A,#0B4F33 44%)}
 </style>
 </head>
 <body>
@@ -4764,10 +4766,11 @@ if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') {
 let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'settings';
 go(SECTIONS[start] || ['favs', 'settings', 'adhan', 'qibla', 'mosques', 'player', 'clock', 'weather', 'quran', 'alarm', 'timer', 'stopwatch', 'calendar', 'ramadan', 'kahf'].includes(start) ? start : 'home', false);
 try { history.replaceState({ view: current }, '', '#' + (current === 'settings' ? 'prefs' : current)); } catch (e) {}
-if (QAPP && window.__qLogo) { const t0 = Date.now(); const iv = setInterval(() => { if (window.__qLogoDone || Date.now() - t0 > 3200) { clearInterval(iv); setTimeout(() => $('#splash').classList.add('hide'), 350); } }, 100); }
-else { setTimeout(flyPrep, 250); setTimeout(flyIn, 650); }
+if (QAPP && window.__qLogo) { const t0 = Date.now(); const iv = setInterval(() => { if (window.__qLogoDone || Date.now() - t0 > 3200) { clearInterval(iv); setTimeout(() => { $('#splash').classList.add('hide'); splashOff(); }, 350); } }, 100); }
+else { setTimeout(flyPrep, 200); setTimeout(flyIn, 480); }
 /* entering the app, as an iPhone unlocks: every icon and card starts in front of the screen (large, spread out from the middle) and
    sinks into its place on a soft spring, the middle first and the edges last. All in transforms worked out beforehand, so the phone only moves ready pictures */
+const FLY_HOLD = 260;   // the animations first run this long standing still behind the splash: the browser draws the pieces for them when they start running, not before
 const FLY = { ms: 760, wait: 30, spread: 140 };
 const flySpring = Array.from({ length: 46 }, (_, i) => {   // how far it still has to go, 1 to 0: sets off gently, settles without a bounce
   const t = i / 45 * FLY.ms / 1000, w = 10, d = .94, r = w * Math.sqrt(1 - d * d), k = Math.exp(-d * w * t) * (Math.cos(r * t) + d * w / r * Math.sin(r * t));
@@ -4775,10 +4778,12 @@ const flySpring = Array.from({ length: 46 }, (_, i) => {   // how far it still h
 });
 /* Smoothness: each piece becomes a picture of its own at its real size while the splash still covers it. Made only when the animation starts, the
    phone would draw it at its largest size (nine times the pixels) and again on landing. For the same reason nothing on the page changes meanwhile */
-const flyParts = () => [$('.topbar'), ...document.querySelectorAll('.nav-in button'), ...[...$('#v-home').children].flatMap(e => e.matches('.tools,.sec-cards') ? [...e.children] : [e])].filter(Boolean);
+const flyParts = () => [$('.topbar'), ...[...$('#v-home').children].flatMap(e => e.matches('.tools,.sec-cards') ? [...e.children] : [e])].filter(Boolean);
+const splashOff = () => { try { window.AndroidBridge && AndroidBridge.splashDone && AndroidBridge.splashDone(); } catch (e) {} };   // the bars take the app's colour
 function flyPrep() {
   if (current !== 'home' || icCalm() || !document.body.animate) return;
   document.documentElement.classList.add('fly');   // pieces outside the screen must not widen the page
+  $('#splash').style.opacity = '.999';   // a fully opaque cover would keep the browser from drawing what is under it
   flyL = [...flyParts(), $('.nav-in')]; flyL.forEach(e => { e.style.willChange = 'transform,opacity'; });
 }
 function flyEnd() {
@@ -4793,20 +4798,23 @@ function flyReport(fr) {
   flyLog = `${Math.round(1000 / m)}Hz · ${fr.filter(d => d > m * 1.6).length}/${fr.length} · ${Math.round(x)}ms @${Math.round(at)} · +${flyWait}`;
 }
 function flyIn() {
-  const sp = $('#splash'), leave = () => sp.classList.add('hide');
+  const sp = $('#splash'), leave = () => { sp.style.opacity = ''; sp.classList.add('hide'); splashOff(); };
   if (current !== 'home' || !flyL) { leave(); return flyEnd(); }
   const X = innerWidth / 2, Y = innerHeight / 2, R = Math.hypot(X, Y), bar = $('.nav-in');
   const L = flyParts().map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].width);
-  const run = (e, frames, o) => { const m = e.animate(frames, { fill: 'both', ...o }); m.pause(); return m; };
+  const run = (e, frames, o) => {
+    const hold = FLY_HOLD + o.delay, all = hold + o.duration, n = frames.length - 1;
+    const m = e.animate([{ ...frames[0], offset: 0 }, ...frames.map((f, i) => ({ ...f, offset: (hold + o.duration * i / n) / all, easing: o.easing || 'linear' }))], { fill: 'both', duration: all }); m.pause(); return m;
+  };
   const an = L.flatMap(([e, q]) => {
-    const dx = q.left + q.width / 2 - X, dy = q.top + q.height / 2 - Y, far = Math.min(1, Math.hypot(dx, dy) / R), delay = FLY.wait + far * FLY.spread * (bar.contains(e) ? .3 : 1), a = 1 - 1 / (1.8 + far * .6);
-    const m = run(e, flySpring.map(x => { const s = 1 / (1 - a * x); return { transform: `translate3d(${(dx * (s - 1)).toFixed(2)}px,${(dy * (s - 1)).toFixed(2)}px,0) scale(${s.toFixed(4)})` }; }), { delay, duration: FLY.ms });
+    const dx = q.left + q.width / 2 - X, dy = q.top + q.height / 2 - Y, far = Math.min(1, Math.hypot(dx, dy) / R), delay = FLY.wait + far * FLY.spread, z = .9;
+    // never above 1.45 times its size: past 1.5 the browser draws the piece again in mid-flight, which is a stop on the phone. The spread makes up for it
+    const m = run(e, flySpring.map(x => ({ transform: `translate3d(${(dx * z * x).toFixed(2)}px,${(dy * z * x).toFixed(2)}px,0) scale(${(1 + .45 * x).toFixed(4)})` })), { delay, duration: FLY.ms });
     const f = run(e, [{ opacity: .01 }, { opacity: 1 }], { delay, duration: 220, easing: 'ease-in-out' });
     m.onfinish = () => { m.cancel(); f.cancel(); };
     return [m, f];
   });
   const b = run(bar, [{ transform: 'translate3d(0,130%,0)' }, { transform: 'none' }], { delay: FLY.wait + 20, duration: 460, easing: 'cubic-bezier(.22,.8,.3,1)' }); b.onfinish = () => b.cancel(); an.push(b);
-  const pill = $('#navPill'); if (pill) { const c = run(pill, [{ opacity: 0 }, { opacity: 1 }], { delay: FLY.wait + 320, duration: 200 }); c.onfinish = () => c.cancel(); an.push(c); }
   // sets off when the phone has drawn everything and gone quiet: five even frames in a row, or after half a second at the latest
   let calm = 0, prev = 0, low = 1e3, ran = false; const t0 = performance.now(), fr = [];
   const watch = (t) => { if (prev) fr.push(t - prev); prev = t; if (flyL) requestAnimationFrame(watch); else flyReport(fr, t0); };
@@ -4814,11 +4822,11 @@ function flyIn() {
     if (ran) return;
     if (prev) { const d = t - prev; low = Math.min(low, Math.max(d, 4)); calm = d < Math.max(low * 1.6, 10) ? calm + 1 : 0; } prev = t;
     if (calm < 5 && performance.now() - t0 < 500) return requestAnimationFrame(go1);
-    ran = true; prev = 0; flyWait = Math.round(performance.now() - t0); leave(); an.forEach(x => x.play()); requestAnimationFrame(watch); setTimeout(land, FLY.wait + FLY.spread + FLY.ms + 300);
+    ran = true; prev = 0; flyWait = Math.round(performance.now() - t0); an.forEach(x => x.play()); setTimeout(() => { leave(); requestAnimationFrame(watch); }, FLY_HOLD); setTimeout(land, FLY_HOLD + FLY.wait + FLY.spread + FLY.ms + 300);
   };
   const land = () => { leave(); an.forEach(x => { if (x.playState !== 'idle') x.finish(); }); flyEnd(); };
   requestAnimationFrame(go1);
-  setTimeout(() => { if (!ran) { ran = true; land(); } }, 1500);   // never leaves anything hidden
+  setTimeout(() => { if (!ran) { ran = true; land(); } }, 1800);   // never leaves anything hidden
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.date !== todayKey()) { rollDay(); go(current, false); } else if (!document.hidden && current === 'alarm') ckAlarm(); });
 })();
