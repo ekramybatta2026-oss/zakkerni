@@ -132,6 +132,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         current = this;
         root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#FAF6FD"));
+        fastScreen(true);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
@@ -209,6 +210,20 @@ public class MainActivity extends Activity implements SensorEventListener {
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
         }
+    }
+
+    /** Ask for the screen's fastest rate at its present size: some phones keep an app at 60 Hz unless it asks. Left to the phone again while a page is being read. */
+    void fastScreen(boolean on) {
+        try {
+            android.view.Display d = getWindowManager().getDefaultDisplay();
+            android.view.Display.Mode now = d.getMode(), best = now;
+            for (android.view.Display.Mode m : d.getSupportedModes())
+                if (m.getPhysicalWidth() == now.getPhysicalWidth() && m.getPhysicalHeight() == now.getPhysicalHeight() && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            android.view.WindowManager.LayoutParams p = getWindow().getAttributes();
+            int id = on ? best.getModeId() : 0;
+            if (p.preferredDisplayModeId == id) return;
+            p.preferredDisplayModeId = id; getWindow().setAttributes(p);
+        } catch (Exception ignored) { }
     }
 
     static final int REQ_LOC_NATIVE = 7703;

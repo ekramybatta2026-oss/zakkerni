@@ -353,6 +353,7 @@ public class Bridge {
     public void keepScreenOn(boolean on) {
         MainActivity a = MainActivity.current;
         if (a != null) a.runOnUiThread(() -> {
+            a.fastScreen(!on);
             if (on) a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else a.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         });

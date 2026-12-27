@@ -1108,6 +1108,7 @@ body:not(.qapp) #splash{transition:opacity .3s ease-out,visibility .3s}body:not(
 .gask{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;font-weight:800;font-size:13.5px;text-align:start;color:var(--purple);border-bottom:1px solid var(--line)}.gask span{flex:1}[data-theme="dark"] .gask{color:#D9B8F5}
 .gk-p{color:var(--muted);font-size:14px;line-height:1.7;margin:0 0 12px}.gk-b{margin:12px 0}#gkIn{text-align:left;font-family:monospace}
 .gk-id{display:block;width:100%;text-align:center;padding:10px;border-radius:14px;background:var(--surface-2);color:var(--text)}.gk-id small{display:block;color:var(--muted);font-size:12px;direction:rtl}.gk-id b{display:block;font:600 11.5px/1.7 monospace;overflow-wrap:anywhere}
+.fly-log{text-align:center;color:var(--muted);font:500 13px monospace;margin:10px 0}
 </style>
 </head>
 <body>
@@ -2595,7 +2596,7 @@ function renderSettings() {
       <p style="margin:6px 0"><b>ذَكِّرني — Zakkerni</b> · رفيقك في الذكر اليومي.<br>المصدر: كتاب «حصن المسلم من أذكار الكتاب والسنة» للشيخ سعيد بن علي بن وهف القحطاني. بيانات المدن من GeoNames (رخصة CC BY 4.0). يعمل التطبيق دون إنترنت، ويحفظ تقدمك على جهازك فقط، ويبدأ يومًا جديدًا تلقائيًا كل يوم.</p>
       <b>ملاحظات للمراجعة:</b>
       <ul>${REVIEW_NOTES.map(n => `<li>${n}</li>`).join('')}</ul>
-    </div>`;
+    </div>${flyLog ? `<p class="fly-log" dir="ltr" translate="no">${flyLog}</p>` : ''}`;
   $('#sFavs').onclick = () => navTo('favs');
   v.querySelectorAll('[data-rem]').forEach(b => b.onclick = () => { const k = b.dataset.rem; S.rem[k] = S.rem[k] ? 0 : 1; save(); b.classList.toggle('on', !!S.rem[k]); scheduleReminders(); tick('tap'); });
   if ($('#bkS')) { $('#bkS').onclick = bkSave; $('#bkO').onclick = bkOpen; }
@@ -4753,7 +4754,10 @@ try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () =
 window.onSystemTheme = () => { if (S.settings.theme === 'auto') applySettings(); };
 if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 4000);   // after the entry animation
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !QAPP) autoLocateIfStale(); });
-setTimeout(scheduleNative, 800);
+/* the heavy work (a month of alarms, the widgets) after the entry animation; at once if the app is left before that */
+let schedDue = true; const schedNow = () => { if (schedDue) { schedDue = false; scheduleNative(); } };
+setTimeout(schedNow, current === 'home' && !location.hash ? 5000 : 800);
+document.addEventListener('visibilitychange', () => { if (document.hidden) schedNow(); });
 // installable web app (iPhone / any browser)
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'settings';
@@ -4781,6 +4785,12 @@ function flyEnd() {
   if (flyL) flyL.forEach(e => { e.style.willChange = ''; }); flyL = null;
   if (homeLate) { homeLate = false; if (current === 'home') renderHome(); }
 }
+/* how smooth it was on this phone, shown at the end of the settings: frames a second, the longest stop and when it came */
+let flyWait = 0, flyLog = '';
+function flyReport(fr) {
+  if (fr.length < 20) return; const m = [...fr].sort((a, b) => a - b)[fr.length >> 1], x = Math.max(...fr), i = fr.indexOf(x), at = fr.slice(0, i).reduce((a, b) => a + b, 0);
+  flyLog = `${Math.round(1000 / m)}Hz · ${fr.filter(d => d > m * 1.6).length}/${fr.length} · ${Math.round(x)}ms @${Math.round(at)} · +${flyWait}`;
+}
 function flyIn() {
   const sp = $('#splash'), leave = () => sp.classList.add('hide');
   if (current !== 'home' || !flyL) { leave(); return flyEnd(); }
@@ -4796,9 +4806,18 @@ function flyIn() {
   });
   const b = run(bar, [{ transform: 'translate3d(0,130%,0)' }, { transform: 'none' }], { delay: FLY.wait + 60, duration: 680, easing: 'cubic-bezier(.22,.8,.3,1)' }); b.onfinish = () => b.cancel(); an.push(b);
   const pill = $('#navPill'); if (pill) { const c = run(pill, [{ opacity: 0 }, { opacity: 1 }], { delay: FLY.wait + 480, duration: 260 }); c.onfinish = () => c.cancel(); an.push(c); }
-  let n = 0; const go1 = () => { if (++n < 4) return requestAnimationFrame(go1); leave(); an.forEach(x => x.play()); };   // a few frames to draw the layers behind the splash
+  // sets off when the phone has drawn everything and gone quiet: eight even frames in a row, or after 1.5 s at the latest
+  let calm = 0, prev = 0, low = 1e3, ran = false; const t0 = performance.now(), fr = [];
+  const watch = (t) => { if (prev) fr.push(t - prev); prev = t; if (flyL) requestAnimationFrame(watch); else flyReport(fr, t0); };
+  const go1 = (t) => {
+    if (ran) return;
+    if (prev) { const d = t - prev; low = Math.min(low, Math.max(d, 4)); calm = d < Math.max(low * 1.6, 10) ? calm + 1 : 0; } prev = t;
+    if (calm < 8 && performance.now() - t0 < 1500) return requestAnimationFrame(go1);
+    ran = true; prev = 0; flyWait = Math.round(performance.now() - t0); leave(); an.forEach(x => x.play()); requestAnimationFrame(watch); setTimeout(land, FLY.wait + FLY.spread + FLY.ms + 300);
+  };
+  const land = () => { leave(); an.forEach(x => { if (x.playState !== 'idle') x.finish(); }); flyEnd(); };
   requestAnimationFrame(go1);
-  setTimeout(() => { leave(); an.forEach(x => { if (x.playState !== 'idle') x.finish(); }); flyEnd(); }, FLY.wait + FLY.spread + FLY.ms + 500);   // never leaves anything hidden
+  setTimeout(() => { if (!ran) { ran = true; land(); } }, 3000);   // never leaves anything hidden
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.date !== todayKey()) { rollDay(); go(current, false); } else if (!document.hidden && current === 'alarm') ckAlarm(); });
 })();
