@@ -1101,8 +1101,8 @@ html.en .rmt th{font-size:10.5px}html.en .rmt table{font-size:12px}
 /* a long press must not select the interface's own words (the sheet opens under the finger); only text worth copying stays selectable */
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,[contenteditable],.txt,.qs-ayah,.qs-taf,.alog{-webkit-user-select:text;user-select:text}
-/* the splash clears quickly, its logo passing towards the viewer, so the icons are seen coming in */
-body:not(.qapp) #splash{transition:opacity .3s ease-out,visibility .3s}body:not(.qapp) #splash.hide>*{animation:none;transform:scale(1.7);opacity:0;transition:transform .3s ease-in,opacity .22s ease-out}
+/* the splash clears quickly, so the icons are seen coming in */
+body:not(.qapp) #splash{transition:opacity .3s ease-out,visibility .3s}body:not(.qapp) #splash.hide>*{animation:none}
 /* mosques from Google */
 .gsrc{font:500 14px Roboto,Arial,sans-serif;color:var(--muted);text-align:center;padding:12px}
 .gask{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;font-weight:800;font-size:13.5px;text-align:start;color:var(--purple);border-bottom:1px solid var(--line)}.gask span{flex:1}[data-theme="dark"] .gask{color:#D9B8F5}
@@ -1737,6 +1737,8 @@ $('#themeQuick').onclick = () => { S.settings.theme = effTheme() === 'dark' ? 'l
 
 /* ---------- Router ---------- */
 let current = 'home';
+let flyL = null, homeLate = false;   // the entry animation, see flyPrep
+const flying = () => document.documentElement.classList.contains('fly');
 let goBoot = false, qTrans = null;   // qTrans = finishes the running mushaf transition at once
 function goChrome(view) {   // everything that visibly changes the screen when entering / leaving the mushaf
   const wasQ = document.body.classList.contains('qfull'), isQ = view === 'quran';
@@ -2043,6 +2045,7 @@ function suggested() {
   return n >= t.asr + PRAYED && n < t.isha ? 'evening' : '';
 }
 function renderHome() {
+  if (flying()) { homeLate = true; return; }
   const { hijri, greg, day } = dates();
   afterReset();
   const keys = ['morning', 'evening', 'sleep'];
@@ -2883,6 +2886,7 @@ function countdown(ms) {
   return nd([h, m, sec].map(v => String(v).padStart(2, '0')).join(':'));
 }
 function updateClock() {
+  if (flying()) return;   // see flyPrep
   const n = iqNow() || nextPrayer(); if (!n) return;
   const left = countdown(n.at - Date.now());
   const hn = $('#hnText'); if (hn) hn.innerHTML = `${n.iq ? 'إقامة' : 'الصلاة القادمة:'} <b>${n.name}</b> ${fmtTime(n.at)} · بعد ${left}`;
@@ -4747,7 +4751,7 @@ function ckCal() {
 load(); applySettings();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.settings.theme === 'auto' && applySettings()); } catch (e) {}
 window.onSystemTheme = () => { if (S.settings.theme === 'auto') applySettings(); };
-if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 1500);
+if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 4000);   // after the entry animation
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !QAPP) autoLocateIfStale(); });
 setTimeout(scheduleNative, 800);
 // installable web app (iPhone / any browser)
@@ -4756,7 +4760,7 @@ let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'sett
 go(SECTIONS[start] || ['favs', 'settings', 'adhan', 'qibla', 'mosques', 'player', 'clock', 'weather', 'quran', 'alarm', 'timer', 'stopwatch', 'calendar', 'ramadan', 'kahf'].includes(start) ? start : 'home', false);
 try { history.replaceState({ view: current }, '', '#' + (current === 'settings' ? 'prefs' : current)); } catch (e) {}
 if (QAPP && window.__qLogo) { const t0 = Date.now(); const iv = setInterval(() => { if (window.__qLogoDone || Date.now() - t0 > 3200) { clearInterval(iv); setTimeout(() => $('#splash').classList.add('hide'), 350); } }, 100); }
-else setTimeout(flyIn, 1600);
+else { setTimeout(flyPrep, 900); setTimeout(flyIn, 1600); }
 /* entering the app, as an iPhone unlocks: every icon and card starts in front of the screen (large, spread out from the middle) and
    sinks into its place on a soft spring, the middle first and the edges last. All in transforms worked out beforehand, so the phone only moves ready pictures */
 const FLY = { ms: 1100, wait: 70, spread: 240 };
@@ -4764,27 +4768,37 @@ const flySpring = Array.from({ length: 46 }, (_, i) => {   // how far it still h
   const t = i / 45 * FLY.ms / 1000, w = 6.9, d = .8, r = w * Math.sqrt(1 - d * d), k = Math.exp(-d * w * t) * (Math.cos(r * t) + d * w / r * Math.sin(r * t));
   return i === 45 ? 0 : k;
 });
+/* Smoothness: each piece becomes a picture of its own at its real size while the splash still covers it. Made only when the animation starts, the
+   phone would draw it at its largest size (nine times the pixels) and again on landing. For the same reason nothing on the page changes meanwhile */
+const flyParts = () => [$('.topbar'), ...document.querySelectorAll('.nav-in button'), ...[...$('#v-home').children].flatMap(e => e.matches('.tools,.sec-cards') ? [...e.children] : [e])].filter(Boolean);
+function flyPrep() {
+  if (current !== 'home' || icCalm() || !document.body.animate) return;
+  document.documentElement.classList.add('fly');   // pieces outside the screen must not widen the page
+  flyL = [...flyParts(), $('.nav-in')]; flyL.forEach(e => { e.style.willChange = 'transform,opacity'; });
+}
+function flyEnd() {
+  document.documentElement.classList.remove('fly');
+  if (flyL) flyL.forEach(e => { e.style.willChange = ''; }); flyL = null;
+  if (homeLate) { homeLate = false; if (current === 'home') renderHome(); }
+}
 function flyIn() {
   const sp = $('#splash'), leave = () => sp.classList.add('hide');
-  if (current !== 'home' || icCalm() || !document.body.animate) return leave();
-  const v = $('#v-home'), X = innerWidth / 2, Y = innerHeight / 2, R = Math.hypot(X, Y), bar = $('.nav-in');
-  const L = [$('.topbar'), ...bar.querySelectorAll('button'), ...[...v.children].flatMap(e => e.matches('.tools,.sec-cards') ? [...e.children] : [e])]
-    .map(e => [e, e && e.getBoundingClientRect()]).filter(x => x[1] && x[1].width);
-  const root = document.documentElement; root.classList.add('fly');   // pieces outside the screen must not widen the page
+  if (current !== 'home' || !flyL) { leave(); return flyEnd(); }
+  const X = innerWidth / 2, Y = innerHeight / 2, R = Math.hypot(X, Y), bar = $('.nav-in');
+  const L = flyParts().map(e => [e, e.getBoundingClientRect()]).filter(x => x[1].width);
   const run = (e, frames, o) => { const m = e.animate(frames, { fill: 'both', ...o }); m.pause(); return m; };
   const an = L.flatMap(([e, q]) => {
-    const dx = q.left + q.width / 2 - X, dy = q.top + q.height / 2 - Y, far = Math.min(1, Math.hypot(dx, dy) / R), delay = FLY.wait + far * FLY.spread * (bar.contains(e) ? .3 : 1), a = 1 - 1 / (2.1 + far * .9);
-    e.style.willChange = 'transform,opacity';
+    const dx = q.left + q.width / 2 - X, dy = q.top + q.height / 2 - Y, far = Math.min(1, Math.hypot(dx, dy) / R), delay = FLY.wait + far * FLY.spread * (bar.contains(e) ? .3 : 1), a = 1 - 1 / (1.8 + far * .6);
     const m = run(e, flySpring.map(x => { const s = 1 / (1 - a * x); return { transform: `translate3d(${(dx * (s - 1)).toFixed(2)}px,${(dy * (s - 1)).toFixed(2)}px,0) scale(${s.toFixed(4)})` }; }), { delay, duration: FLY.ms });
-    const f = run(e, [{ opacity: 0 }, { opacity: 1 }], { delay, duration: 340, easing: 'ease-in-out' });
-    m.onfinish = () => { m.cancel(); f.cancel(); e.style.willChange = ''; };
+    const f = run(e, [{ opacity: .01 }, { opacity: 1 }], { delay, duration: 340, easing: 'ease-in-out' });
+    m.onfinish = () => { m.cancel(); f.cancel(); };
     return [m, f];
   });
   const b = run(bar, [{ transform: 'translate3d(0,130%,0)' }, { transform: 'none' }], { delay: FLY.wait + 60, duration: 680, easing: 'cubic-bezier(.22,.8,.3,1)' }); b.onfinish = () => b.cancel(); an.push(b);
   const pill = $('#navPill'); if (pill) { const c = run(pill, [{ opacity: 0 }, { opacity: 1 }], { delay: FLY.wait + 480, duration: 260 }); c.onfinish = () => c.cancel(); an.push(c); }
   let n = 0; const go1 = () => { if (++n < 4) return requestAnimationFrame(go1); leave(); an.forEach(x => x.play()); };   // a few frames to draw the layers behind the splash
   requestAnimationFrame(go1);
-  setTimeout(() => { leave(); root.classList.remove('fly'); an.forEach(x => { if (x.playState !== 'idle') x.finish(); }); }, FLY.wait + FLY.spread + FLY.ms + 900);   // never leaves anything hidden
+  setTimeout(() => { leave(); an.forEach(x => { if (x.playState !== 'idle') x.finish(); }); flyEnd(); }, FLY.wait + FLY.spread + FLY.ms + 500);   // never leaves anything hidden
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S.date !== todayKey()) { rollDay(); go(current, false); } else if (!document.hidden && current === 'alarm') ckAlarm(); });
 })();
