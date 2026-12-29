@@ -128,7 +128,7 @@ final class SmartWidgets {
         boolean label = k == SMALL || k == TALL;   // the wide shapes say everything in one line
         if (label) text(v, R.id.w_label, since ? (k == SMALL ? "حان أذان" : "أذان") : k == SMALL ? "الصلاة القادمة" : "القادمة:", sub, 0);
         if (n == null) {
-            text(v, R.id.w_next, "افتح ذَكِّرني", main, 0);
+            text(v, R.id.w_next, "افتح ذَكِّروني", main, 0);
             if (label) v.setViewVisibility(R.id.w_time, View.GONE);
             v.setViewVisibility(R.id.w_chrono, View.GONE);
             if (list) for (int id : C) v.setViewVisibility(id, View.GONE);

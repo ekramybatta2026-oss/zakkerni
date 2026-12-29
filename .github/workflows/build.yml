@@ -1,8 +1,8 @@
-name: Build Zakkerni
+name: Build Zakkironi
 
 on:
   push:
-    branches: [main]
+    branches: [main, trial-zakkironi]   # the trial branch makes a pre-release only
     paths-ignore:
       - 'mahfazti/**'
       - '.github/workflows/mahfazti.yml'
@@ -86,11 +86,11 @@ jobs:
       - name: Collect outputs
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/full/release/app-full-release.apk out/Zakkerni.apk
+          cp android/app/build/outputs/apk/full/release/app-full-release.apk out/Zakkironi.apk
           cp android/app/build/outputs/apk/quran/release/app-quran-release.apk out/Quran.apk
-          cp android/app/build/outputs/bundle/fullRelease/app-full-release.aab out/Zakkerni.aab
-          cp android/wear/build/outputs/apk/release/wear-release.apk out/Zakkerni-WearOS.apk
-          cp android/wear/build/outputs/bundle/release/wear-release.aab out/Zakkerni-WearOS.aab
+          cp android/app/build/outputs/bundle/fullRelease/app-full-release.aab out/Zakkironi.aab
+          cp android/wear/build/outputs/apk/release/wear-release.apk out/Zakkironi-WearOS.apk
+          cp android/wear/build/outputs/bundle/release/wear-release.aab out/Zakkironi-WearOS.aab
 
       - uses: actions/download-artifact@v4
         continue-on-error: true
@@ -107,19 +107,22 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: ذَكِّرني ${{ github.run_number }}
-          make_latest: true
+          name: ذَكِّروني ${{ github.run_number }}${{ github.ref_name != 'main' && ' (تجربة)' || '' }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ github.ref_name != 'main' }}
+          make_latest: ${{ github.ref_name == 'main' }}
           body: |
-            ذَكِّرني — Zakkerni
-            - Zakkerni.apk: للتثبيت المباشر على أندرويد
+            ذَكِّروني — Zakkironi
+            - Zakkironi.apk: للتثبيت المباشر على أندرويد
             - Quran.apk: تطبيق القرآن المنفصل
-            - Zakkerni.aab: للرفع على Google Play
-            - Zakkerni-WearOS.apk: ساعات Wear OS
-            - Zakkerni-Amazfit-*.zpk: ساعات Amazfit
+            - Zakkironi.aab: للرفع على Google Play
+            - Zakkironi-WearOS.apk: ساعات Wear OS
+            - Zakkironi-Amazfit-*.zpk: ساعات Amazfit
           files: |
             out/*
 
   web:
+    if: ${{ github.ref_name == 'main' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

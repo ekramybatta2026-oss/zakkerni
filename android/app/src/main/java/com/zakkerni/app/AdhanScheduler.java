@@ -358,7 +358,7 @@ final class AdhanScheduler {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL_KEEP)
                 : new Notification.Builder(c).setPriority(Notification.PRIORITY_MIN);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
-                .setContentTitle(L.t("ذَكِّرني يعمل لضمان الأذان في موعده"))
+                .setContentTitle(L.t("ذَكِّروني يعمل لضمان الأذان في موعده"))
                 .setContentIntent(open).setOngoing(true).setShowWhen(false).setOnlyAlertOnce(true);
         return b.build();
     }

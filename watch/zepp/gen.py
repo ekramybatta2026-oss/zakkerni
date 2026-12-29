@@ -44,8 +44,8 @@ except Exception as e: known=set();print('device list not available:',e)
 for t in DEV:
     a=sum(map(list,DEV[t]),[]);DEV[t]=[[x for x in a if not known or x in known]];print(t,'left out:',[x for x in a if x not in DEV[t][0]])
 SC={t:SC[t] for t in SC if os.environ.get('ONLY',t)==t}
-json.dump({'configVersion':'v2','app':{'appId':1096731,'appName':'Zakkerni','appType':'app','version':{'code':int(os.environ.get('GITHUB_RUN_NUMBER','1')),'name':'1.0.'+os.environ.get('GITHUB_RUN_NUMBER','1')},'icon':'icon.png','vender':'Ekramy Farouk','description':'Prayer times and tasbih'},
+json.dump({'configVersion':'v2','app':{'appId':1096731,'appName':'Zakkironi','appType':'app','version':{'code':int(os.environ.get('GITHUB_RUN_NUMBER','1')),'name':'1.0.'+os.environ.get('GITHUB_RUN_NUMBER','1')},'icon':'icon.png','vender':'Ekramy Farouk','description':'Prayer times and tasbih'},
  'permissions':['data:os.device.info','device:os.local_storage','device:os.alarm','device:os.geolocation'],
  'runtime':{'apiVersion':{'compatible':'3.0.0','target':'3.0.0','minVersion':'3.0'}},'debug':False,
  'targets':{t:{'module':mod(),'platforms':[{'name':f'{t}-{i}','deviceSource':x} for i,x in enumerate(sum(map(list,DEV[t]),[]))],'designWidth':480} for t in SC},
- 'i18n':{'en-US':{'appName':'Zakkerni'},'ar-EG':{'appName':'ذكّرني'}},'defaultLanguage':'en-US'},open(R+'/app.json','w'),ensure_ascii=False,indent=1)
+ 'i18n':{'en-US':{'appName':'Zakkironi'},'ar-EG':{'appName':'ذكّروني'}},'defaultLanguage':'en-US'},open(R+'/app.json','w'),ensure_ascii=False,indent=1)

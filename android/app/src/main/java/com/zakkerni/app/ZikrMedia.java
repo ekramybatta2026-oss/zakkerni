@@ -45,7 +45,7 @@ final class ZikrMedia {
             if (Build.VERSION.SDK_INT >= 33) app.registerReceiver(r, f, Context.RECEIVER_NOT_EXPORTED);
             else app.registerReceiver(r, f);
         }
-        ms.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title).putString(MediaMetadata.METADATA_KEY_ARTIST, "ذَكِّرني").build());
+        ms.setMetadata(new MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, title).putString(MediaMetadata.METADATA_KEY_ARTIST, "ذَكِّروني").build());
         ms.setPlaybackState(new PlaybackState.Builder()
                 .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP)
                 .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, PlaybackState.PLAYBACK_POSITION_UNKNOWN, 1f).build());
@@ -55,7 +55,7 @@ final class ZikrMedia {
         PendingIntent tg = PendingIntent.getBroadcast(app, 71, new Intent(ACT).setPackage(app.getPackageName()).putExtra("c", playing ? "pause" : "play"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent st = PendingIntent.getBroadcast(app, 72, new Intent(ACT).setPackage(app.getPackageName()).putExtra("c", "stop"), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(app, PlayerService.CH) : new Notification.Builder(app);
-        b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8")).setContentTitle(L.t(title)).setContentText(L.t("ذَكِّرني"))
+        b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8")).setContentTitle(L.t(title)).setContentText(L.t("ذَكِّروني"))
                 .setContentIntent(open).setDeleteIntent(st).setOngoing(playing).setShowWhen(false).setOnlyAlertOnce(true)
                 .setVisibility(Notification.VISIBILITY_PUBLIC).setCategory(Notification.CATEGORY_TRANSPORT)
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(app, playing ? R.drawable.ic_p_pause : R.drawable.ic_p_play), L.t(playing ? "إيقاف مؤقت" : "تشغيل"), tg).build())
@@ -63,7 +63,7 @@ final class ZikrMedia {
                 .setLargeIcon(WidgetRenderer.fallbackArt(app));
         if (NotifCard.use()) {
             b.setActions(); b.setLargeIcon((android.graphics.Bitmap) null);
-            NotifCard.apply(app, b, L.t(title), L.t("ذَكِّرني"), playing, null, tg, null);
+            NotifCard.apply(app, b, L.t(title), L.t("ذَكِّروني"), playing, null, tg, null);
         }
         try { ((NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE)).notify(NID, b.build()); } catch (Exception ignored) { }
     }

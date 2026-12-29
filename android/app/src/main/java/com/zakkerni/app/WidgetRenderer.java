@@ -17,7 +17,7 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-/** Draws every Zakkerni widget type from the saved prayer times and each widget's own settings. */
+/** Draws every Zakkironi widget type from the saved prayer times and each widget's own settings. */
 final class WidgetRenderer {
     static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15;
     static final String WPREFS = "zakkerni_widgets";
@@ -241,7 +241,7 @@ final class WidgetRenderer {
         v.setViewVisibility(R.id.w_weather, wx.isEmpty() ? View.GONE : View.VISIBLE);
 
         if (n == null) {
-            setText(v, R.id.w_next, "افتح ذَكِّرني لتحديث المواقيت", main, 14 * f);
+            setText(v, R.id.w_next, "افتح ذَكِّروني لتحديث المواقيت", main, 14 * f);
             v.setViewVisibility(R.id.w_cd, View.GONE);
             return v;
         }
@@ -418,7 +418,7 @@ final class WidgetRenderer {
         String title = p != null ? p.title : sp.getString("title", "");
         String artist = p != null ? p.artist : sp.getString("artist", "");
         boolean playing = p != null && p.isPlaying();
-        if (title == null || title.isEmpty()) { title = "مشغّل ذَكِّرني"; artist = "اضغط لاختيار الملفات"; }
+        if (title == null || title.isEmpty()) { title = "مشغّل ذَكِّروني"; artist = "اضغط لاختيار الملفات"; }
         float ts = type == T_PLAYER_L ? 17 : type == T_PLAYER_S ? 13 : 15;
         setText(v, R.id.p_title, title, main, ts * f);
         setText(v, R.id.p_artist, artist == null ? "" : artist, sub, (type == T_PLAYER_S ? 10.5f : 12.5f) * f);

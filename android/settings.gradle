@@ -12,6 +12,6 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Zakkerni"
+rootProject.name = "Zakkironi"
 include ':app'
 include ':wear'
