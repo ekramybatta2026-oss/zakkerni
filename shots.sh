@@ -1,7 +1,15 @@
-mkdir -p shots; adb install -r android/app/build/outputs/apk/full/debug/*.apk
-adb shell settings put global time_12_24 12; adb shell service call alarm 3 s16 Asia/Riyadh
-adb shell wm size 2300x1960; adb shell wm density 320; adb shell settings put system user_rotation 0; sleep 3
+mkdir -p shots; rm -f shots/*; adb install -r -g android/app/build/outputs/apk/full/debug/*.apk
+adb shell settings put secure immersive_mode_confirmations confirmed
+adb shell service call alarm 3 s16 Asia/Riyadh
+adb emu geo fix 46.59 24.65; adb emu sensor set acceleration 0:0:9.81
+adb emu sensor status > shots/sensors.txt
+adb shell am start -W -n com.zakkerni.app/.MainActivity --es go qibla; sleep 14; adb emu geo fix 46.59 24.65; sleep 6
+q(){ for k in 1 2 3; do adb emu sensor set magnetic-field $2; adb emu sensor set acceleration $3; sleep 1; done; sleep 3; adb exec-out screencap -p > shots/q$1.png; }
+q 1_flat_heading100 -32.60:-5.75:-28.37 0:0:9.81
+q 2_flat_to_qibla 28.84:-16.25:-28.37 0:0:9.81
+q 3_magnet 63.84:-1.25:1.63 0:0:9.81
+q 4_raised45_qibla 28.84:-31.55:-8.57 0:6.93:6.93
+adb shell wm size 1960x1960; adb shell wm density 320; sleep 3
 A=com.zakkerni.app/.ShotActivity
-adb logcat -c
-i=0; for x in "" "--ez ago true" "--ez eng true" "--ez ar true"; do i=$((i+1)); adb shell am force-stop com.zakkerni.app; adb shell am start -W -n $A $x; sleep 6; adb exec-out screencap -p > shots/s$i.png; done
-adb logcat -d | grep -E "SHOT|AndroidRuntime|FATAL|Font" | tail -60 > shots/log.txt; ls -la shots
+i=0; for x in "" "--ez ago true"; do i=$((i+1)); adb shell am force-stop com.zakkerni.app; adb shell am start -W -n $A $x; sleep 6; adb exec-out screencap -p > shots/s$i.png; done
+adb logcat -d | grep -E "SHOT|AndroidRuntime|FATAL|chromium.*CONSOLE" | tail -60 > shots/log.txt; ls -la shots
