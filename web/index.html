@@ -513,6 +513,7 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .qm{position:absolute;left:-3px;top:0;bottom:0;width:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .qm b{writing-mode:vertical-rl;font-size:9px;line-height:1;font-weight:800;white-space:nowrap}
 .qm-q{color:#C2580C}.qm-s{color:#7137A8}[data-theme="dark"] .qm-s{color:#D9B8F5}[data-theme="dark"] .qm-q{color:#FFB066}
+.qr.qrh{height:calc(var(--lh,36px)*.86)}.qr.qrb{height:calc(var(--lh,36px)*1.14)}.qrb .ql{height:auto;align-self:stretch;padding-bottom:calc(var(--lh,36px)*.2)}
 .ql{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;white-space:nowrap;height:100%}
 .ql i{font-style:normal;border-radius:6px;transition:background .15s}
 .ql{position:relative}.ql i{position:relative;z-index:1}.qhb{position:absolute;top:6%;bottom:6%;border-radius:7px;background:rgba(156,122,74,.3);background:color-mix(in srgb,var(--qm) 30%,transparent);z-index:0;pointer-events:none}
@@ -4772,6 +4773,12 @@ async function qBuild(n) {
   qCache.set(n, box);
   return box;
 }
+const QROOM = .95;   // the text is a little narrower than its line, so that the words and the lines breathe
+/* a basmala under its surah's banner: the banner gives up some of its height, and the room goes between the basmala and the first verse (the page keeps its 15 lines) */
+function qBasmGap(box) {
+  const R = [...box.querySelectorAll('.qr')];
+  R.forEach((r, i) => { if (i && r.querySelector('.qbs') && R[i - 1].querySelector('.qh')) { r.classList.add('qrb'); R[i - 1].classList.add('qrh'); } });
+}
 function qFit(el, box, count, force) {
   const open = box.classList.contains('q-open');
   const land = !force && el.clientWidth > el.clientHeight * 1.15;   // phone turned sideways: fit by width, scroll vertically
@@ -4784,17 +4791,18 @@ function qFit(el, box, count, force) {
   box.querySelectorAll('.ql:not(.qh)').forEach(l => { const w = l.getBoundingClientRect().width; ws.push([l, w]); max = Math.max(max, w); });
   box.classList.remove('measure');
   // short lines (end of a surah, a sajdah line…) are centred like the printed mushaf instead of stretched
-  const centre = (fs) => ws.forEach(([l, w]) => l.classList.toggle('qc', !open && w * fs / 20 < (W - 2) * 0.8));
-  const byW = max ? 20 * (W - 2) / max : 20;
+  const centre = (fs) => ws.forEach(([l, w]) => l.classList.toggle('qc', !open && w * fs / 20 < (W - 2) * 0.8 * QROOM));
+  const byW = max ? 20 * (W - 2) / max * QROOM : 20;
+  qBasmGap(box);
   if (land) {
     const fs = Math.min(byW, open ? 34 : 48);
-    box.style.setProperty('--lh', (fs / 0.6) + 'px');
+    box.style.setProperty('--lh', (fs * 2) + 'px');
     box.style.fontSize = fs + 'px'; centre(fs);
     return;
   }
   if (open) {   // opening pages: large, compact lines centred in the frame (printed-mushaf style)
-    const avail = el.clientHeight - 70, fs = Math.min(byW, 40, avail / (count * 1.7));
-    box.style.setProperty('--lh', Math.min(fs * 2.2, avail / count) + 'px'); box.style.fontSize = fs + 'px'; return;
+    const avail = el.clientHeight - 70, fs = Math.min(byW, 40, avail / (count * 1.9));
+    box.style.setProperty('--lh', Math.min(fs * 2.6, avail / count) + 'px'); box.style.fontSize = fs + 'px'; return;
   }
   const H = el.clientHeight, rows = 15;
   const lh = Math.max(18, H / rows);

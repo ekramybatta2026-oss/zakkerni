@@ -16,7 +16,7 @@ public class PlayerWidget extends PrayerWidget {
             for (int k = 0; k < cls.length; k++) {
                 int[] ids = m.getAppWidgetIds(new ComponentName(c, cls[k]));
                 if (ids == null) continue;
-                for (int id : ids) m.updateAppWidget(id, WidgetRenderer.build(c, types[k], WidgetRenderer.Cfg.load(c, id)));
+                for (int id : ids) try { m.updateAppWidget(id, WidgetRenderer.build(c, types[k], WidgetRenderer.Cfg.load(c, id))); } catch (Exception e) { android.util.Log.w("Zakkironi", "player widget", e); }
             }
         } catch (Exception ignored) { }
     }
