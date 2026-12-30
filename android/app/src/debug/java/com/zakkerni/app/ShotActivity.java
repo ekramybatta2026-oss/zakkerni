@@ -4,7 +4,7 @@ import org.json.*; import java.util.*;
 /** Test only: draws every widget at several sizes into one picture. */
 public class ShotActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); if (!getIntent().hasExtra("ban")) { android.util.DisplayMetrics dm = getApplicationContext().getResources().getDisplayMetrics(); dm.density = 2.75f; dm.densityDpi = 440; dm.scaledDensity = 2.75f; }
+        super.onCreate(b); if (!getIntent().hasExtra("ban")) { android.util.DisplayMetrics dm = getApplicationContext().getResources().getDisplayMetrics(); dm.density = 1.5f; dm.densityDpi = 240; dm.scaledDensity = 1.5f; }
         if (getIntent().hasExtra("call")) {
             long id = -1;
             try (android.database.Cursor c = getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[]{"_id"}, null, null, null)) { while (c != null && c.moveToNext()) id = c.getLong(0); }
@@ -53,8 +53,9 @@ public class ShotActivity extends Activity {
         } catch (Exception e) { throw new RuntimeException(e); }
         FrameLayout f = new FrameLayout(this); f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN); f.setBackgroundColor(0xFF5B6470); setContentView(f);
         int T0 = WidgetRenderer.T_SPRAY, Z = WidgetRenderer.T_SZIKR, C = WidgetRenderer.T_SCLOCK, P = WidgetRenderer.T_SPLAY, B = WidgetRenderer.T_STASB;
-        int[][] w = {{T0, 356, 190, 0, 0}, {T0, 356, 270, 0, 200}, {T0, 172, 180, 0, 480}};
-                float d = 2.75f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 440; dm.scaledDensity = d;
+        int[][] w = getIntent().hasExtra("p2") ? new int[][]{{T0,560,200,0,0},{P,560,200,570,0},{T0,400,300,0,210},{P,400,300,410,210},{B,300,300,820,210},{Z,560,200,0,520},{C,560,200,570,520},{T0,700,330,0,730},{B,400,200,710,730},{P,560,110,710,940}}
+            : new int[][]{{T0,280,130,0,0},{P,280,130,290,0},{B,280,130,580,0},{Z,280,130,0,140},{C,280,130,290,140},{T0,270,70,580,140},{P,270,70,580,220},{T0,130,130,0,300},{P,130,130,140,300},{B,130,130,280,300},{Z,130,130,420,300},{C,130,130,560,300},{T0,330,180,0,440},{P,330,180,340,440},{B,330,180,680,440},{Z,330,180,0,630},{C,330,180,340,630},{T0,330,240,680,630}};
+                float d = 1.5f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 240; dm.scaledDensity = d;
         for (int[] x : w) {
             WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0;
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(x[1] * d), Math.round(x[2] * d), Gravity.LEFT | Gravity.TOP); lp.leftMargin = Math.round((x[3] + 6) * d); lp.topMargin = Math.round((x[4] + 30) * d);
@@ -62,10 +63,10 @@ public class ShotActivity extends Activity {
             catch (Throwable e) { TextView t = new TextView(this); t.setText(String.valueOf(e) + " / " + e.getCause()); t.setTextColor(0xFFFFFF00); f.addView(t, lp); android.util.Log.e("SHOT", "type " + x[0], e); }
         }
         // the whole sheet is drawn to a file, whatever the size of the screen
-        final int side = Math.round(380 * d);
+        final int side = Math.round(1300 * d);
         f.postDelayed(() -> { try {
-            for (int k = 0; k < 3; k++) { f.measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(side * 2, View.MeasureSpec.EXACTLY)); f.layout(0, 0, side, side * 2); }
-            Bitmap o = Bitmap.createBitmap(side, side * 2, Bitmap.Config.ARGB_8888); f.draw(new Canvas(o));
+            for (int k = 0; k < 3; k++) { f.measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY)); f.layout(0, 0, side, side); }
+            Bitmap o = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888); f.draw(new Canvas(o));
             try (java.io.FileOutputStream s = new java.io.FileOutputStream(new java.io.File(getExternalFilesDir(null), getIntent().hasExtra("p2") ? "w2.png" : "w1.png"))) { o.compress(Bitmap.CompressFormat.PNG, 100, s); }
             android.util.Log.i("SHOT", "saved " + side);
         } catch (Throwable e) { android.util.Log.e("SHOT", "draw", e); } }, 3000);
