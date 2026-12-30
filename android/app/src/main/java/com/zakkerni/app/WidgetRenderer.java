@@ -470,7 +470,8 @@ final class WidgetRenderer {
                 if (ids == null) continue;
                 for (int id : ids) {
                     if (t == T_STACK) { m.notifyAppWidgetViewDataChanged(id, R.id.stack); any = true; continue; }
-                    m.updateAppWidget(id, build(c, t, Cfg.load(c, id))); any = true;
+                    any = true;
+                    try { m.updateAppWidget(id, build(c, t, Cfg.load(c, id))); } catch (Exception e) { android.util.Log.w("Zakkironi", "widget " + t, e); }   // one that fails does not stop the others
                 }
             }
         } catch (Exception ignored) { }

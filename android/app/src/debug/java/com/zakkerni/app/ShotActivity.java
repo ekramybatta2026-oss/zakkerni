@@ -24,6 +24,20 @@ public class ShotActivity extends Activity {
             hh.post(new Runnable() { public void run() { PlayerService q = PlayerService.inst; android.util.Log.i("SHOT", "mode " + am.getMode() + " playing " + (q != null && q.isPlaying()) + " at " + (q == null ? -1 : q.positionMs())); hh.postDelayed(this, 1000); } });
             return;
         }
+        if (getIntent().hasExtra("host")) {   // the way a real home screen does it: a bound widget, updated through the system
+            getSharedPreferences(PlayerService.PREFS, 0).edit().putString("title", "سورة البقرة كاملة 2026").putString("artist", "اكرامي فاروق").commit();
+            android.appwidget.AppWidgetHost h = new android.appwidget.AppWidgetHost(getApplicationContext(), 77); android.appwidget.AppWidgetManager m = android.appwidget.AppWidgetManager.getInstance(this);
+            FrameLayout f = new FrameLayout(this); f.setBackgroundColor(0xFF5B6470); setContentView(f); float d = getResources().getDisplayMetrics().density; h.startListening();
+            Class<?>[] cs = {SmartPlayer.class, SmartPrayer.class, PlayerWidget.class}; int y = 40;
+            for (Class<?> k : cs) for (int mw : new int[]{250, 300}) {
+                int id = h.allocateAppWidgetId(); boolean ok = m.bindAppWidgetIdIfAllowed(id, new android.content.ComponentName(this, k)); android.util.Log.i("SHOT", k.getSimpleName() + " bound " + ok); if (!ok) continue;
+                Bundle o = new Bundle(); int hh = k == SmartPrayer.class ? 170 : 78; o.putInt("appWidgetMinWidth", mw); o.putInt("appWidgetMaxWidth", 356); o.putInt("appWidgetMinHeight", hh); o.putInt("appWidgetMaxHeight", hh + 20); m.updateAppWidgetOptions(id, o);
+                View v = h.createView(getApplicationContext(), id, m.getAppWidgetInfo(id)); v.setPadding(0, 0, 0, 0);
+                FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(356 * d), Math.round(hh * d), Gravity.LEFT | Gravity.TOP); lp.topMargin = Math.round(y * d); f.addView(v, lp); y += hh + 8;
+            }
+            new Handler().postDelayed(() -> { WidgetRenderer.updateAll(this); android.util.Log.i("SHOT", "updateAll done"); }, 1500);
+            return;
+        }
         try {
             boolean ago = getIntent().getBooleanExtra("ago", false);
             long now = System.currentTimeMillis(); JSONArray a = new JSONArray();
