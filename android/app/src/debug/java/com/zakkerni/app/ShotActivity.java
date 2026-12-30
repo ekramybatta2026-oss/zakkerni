@@ -4,7 +4,7 @@ import org.json.*; import java.util.*;
 /** Test only: draws every widget at several sizes into one picture. */
 public class ShotActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b);
+        super.onCreate(b); { android.util.DisplayMetrics dm = getApplicationContext().getResources().getDisplayMetrics(); dm.density = 2.75f; dm.densityDpi = 440; dm.scaledDensity = 2.75f; }
         try {
             boolean ago = getIntent().getBooleanExtra("ago", false);
             long now = System.currentTimeMillis(); JSONArray a = new JSONArray();
@@ -19,8 +19,9 @@ public class ShotActivity extends Activity {
         } catch (Exception e) { throw new RuntimeException(e); }
         FrameLayout f = new FrameLayout(this); f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN); f.setBackgroundColor(0xFF5B6470); setContentView(f);
         int T0 = WidgetRenderer.T_SPRAY, Z = WidgetRenderer.T_SZIKR, C = WidgetRenderer.T_SCLOCK, P = WidgetRenderer.T_SPLAY;
-        int[][] w = getIntent().hasExtra("p2") ? new int[][]{{C, 168, 266, 0, 0}, {C, 168, 380, 178, 0}, {C, 168, 230, 356, 0}, {C, 356, 290, 534, 0}, {C, 356, 190, 356, 300}, {C, 168, 190, 0, 400}, {P, 168, 290, 720, 300}, {P, 356, 190, 178, 500}, {P, 168, 190, 0, 600}, {T0, 168, 266, 540, 500}, {T0, 356, 240, 178, 700}} : new int[][]{{T0, 356, 190, 0, 0}, {Z, 356, 190, 366, 0}, {T0, 168, 190, 0, 200}, {Z, 168, 190, 178, 200}, {C, 168, 190, 356, 200}, {P, 168, 190, 534, 200}, {T0, 168, 380, 0, 400}, {T0, 356, 90, 178, 400}, {Z, 356, 90, 178, 500}, {C, 356, 90, 178, 600}, {T0, 140, 150, 545, 500}, {Z, 140, 150, 545, 660}, {P, 356, 90, 178, 700}, {T0, 300, 150, 0, 790}, {Z, 300, 150, 310, 800}};
-        float d = getResources().getDisplayMetrics().density;
+        int[][] w = {{T0, 356, 190, 0, 0}, {T0, 356, 90, 0, 200}, {T0, 356, 290, 0, 300}, {T0, 300, 150, 0, 600}};
+        SmartWidgets.whiteWord = getIntent().hasExtra("p2");
+        float d = 2.75f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 440; dm.scaledDensity = d;
         for (int[] x : w) {
             WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0;
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(x[1] * d), Math.round(x[2] * d), Gravity.LEFT | Gravity.TOP); lp.leftMargin = Math.round((x[3] + 6) * d); lp.topMargin = Math.round((x[4] + 30) * d);
@@ -28,10 +29,10 @@ public class ShotActivity extends Activity {
             catch (Throwable e) { TextView t = new TextView(this); t.setText(String.valueOf(e) + " / " + e.getCause()); t.setTextColor(0xFFFFFF00); f.addView(t, lp); android.util.Log.e("SHOT", "type " + x[0], e); }
         }
         // the whole sheet is drawn to a file, whatever the size of the screen
-        final int side = Math.round(990 * d);
+        final int side = Math.round(380 * d);
         f.postDelayed(() -> { try {
-            for (int k = 0; k < 3; k++) { f.measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY)); f.layout(0, 0, side, side); }
-            Bitmap o = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888); f.draw(new Canvas(o));
+            for (int k = 0; k < 3; k++) { f.measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(side * 2, View.MeasureSpec.EXACTLY)); f.layout(0, 0, side, side * 2); }
+            Bitmap o = Bitmap.createBitmap(side, side * 2, Bitmap.Config.ARGB_8888); f.draw(new Canvas(o));
             try (java.io.FileOutputStream s = new java.io.FileOutputStream(new java.io.File(getExternalFilesDir(null), getIntent().hasExtra("p2") ? "w2.png" : "w1.png"))) { o.compress(Bitmap.CompressFormat.PNG, 100, s); }
             android.util.Log.i("SHOT", "saved " + side);
         } catch (Throwable e) { android.util.Log.e("SHOT", "draw", e); } }, 3000);

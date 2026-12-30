@@ -98,7 +98,7 @@ final class SmartWidgets {
         SharedPreferences w = Weather.prefs(c);
         boolean fresh = Weather.fresh(c);
         String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, "");
-        if (k == ROW) { time(c, v, g, main, hi); v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); go(c, v, R.id.k_time, "clock"); }
+        if (k == ROW) { time(c, v, g, main, hi); word(c, v, g, main, hi); v.setViewVisibility(R.id.k_ap, View.VISIBLE); v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); go(c, v, R.id.k_time, "clock"); }
         else {
             WText.set(c, v, R.id.w_city, L.t(city), main, 0, 0, R.drawable.wi_pin);
             v.setViewVisibility(R.id.w_city, g.city && !city.isEmpty() ? View.VISIBLE : View.GONE);
@@ -108,8 +108,7 @@ final class SmartWidgets {
             String f = g.fmt == 2 ? "HH:mm" : "h:mm";
             v.setCharSequence(R.id.k_time, "setFormat12Hour", f); v.setCharSequence(R.id.k_time, "setFormat24Hour", f);
             v.setTextColor(R.id.k_time, main);
-            text(c, v, R.id.k_ap, half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), main, 0);
-            v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
+            word(c, v, g, main, hi);
             go(c, v, R.id.s_clock, "clock");
             text(c, v, R.id.w_dates, L.t(greg(c, k == BIG ? "EEEE d MMMM yyyy" : "EEEE d MMMM")) + "  •  " + L.t(WidgetRenderer.hijri(c)).replaceAll("\\s*هـ$", ""), main, 0);
             go(c, v, R.id.w_dates, "calendar");
@@ -275,6 +274,11 @@ final class SmartWidgets {
         v.setTextColor(R.id.k_time, main);
         text(c, v, R.id.k_ap, Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12 ? "ص" : "م", hi, 0);
         v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
+    }
+
+    static boolean whiteWord = false;   // the word over the clock: white, or the widget's orange
+    private static void word(Context c, RemoteViews v, WidgetRenderer.Cfg g, int main, int hi) {
+        text(c, v, R.id.k_ap, g.fmt == 2 ? "الساعة" : half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), whiteWord ? main : hi, 0);
     }
 
     private static String half(boolean am) { return am ? "صباحًا" : "مساءً"; }
