@@ -27,5 +27,13 @@ public class ShotActivity extends Activity {
             try { f.addView(WidgetRenderer.build(this, x[0], g).apply(getApplicationContext(), f), lp); }
             catch (Throwable e) { TextView t = new TextView(this); t.setText(String.valueOf(e) + " / " + e.getCause()); t.setTextColor(0xFFFFFF00); f.addView(t, lp); android.util.Log.e("SHOT", "type " + x[0], e); }
         }
+        // the whole sheet is drawn to a file, whatever the size of the screen
+        final int side = Math.round(990 * d);
+        f.postDelayed(() -> { try {
+            for (int k = 0; k < 3; k++) { f.measure(View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(side, View.MeasureSpec.EXACTLY)); f.layout(0, 0, side, side); }
+            Bitmap o = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888); f.draw(new Canvas(o));
+            try (java.io.FileOutputStream s = new java.io.FileOutputStream(new java.io.File(getExternalFilesDir(null), getIntent().hasExtra("p2") ? "w2.png" : "w1.png"))) { o.compress(Bitmap.CompressFormat.PNG, 100, s); }
+            android.util.Log.i("SHOT", "saved " + side);
+        } catch (Throwable e) { android.util.Log.e("SHOT", "draw", e); } }, 3000);
     }
 }
