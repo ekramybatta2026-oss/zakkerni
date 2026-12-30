@@ -1227,6 +1227,11 @@ body.home1 #v-home.active{justify-content:space-between}body.home1 #v-home>.tool
 @media(max-height:700px){#v-player .pnow .part{width:76px!important;height:76px!important}}
 #v-weather .wx-hero{background:linear-gradient(160deg,#fff,#F3EDFA)}[data-theme="dark"] #v-weather .wx-hero{background:linear-gradient(160deg,#4A3A66,#33284A)}
 @media(max-width:380px){.wx3{gap:3px 9px!important;flex-wrap:wrap}.wx3 span{font-size:11.5px!important}}
+@media(max-width:402px){#v-home .now .nb small{display:none}}html.en #v-home .now .nb small{display:none}
+/* the main card takes most of the height a tall phone has to spare, instead of wide gaps under it */
+@media(max-width:599px){body.home1 #v-home:not(.tight) .h2{--g:clamp(0px,calc((100dvh - 730px)*.62),110px);padding-top:calc(12px + var(--g)*.17);padding-bottom:calc(14px + var(--g)*.15)}
+body.home1 #v-home:not(.tight) .h2d{font-size:calc(14px + var(--g)*.018)}body.home1 #v-home:not(.tight) .h2l{font-size:calc(35px + var(--g)*.045);margin:calc(3px + var(--g)*.1) 0 calc(10px + var(--g)*.14)}
+body.home1 #v-home:not(.tight) .h2p>span{padding:calc(6px + var(--g)*.09) 0 calc(8px + var(--g)*.09)}body.home1 #v-home:not(.tight) .h2p small{font-size:calc(12.5px + var(--g)*.02)}body.home1 #v-home:not(.tight) .h2p b{font-size:calc(14.5px + var(--g)*.026)}}
 /* the logo's bricks on every showcase card, as faint as on the prayer card; rows of lists and the cards one reads from stay plain */
 .dz,.now,.tl,.cal,.qcard:not(.ok),#v-player .pnow{background:var(--pcard),var(--surface)}[data-theme="dark"] #v-home .q-home.qpg{background:var(--pcard),var(--surface)}
 .ad-main{flex:1 0 auto!important}.ad-main>.pt-list{flex:1 0 auto;max-height:430px}.ad-main .pt-row{min-height:31px;padding-top:0;padding-bottom:0}.next-card .city{white-space:nowrap}
@@ -2213,7 +2218,7 @@ function fitLine(el, min) {
 function fitHome() {
   const v = $('#v-home'), b = document.body.classList; if (current !== 'home') return;
   b.add('home1'); v.classList.remove('noq', 'tight');
-  const lines = () => v.querySelectorAll('.fit').forEach(el => fitLine(el, 9)), over = () => v.scrollHeight > v.clientHeight + 1;
+  const lines = () => { v.querySelectorAll('.fit').forEach(el => fitLine(el, 9)); const n = v.querySelector('.now .nb small'); if (n) { n.style.display = ''; if (n.scrollWidth > n.clientWidth) n.style.display = 'none'; } }, over = () => v.scrollHeight > v.clientHeight + 1;
   lines();
   if (over()) { v.classList.add('tight'); lines(); }
   if (over()) v.classList.add('noq');
