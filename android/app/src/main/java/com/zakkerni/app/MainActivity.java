@@ -135,7 +135,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         fastScreen(true);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.splash));   // before the page draws: the splash's own colour, no white flash
-        root.postDelayed(this::splashDone, 4500);   // in case the page never says so
+        root.postDelayed(this::splashDone, 7000);   // in case the page never says so
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 

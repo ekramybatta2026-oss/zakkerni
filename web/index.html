@@ -1108,7 +1108,14 @@ body:not(.qapp) #splash{transition:opacity .2s ease-out,visibility .2s}body:not(
 .fly-log{text-align:center;color:var(--muted);font:500 13px monospace;margin:10px 0}
 body:not(.qapp) #splash img{animation-duration:.42s}body:not(.qapp) #splash :is(h1,.en,.tag){animation-duration:.32s;animation-delay:.08s}
 /* the glow stays round the logo, so the edges are one colour with the window and the bars around the page */
-#splash{background:#D0560E}#splash img.sp-word{width:min(62vw,250px);height:auto;border-radius:0;box-shadow:none;animation:none}#splash .en{opacity:1;font-weight:600;color:#FFE3C2}#splash .tag{color:#fff}.qapp #splash{background:radial-gradient(circle at 50% 42%,#1FA36A,#0B4F33 44%)}
+#splash{background:#D0560E}#splash img.sp-word{width:min(62vw,250px);height:auto;border-radius:0;box-shadow:none;animation:none}#splash .en{opacity:1;font-weight:600;color:#FFE3C2}#splash .tag{color:#fff}
+/* the app's Cairo has no light-to-bold set of Latin capitals (the A came out thin): the Latin name uses the phone's own font */
+#splash .en,.brand small{font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+body:not(.qapp) #splash .tag{visibility:hidden;animation:none;font-size:17px;white-space:nowrap;text-align:start}
+body:not(.qapp) #splash .tag.on{visibility:inherit}
+#splash .tag i{display:inline-block;width:2px;height:1.05em;margin-inline-start:3px;vertical-align:-.16em;background:#FFE3C2;border-radius:1px}
+#splash .tag.done i{animation:caret .5s steps(1) 2 forwards}@keyframes caret{50%{opacity:0}100%{opacity:0}}
+.qapp #splash{background:radial-gradient(circle at 50% 42%,#1FA36A,#0B4F33 44%)}
 </style>
 </head>
 <body>
@@ -4762,20 +4769,32 @@ function ckCal() {
 load(); applySettings();
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => S.settings.theme === 'auto' && applySettings()); } catch (e) {}
 window.onSystemTheme = () => { if (S.settings.theme === 'auto') applySettings(); };
-if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 3000);   // after the entry animation
+if (S.prayer.city === 'auto' && !QAPP) setTimeout(() => locate(false), 4200);   // after the entry animation
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !QAPP) autoLocateIfStale(); });
 /* the heavy work (a month of alarms, the widgets) after the entry animation; at once if the app is left before that */
 let schedDue = true; const schedNow = () => { if (schedDue) { schedDue = false; scheduleNative(); } };
-setTimeout(schedNow, current === 'home' && !location.hash ? 3500 : 800);
+setTimeout(schedNow, current === 'home' && !location.hash ? 4800 : 800);
 document.addEventListener('visibilitychange', () => { if (document.hidden) schedNow(); });
-setTimeout(qWarm, 2400);
+setTimeout(qWarm, 4200);   // again, if the start had no time for it
 // installable web app (iPhone / any browser)
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'settings';
 go(SECTIONS[start] || ['favs', 'settings', 'adhan', 'qibla', 'mosques', 'player', 'clock', 'weather', 'quran', 'alarm', 'timer', 'stopwatch', 'calendar', 'ramadan', 'kahf'].includes(start) ? start : 'home', false);
 try { history.replaceState({ view: current }, '', '#' + (current === 'settings' ? 'prefs' : current)); } catch (e) {}
 if (QAPP && window.__qLogo) { const t0 = Date.now(); const iv = setInterval(() => { if (window.__qLogoDone || Date.now() - t0 > 3200) { clearInterval(iv); setTimeout(() => { $('#splash').classList.add('hide'); splashOff(); }, 350); } }, 100); }
-else { setTimeout(flyPrep, 200); setTimeout(flyIn, 480); }
+else if (current !== 'home' || document.hidden) { setTimeout(flyPrep, 200); setTimeout(flyIn, 480); }
+else { qWarm(); typeTag(() => { setTimeout(flyPrep, 40); setTimeout(flyIn, 420); }); }
+/* the line under the name writes itself like a typewriter (about a second); a touch finishes it at once */
+function typeTag(then) {
+  const el = $('#splash .tag'), txt = tr(el.textContent.trim()), n = txt.length, step = Math.min(56, 1250 / n);
+  if (icCalm()) { el.classList.add('on'); return setTimeout(then, 900); }
+  el.textContent = txt; const w = Math.ceil(el.getBoundingClientRect().width) + 6; el.style.width = w + 'px';   // its place is kept, so the words do not slide while they grow
+  const t = document.createTextNode(''); el.replaceChildren(t, document.createElement('i')); el.classList.add('on');
+  let i = 0, over = false, t0 = performance.now() + 300;
+  const end = () => { if (over) return; over = true; t.data = txt; el.classList.add('done'); $('#splash').removeEventListener('pointerdown', end); then(); };
+  const tick = () => { if (over) return; const k = Math.min(n, Math.floor((performance.now() - t0) / step)); if (k > i) { i = k; t.data = txt.slice(0, i); } if (i >= n) return end(); setTimeout(tick, 16); };
+  $('#splash').addEventListener('pointerdown', end); tick();
+}
 /* entering the app, as an iPhone unlocks: every icon and card starts in front of the screen (large, spread out from the middle) and
    sinks into its place on a soft spring, the middle first and the edges last. All in transforms worked out beforehand, so the phone only moves ready pictures */
 const FLY_HOLD = 260;   // the animations first run this long standing still behind the splash: the browser draws the pieces for them when they start running, not before
