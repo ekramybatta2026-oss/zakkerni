@@ -65,6 +65,8 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
     private boolean prepared = false, wantPlay = false, foreground = false;
     private float speed = 1f;
     private long pendingSeek = 0;
+    private boolean held = false;   // stopped by a phone call: goes on after it
+    private int quiet = 0;
     long sleepAt = 0;
     boolean sleepEnd = false;
     String title = "", artist = "";
@@ -255,14 +257,15 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
     }
 
     void play() {
-        if (queue.length == 0) return;
-        if (!prepared) { wantPlay = true; if (curId < 0) load(true); return; }
+        if (queue.length == 0) { held = false; return; }
+        if (!prepared) { held = false; wantPlay = true; if (curId < 0) load(true); return; }
         if (!requestFocus()) { AdhanLog.add(this, "المشغّل: لم يُمنح تركيز الصوت"); return; }
         try {
             if (Build.VERSION.SDK_INT >= 23 && Math.abs(speed - 1f) > 0.01f) mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(speed));
             mp.setVolume(1f, 1f);
             mp.start();
         } catch (Exception ignored) { }
+        held = false;
         goForeground();
         try { ms.setActive(true); } catch (Exception ignored) { }
         changed(false);
@@ -270,7 +273,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
 
     void pause() {
         try { if (mp.isPlaying()) mp.pause(); } catch (Exception ignored) { }
-        wantPlay = false;
+        wantPlay = false; held = false;
         stopFg(false);
         changed(false);
         save();
@@ -370,9 +373,37 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
 
     /* ---------- audio focus ---------- */
     private final AudioManager.OnAudioFocusChangeListener focusL = change -> {
-        if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) pause();
+        if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT || (change == AudioManager.AUDIOFOCUS_LOSS && inCall())) hold();
+        else if (change == AudioManager.AUDIOFOCUS_LOSS) pause();
         else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { try { mp.setVolume(0.3f, 0.3f); } catch (Exception ignored) { } }
-        else if (change == AudioManager.AUDIOFOCUS_GAIN) { try { mp.setVolume(1f, 1f); } catch (Exception ignored) { } }
+        else if (change == AudioManager.AUDIOFOCUS_GAIN) { if (held) play(); else try { mp.setVolume(1f, 1f); } catch (Exception ignored) { } }
+    };
+
+    /* ---------- a phone call (or anything else that takes the sound for a while) ----------
+       The file waits where it was and goes on by itself afterwards. The service stays in the foreground meanwhile, or the phone could stop it
+       during a long call and would not let it start again from the background. */
+
+    private boolean inCall() { return am != null && am.getMode() != AudioManager.MODE_NORMAL; }
+
+    private void hold() {
+        boolean was = held || isPlaying() || wantPlay;
+        if (!was) { pause(); return; }
+        try { if (mp.isPlaying()) mp.pause(); } catch (Exception ignored) { }
+        wantPlay = false; held = true; quiet = 0;
+        changed(false);
+        save();
+        h.removeCallbacks(callEnd);
+        if (inCall()) h.postDelayed(callEnd, 1000);
+    }
+
+    /** Some phones do not give the sound back after a call: once the call has been over for two seconds, ask for it. */
+    private final Runnable callEnd = new Runnable() {
+        @Override public void run() {
+            if (!held) return;
+            quiet = inCall() ? 0 : quiet + 1;
+            if (quiet >= 2) play();
+            if (held) h.postDelayed(this, 1000);
+        }
     };
 
     private boolean requestFocus() {
@@ -405,7 +436,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
 
     @Override
     public void onTaskRemoved(Intent rootIntent) {   // app swiped away from recents: nothing playing means no leftover card
-        if (!isPlaying()) stopAll();
+        if (!isPlaying() && !held) stopAll();
         super.onTaskRemoved(rootIntent);
     }
 

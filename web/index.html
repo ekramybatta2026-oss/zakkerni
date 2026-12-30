@@ -3988,6 +3988,7 @@ function renderPlayer() {
     if (on) q.focus(); else { q.blur(); if (pQuery) { pQuery = q.value = ''; paintList(); } }
   };
   v.classList.toggle('find', !!pQuery);
+  pFindOff = () => find(false);
   $('#pFind').onclick = () => find(true); $('#pFindX').onclick = () => find(false);
   $('#pSearch').oninput = (e) => { pQuery = e.target.value; paintList(); $('#pList').scrollTop = 0; };
   $('#pSearch').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
@@ -4007,6 +4008,7 @@ function filtered() {
   if (q.length) L = L.filter(t => { const h = aNorm([t.t, t.a, t.al, t.f].join(' ')); return q.every(w => h.includes(w)); });
   return L;
 }
+let pFindOff = null;   // closes the search
 function playFrom(list, i) { try { AndroidBridge.playerQueue(list.map(t => t.i).join(','), i); } catch (e) {} }
 function paintList() {
   const el = $('#pList'); if (!el) return;
@@ -4024,7 +4026,13 @@ function paintList() {
   el.innerHTML = (pFolder ? `<button class="prow back" id="pBack"><span class="pic">${ico('reset')}</span><span class="pinfo"><b>${esc(pFolder)}</b><small>رجوع</small></span><span class="pplay" id="pAll">تشغيل الكل</span></button>` : '') +
     L.slice(0, max).map((t, i) => `<button class="prow ${t.i === PS.id ? 'cur' : ''}" data-k="${i}"><span class="pic">${ico(t.i === PS.id && PS.playing ? 'eq' : 'music')}</span><span class="pinfo"><b>${esc(t.t)}</b><small>${[esc(t.a && !/^</.test(t.a) ? t.a : t.f), tms(t.d)].filter(Boolean).join(' · ')}</small></span><span class="pfav ${isPFav(t.i) ? 'on' : ''}" data-fav="${t.i}" role="button" aria-label="المفضلة">${ico('heart')}</span></button>`).join('') +
     (L.length > max ? `<div class="note-s">يُعرض ${ar(max)} من ${ar(L.length)} — استخدم البحث للوصول للباقي.</div>` : '');
-  el.querySelectorAll('[data-k]').forEach(b => b.onclick = (e) => { const fv = e.target.closest('[data-fav]'); if (fv) { e.stopPropagation(); togglePFav(+fv.dataset.fav); return; } playFrom(L, +b.dataset.k); });
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = (e) => { const fv = e.target.closest('[data-fav]'); if (fv) { e.stopPropagation(); togglePFav(+fv.dataset.fav); return; }
+    const t = L[+b.dataset.k];
+    if (!$('#v-player').classList.contains('find')) { playFrom(L, +b.dataset.k); return; }
+    pFindOff();   // found: the search closes, the player's card comes back, and the file plays within the whole list
+    const A = filtered(), k = A.findIndex(x => x.i === t.i); playFrom(k < 0 ? [t] : A, Math.max(0, k));
+    const row = $('#pList').querySelector(`[data-k="${k}"]`); if (row) $('#pList').scrollTop = row.offsetTop - $('#pList').offsetTop - 40;
+  });
   holdRows(el, L);
   const bk = $('#pBack'); if (bk) bk.onclick = (e) => { if (e.target.id === 'pAll') { playFrom(L, 0); return; } pFolder = null; paintList(); };
 }
