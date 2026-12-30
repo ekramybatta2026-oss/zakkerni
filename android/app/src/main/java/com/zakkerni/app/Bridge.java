@@ -443,6 +443,25 @@ public class Bridge {
         } catch (Exception e) { AdhanLog.add(ctx, "مشاركة: " + e.getClass().getSimpleName()); return false; }
     }
 
+    /** Share a file made by the page (data: URL), such as a PDF of mushaf pages. */
+    @JavascriptInterface
+    public boolean shareFile(String dataUrl, String name, String mime, String text) {
+        try {
+            byte[] bytes = android.util.Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), android.util.Base64.DEFAULT);
+            java.io.File dir = new java.io.File(ctx.getCacheDir(), "share"); dir.mkdirs();
+            java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File o : old) o.delete();
+            java.io.File f = new java.io.File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+            try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) { os.write(bytes); }
+            Uri u = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".files", f);
+            Intent s = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (text != null && !text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
+            s.setClipData(android.content.ClipData.newRawUri("", u));
+            Context a = MainActivity.current != null ? MainActivity.current : ctx;
+            a.startActivity(Intent.createChooser(s, "مشاركة").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return true;
+        } catch (Exception e) { AdhanLog.add(ctx, "مشاركة: " + e.getClass().getSimpleName()); return false; }
+    }
+
     @JavascriptInterface
     public boolean shareImage(String dataUrl, String text) {
         try {
