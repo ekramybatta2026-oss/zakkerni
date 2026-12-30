@@ -1,0 +1,17 @@
+name: Mosque names and addresses
+on:
+  push:
+    branches: [mosques-data]
+permissions:
+  contents: write
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, 'Data:')"
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q duckdb
+      - run: python3 make.py
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git add -A && git commit -qm "Data: mosques" && git push
