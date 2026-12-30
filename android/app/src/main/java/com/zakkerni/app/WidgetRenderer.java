@@ -396,8 +396,12 @@ final class WidgetRenderer {
         float ts = type == T_PLAYER_L ? 17 : type == T_PLAYER_S ? 13 : 15;
         float as = type == T_PLAYER_S ? 10.5f : 12.5f;
         if (custom != 0) { ts = 15.5f; f = scale; }
-        // the room for the text: the widget less its margins, picture and buttons
-        float all = g.wdp > 0 ? g.wdp : type == T_PLAYER_S ? 155 : 320, room = Math.max(60, all - (type == T_PLAYER_S ? 71 : layout == R.layout.sw_play_t ? 39 : custom != 0 ? 90 : type == T_PLAYER_L ? 110 : 228));
+        // the names are never cut to fit: their pictures shrink with the room the widget leaves them. Only a very long name ends in dots
+        float room = Math.max(230, g.wdp * .9f);
+        if (layout == R.layout.widget_player && g.wdp > 0) {   // one row: a narrow widget gives up buttons before the names
+            v.setViewVisibility(R.id.p_prev, g.wdp < 262 ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.p_next, g.wdp < 205 ? View.GONE : View.VISIBLE);
+        }
         WText.set(c, v, R.id.p_title, L.t(title), main, ts * f, room, 0);
         WText.set(c, v, R.id.p_artist, L.t(artist == null ? "" : artist), sub, as * f, room, 0);
         v.setViewVisibility(R.id.p_artist, artist == null || artist.isEmpty() ? View.GONE : View.VISIBLE);
