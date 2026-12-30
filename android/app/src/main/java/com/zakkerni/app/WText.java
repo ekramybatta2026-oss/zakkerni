@@ -61,8 +61,8 @@ final class WText {
         return true;
     }
 
-    /** A name that is always shown whole, however long: on one line, or on two or three, whichever leaves its letters the largest in roomDp. */
-    static void name(Context c, RemoteViews v, int id, String s, int col, float dp, float roomDp, int maxLines) {
+    /** A name that is always shown whole, however long: on one line, or on two or three, whichever leaves its letters the largest in roomDp by highDp. */
+    static void name(Context c, RemoteViews v, int id, String s, int col, float dp, float roomDp, int maxLines, float highDp) {
         s = s.trim();
         float den = c.getResources().getDisplayMetrics().density;
         TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG);
@@ -72,6 +72,7 @@ final class WText {
         float[] by = {1, .8f, .62f};   // more lines start from smaller letters, so that they fit the height
         for (int n = 2; n <= maxLines && eff < .9f; n++) {
             String[] l = split(s, p, n); if (l == null) break;
+            by[n - 1] = Math.min(by[n - 1], highDp / (dp * (1.48f + 1.36f * (n - 1))));
             float e = Math.min(by[n - 1], roomDp * den / Math.max(1, widest(l, p)));
             if (e > eff * 1.08f) { eff = e; best = l; k = by[n - 1]; }
         }
