@@ -4,7 +4,7 @@ import org.json.*; import java.util.*;
 /** Test only: draws every widget at several sizes into one picture. */
 public class ShotActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
-        super.onCreate(b); { android.util.DisplayMetrics dm = getApplicationContext().getResources().getDisplayMetrics(); dm.density = 2.75f; dm.densityDpi = 440; dm.scaledDensity = 2.75f; }
+        super.onCreate(b); if (!getIntent().hasExtra("ban")) { android.util.DisplayMetrics dm = getApplicationContext().getResources().getDisplayMetrics(); dm.density = 2.75f; dm.densityDpi = 440; dm.scaledDensity = 2.75f; }
         if (getIntent().hasExtra("call")) {
             long id = -1;
             try (android.database.Cursor c = getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[]{"_id"}, null, null, null)) { while (c != null && c.moveToNext()) id = c.getLong(0); }

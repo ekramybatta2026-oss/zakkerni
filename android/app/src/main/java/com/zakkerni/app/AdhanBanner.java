@@ -50,11 +50,14 @@ final class AdhanBanner {
             card.setClipToOutline(true);
             card.setElevation(dp(c, 8));
 
-            // first line: the whole sentence, always on one line (sizes in dp, so a large system font cannot cut it)
+            // first line: the whole sentence, always on one line: its letters shrink to the width of the card, so it is never cut
             TextView title = text(c, line(name), 20, true, Color.WHITE);
             title.setGravity(Gravity.CENTER);
-            title.setEllipsize(null);   // one line (setSingleLine would switch the automatic size off)
-            title.setAutoSizeTextTypeUniformWithConfiguration(11, 20, 1, TypedValue.COMPLEX_UNIT_DIP);
+            title.setSingleLine(true);
+            title.setEllipsize(null);
+            android.util.DisplayMetrics dm = c.getResources().getDisplayMetrics();
+            float space = Math.min(dm.widthPixels, dm.heightPixels) - dp(c, 2 * (10 + 16 + 4)), need = title.getPaint().measureText(title.getText().toString());
+            if (need > space) title.setTextSize(TypedValue.COMPLEX_UNIT_PX, title.getTextSize() * space / need * .98f);
             card.addView(title, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 34)));
 
             // second line: one pill that stops the adhan, with the beating bell inside it
