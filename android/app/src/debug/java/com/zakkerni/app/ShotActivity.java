@@ -15,15 +15,14 @@ public class ShotActivity extends Activity {
             AdhanScheduler.prefs(this).edit().putString("list", a.toString()).putString(AdhanScheduler.KEY_CITY, "الرياض").putString("dig", getIntent().hasExtra("ar") ? "ar" : "en").putString("lang", getIntent().hasExtra("eng") ? "en" : "ar").commit();
             for (String k : new String[]{"times", "adhans", "list", "adhan_times"}) AdhanScheduler.prefs(this).edit().putString(k, a.toString()).commit();
             Weather.prefs(this).edit().putFloat("temp", 15).putInt("code", 3).putFloat("max", 21).putFloat("min", 9).putBoolean("day", true).putLong("ts", now).commit();
-            AdhanScheduler.prefs(this).edit().putString("zikr_state", "{\"until\":" + (now + 9e6) + ",\"au\":" + (now + 9e6) + ",\"s\":{\"morning\":" + (ago ? "[25,25,100]" : "[9,25,36]") + ",\"evening\":[0,23,0],\"sleep\":[10,10,100],\"after\":[0,14,0]},\"w\":[[1,\"morning\",1]]}").commit();
+            getSharedPreferences(PlayerService.PREFS, 0).edit().putString("title", "سورة المعارج").putString("artist", "إكرامي فاروق").commit(); AdhanScheduler.prefs(this).edit().putString("zikr_state", "{\"until\":" + (now + 9e6) + ",\"au\":" + (now + 9e6) + ",\"s\":{\"morning\":" + (ago ? "[25,25,100]" : "[9,25,36]") + ",\"evening\":[0,23,0],\"sleep\":[10,10,100],\"after\":[0,14,0]},\"w\":[[1,\"morning\",1]]}").commit();
         } catch (Exception e) { throw new RuntimeException(e); }
         FrameLayout f = new FrameLayout(this); f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN); f.setBackgroundColor(0xFF5B6470); setContentView(f);
         int T0 = WidgetRenderer.T_SPRAY, Z = WidgetRenderer.T_SZIKR, C = WidgetRenderer.T_SCLOCK, P = WidgetRenderer.T_SPLAY;
-        int[][] w = {{T0, 356, 190, 0, 0}, {T0, 356, 90, 0, 200}, {T0, 356, 290, 0, 300}, {T0, 300, 150, 0, 600}};
-        SmartWidgets.whiteWord = getIntent().hasExtra("p2");
-        float d = 2.75f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 440; dm.scaledDensity = d;
+        int[][] w = {{P, 172, 180, 0, 0}, {T0, 172, 180, 184, 0}, {P, 356, 90, 0, 188}, {P, 356, 190, 0, 284}, {P, 172, 290, 0, 480}, {T0, 172, 290, 184, 480}};
+                float d = 2.75f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 440; dm.scaledDensity = d;
         for (int[] x : w) {
-            WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0;
+            WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0; g.art = getIntent().hasExtra("p2");
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.round(x[1] * d), Math.round(x[2] * d), Gravity.LEFT | Gravity.TOP); lp.leftMargin = Math.round((x[3] + 6) * d); lp.topMargin = Math.round((x[4] + 30) * d);
             try { f.addView(WidgetRenderer.build(this, x[0], g).apply(getApplicationContext(), f), lp); }
             catch (Throwable e) { TextView t = new TextView(this); t.setText(String.valueOf(e) + " / " + e.getCause()); t.setTextColor(0xFFFFFF00); f.addView(t, lp); android.util.Log.e("SHOT", "type " + x[0], e); }

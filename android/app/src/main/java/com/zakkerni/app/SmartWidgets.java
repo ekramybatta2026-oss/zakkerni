@@ -251,11 +251,7 @@ final class SmartWidgets {
         float s = k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
         RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
-        android.graphics.Bitmap art = p != null && p.art != null ? p.art : WidgetRenderer.fallbackArt(c);
-        int px = k == WIDE ? 160 : 420;
-        if (art != null) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(art, px, px, px * .16f));
-        v.setViewVisibility(R.id.p_art, View.VISIBLE);
-        if (g.art) v.setInt(R.id.wscrim, "setImageAlpha", Math.round(2.55f * g.opacity * (p != null && p.art != null ? .46f : .62f)));
+        if (p != null && p.art != null && k != WIDE) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(p.art, 420, 420, 62));
         int sub = g.art ? 0xDDF1E8F8 : sub(g);
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
@@ -276,7 +272,7 @@ final class SmartWidgets {
         v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
     }
 
-    static boolean whiteWord = false;   // the word over the clock: white, or the widget's orange
+    static boolean whiteWord = true;   // the word over the clock is white (his choice)
     private static void word(Context c, RemoteViews v, WidgetRenderer.Cfg g, int main, int hi) {
         text(c, v, R.id.k_ap, g.fmt == 2 ? "الساعة" : half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), whiteWord ? main : hi, 0);
     }
