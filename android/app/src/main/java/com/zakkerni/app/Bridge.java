@@ -143,6 +143,13 @@ public class Bridge {
     @JavascriptInterface
     public boolean isNative() { return true; }
 
+    /** The beads: one count for the app and the widget, see SmartTasbih */
+    @JavascriptInterface
+    public void setTasbih(String json) { SmartTasbih.store(ctx, json); }
+
+    @JavascriptInterface
+    public String getTasbih() { return SmartTasbih.load(ctx).toString(); }
+
     /** What the adhkar widget shows, see SmartWidgets.zikr */
     @JavascriptInterface
     public void setZikr(String json) { SmartWidgets.saveZikr(ctx, json); }

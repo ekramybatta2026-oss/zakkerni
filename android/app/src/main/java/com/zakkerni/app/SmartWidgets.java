@@ -41,7 +41,7 @@ final class SmartWidgets {
     }
 
     static RemoteViews build(Context c, WidgetRenderer.Cfg g, int type) {
-        return type == WidgetRenderer.T_SCLOCK ? clock(c, g) : type == WidgetRenderer.T_SPRAY ? prayer(c, g) : type == WidgetRenderer.T_SZIKR ? zikr(c, g) : player(c, g);
+        return type == WidgetRenderer.T_SCLOCK ? clock(c, g) : type == WidgetRenderer.T_SPRAY ? prayer(c, g) : type == WidgetRenderer.T_SZIKR ? zikr(c, g) : type == WidgetRenderer.T_STASB ? beads(c, g) : player(c, g);
     }
 
     /* ---------- colours ---------- */
@@ -242,6 +242,32 @@ final class SmartWidgets {
         return v;
     }
 
+    /* ---------- the beads ---------- */
+    private static RemoteViews beads(Context c, WidgetRenderer.Cfg g) {
+        int k = shape(g);
+        boolean wide = k == WIDE || k == BIG, row = k == ROW;
+        RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.sw_tasb_w : row ? R.layout.sw_tasb_r : R.layout.sw_tasb_s);
+        WidgetRenderer.applyBg(v, g);
+        int main = main(g), sub = sub(g), hi = hi(g);
+        JSONObject o = SmartTasbih.load(c);
+        int n = o.optInt("n"), to = o.optInt("to"), r = o.optInt("r"), day = o.optInt("day");
+        String z = o.optJSONArray("L").optString(o.optInt("k")).replaceAll("[\\u064B-\\u0652\\u0670]", "");   // a small label is easier to read without the marks
+        float room = g.wdp <= 0 ? 0 : wide ? g.wdp * .5f : row ? g.wdp - 150 : g.wdp - 30;
+        WText.set(c, v, R.id.b_zikr, z, main, 0, room > 0 ? Math.max(70, room) : 0, 0);
+        text(c, v, R.id.b_day, WidgetRenderer.digits(c, L.t("اليوم") + " " + day + (wide && r > 0 ? "  •  " + L.t("دورات") + " " + r : "")), wide || row ? hi : sub, 0);
+        v.setImageViewBitmap(R.id.b_ring, SmartTasbih.ring(c, WidgetRenderer.digits(c, String.valueOf(n)), to > 0 ? L.t("من") + " " + WidgetRenderer.digits(c, String.valueOf(to)) : "", to > 0 ? n / (float) to : 0, main, hi, sub, row));
+        v.setContentDescription(R.id.b_ring, L.t("سبّح"));
+        v.setOnClickPendingIntent(R.id.widget_root, SmartTasbih.tap(c, "tap", 0));
+        go(c, v, R.id.b_zikr, "tasbih");
+        if (wide || row) { v.setInt(R.id.b_nexti, "setColorFilter", main); v.setOnClickPendingIntent(R.id.b_next, SmartTasbih.tap(c, "next", 1)); v.setInt(R.id.b_next, "setBackgroundResource", WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_strip); }
+        if (wide) {
+            text(c, v, R.id.b_nextt, "التالي", main, 0); text(c, v, R.id.b_zerot, "صفّر", main, 0);
+            v.setInt(R.id.b_zeroi, "setColorFilter", main); v.setOnClickPendingIntent(R.id.b_zero, SmartTasbih.tap(c, "zero", 2));
+            v.setInt(R.id.b_zero, "setBackgroundResource", WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_strip);
+        }
+        return v;
+    }
+
     /* ---------- player ---------- */
     private static RemoteViews player(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
@@ -252,7 +278,7 @@ final class SmartWidgets {
         RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
         if (p != null && p.art != null && k != WIDE) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(p.art, 420, 420, 62));
-        int sub = g.art ? 0xDDF1E8F8 : sub(g);
+        int sub = g.art && p != null && p.art != null ? 0xDDF1E8F8 : sub(g);
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
         text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
@@ -284,7 +310,7 @@ final class SmartWidgets {
     private static String deg(Context c, float t) { return "\u2066" + WidgetRenderer.digits(c, Math.round(t) + "°") + "\u2069"; }   // kept left-to-right inside Arabic text
 
     private static void go(Context c, RemoteViews v, int id, String page) {
-        int code = "clock".equals(page) ? 200 : "weather".equals(page) ? 201 : "calendar".equals(page) ? 202 : "morning".equals(page) ? 210 : "evening".equals(page) ? 211 : "sleep".equals(page) ? 212 : "after".equals(page) ? 213 : 203;
+        int code = "clock".equals(page) ? 200 : "weather".equals(page) ? 201 : "calendar".equals(page) ? 202 : "morning".equals(page) ? 210 : "evening".equals(page) ? 211 : "sleep".equals(page) ? 212 : "after".equals(page) ? 213 : "tasbih".equals(page) ? 214 : 203;
         v.setOnClickPendingIntent(id, ClockWidgets.open(c, page, code));
     }
 

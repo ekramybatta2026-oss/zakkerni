@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:layoutDirection="rtl" android:paddingStart="3.5dp" android:paddingEnd="3.5dp" android:paddingTop="4.5dp" android:paddingBottom="12.5dp">
+<ImageView android:id="@+id/wbg" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToOutline="true" android:scaleType="fitXY" android:src="@drawable/wbg_auto_2" android:contentDescription="@null" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="11dp" android:paddingBottom="11dp">
+<ImageView android:id="@+id/b_ring" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:scaleType="fitCenter" android:src="@drawable/wprev_ring" android:contentDescription="@null" />
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.45" android:orientation="vertical" android:gravity="center" android:paddingStart="12dp">
+<ImageView android:id="@+id/b_zikr" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="30" android:scaleType="centerInside"  android:contentDescription="@null" />
+<ImageView android:id="@+id/b_day" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="24" android:scaleType="centerInside"  android:contentDescription="@null" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="34" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="5dp">
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:id="@+id/b_next" android:background="@drawable/w_strip" >
+<ImageView android:id="@+id/b_nexti" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_tb_next" android:scaleType="fitCenter" android:contentDescription="@null" />
+<ImageView android:id="@+id/b_nextt" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="fitCenter" android:paddingStart="6dp" android:adjustViewBounds="true" android:contentDescription="@null" />
+</LinearLayout>
+<LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:id="@+id/b_zero" android:background="@drawable/w_strip" android:layout_marginStart="8dp">
+<ImageView android:id="@+id/b_zeroi" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_tb_zero" android:scaleType="fitCenter" android:contentDescription="@null" />
+<ImageView android:id="@+id/b_zerot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:scaleType="fitCenter" android:paddingStart="6dp" android:adjustViewBounds="true" android:contentDescription="@null" />
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</LinearLayout>
+</FrameLayout>

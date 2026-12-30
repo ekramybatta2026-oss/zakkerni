@@ -20,6 +20,9 @@ final class WText {
 
     /** The size (dp) a label is drawn at in its layout: above 0 for the heavy weight, below 0 for the plain one, 0: not such a label. */
     static float size(int layout, int id) {
+        if (layout == R.layout.sw_tasb_s) { if (id == R.id.b_zikr) return 18.0f; if (id == R.id.b_day) return -15.0f; return 0; }
+        if (layout == R.layout.sw_tasb_w) { if (id == R.id.b_zikr) return 23.0f; if (id == R.id.b_day) return -16.0f; if (id == R.id.b_nextt || id == R.id.b_zerot) return 14.5f; return 0; }
+        if (layout == R.layout.sw_tasb_r) { if (id == R.id.b_zikr) return 20.0f; if (id == R.id.b_day) return -15.0f; return 0; }
         if (layout == R.layout.sw_clock_r) { if (id == R.id.k_temp) return 26.0f; if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_ap) return 19.2f; return 0; }
         if (layout == R.layout.sw_clock_s) { if (id == R.id.k_temp) return 27.0f; if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_ap) return 22.2f; return 0; }
         if (layout == R.layout.sw_clock_t) { if (id == R.id.k_greg) return -20.0f; if (id == R.id.k_hijri) return -19.0f; if (id == R.id.k_temp) return 42.0f; if (id == R.id.k_max) return -15.0f; if (id == R.id.k_min) return -15.0f; if (id == R.id.w_city) return -20.0f; if (id == R.id.k_wdesc) return -17.0f; if (id == R.id.k_ap) return 24.0f; return 0; }
@@ -40,7 +43,7 @@ final class WText {
         return 0;
     }
 
-    private static Typeface face(Context c, boolean h) {
+    static Typeface face(Context c, boolean h) {
         if (Build.VERSION.SDK_INT < 26) return Typeface.DEFAULT_BOLD;
         try {
             if (heavy == null) { heavy = c.getResources().getFont(R.font.cairo_w); plain = c.getResources().getFont(R.font.cairo_ws); }

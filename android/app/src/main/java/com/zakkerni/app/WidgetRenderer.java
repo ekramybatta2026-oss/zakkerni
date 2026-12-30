@@ -19,15 +19,15 @@ import java.util.List;
 
 /** Draws every Zakkironi widget type from the saved prayer times and each widget's own settings. */
 final class WidgetRenderer {
-    static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15, T_SZIKR = 16;
+    static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15, T_SZIKR = 16, T_STASB = 17;
     static final String WPREFS = "zakkerni_widgets";
     static final String ACTION_TICK = "com.zakkerni.app.WIDGET_TICK";
 
     static final String[] STYLES = {"grad", "purple", "orange", "dark", "light", "deep", "lav", "soft", "sunset", "auto"};
     static final String[] STYLE_NAMES = {"متدرّج", "بنفسجي", "برتقالي", "داكن", "فاتح", "ليلي", "لافندر", "مشمشي", "غروب", "ذكّروني"};
     static final String[] DESIGNS = {"كلاسيكي", "بطاقات", "مدمج"};
-    static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class};
-    static final int[] LAYOUTS = {R.layout.widget_next, R.layout.widget_day, R.layout.widget_prayer, R.layout.widget_list, R.layout.widget_player, R.layout.widget_player_s, R.layout.widget_player_l, R.layout.widget_alarm, R.layout.widget_timer, R.layout.widget_sw, R.layout.widget_cal, R.layout.widget_clock, R.layout.widget_stack, R.layout.sw_clock_s, R.layout.sw_pray_s, R.layout.widget_player_s, R.layout.sw_zikr_s};
+    static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class, SmartTasbih.class};
+    static final int[] LAYOUTS = {R.layout.widget_next, R.layout.widget_day, R.layout.widget_prayer, R.layout.widget_list, R.layout.widget_player, R.layout.widget_player_s, R.layout.widget_player_l, R.layout.widget_alarm, R.layout.widget_timer, R.layout.widget_sw, R.layout.widget_cal, R.layout.widget_clock, R.layout.widget_stack, R.layout.sw_clock_s, R.layout.sw_pray_s, R.layout.widget_player_s, R.layout.sw_zikr_s, R.layout.sw_tasb_s};
 
     private static final int[] NAMES = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4};
     private static final int[] TIMES = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
@@ -379,11 +379,11 @@ final class WidgetRenderer {
         v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 70, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         PlayerService p = PlayerService.inst;
         int alpha = Math.round(255 * g.opacity / 100f);
-        boolean artBg = g.art;
+        boolean artBg = g.art && p != null && p.art != null;   // no picture in the file: the usual background
         android.graphics.Bitmap cover = p != null ? p.art : null;
         v.setViewVisibility(R.id.wscrim, View.GONE);
         if (artBg) {
-            android.graphics.Bitmap src = cover != null ? cover : fallbackArt(c);
+            android.graphics.Bitmap src = cover;
             int bw = type == T_PLAYER_S ? 360 : 720, bh = type == T_PLAYER_S ? 343 : type == T_PLAYER_L ? 380 : 200;
             float dpw = type == T_PLAYER_S ? 155f : 340f;
             if (g.wdp > 0 && g.hdp > 0) { // match the real cell shape so nothing is stretched
@@ -393,9 +393,9 @@ final class WidgetRenderer {
             float rr = new float[]{0, 8, 22}[Math.max(0, Math.min(2, g.radius))] * (bw / dpw); // the same corners as wbg_auto_*
             v.setInt(R.id.wbg, "setBackgroundResource", 0);
             v.setFloat(R.id.wbg, "setAlpha", 1f);
-            if (src != null) { // the shade is part of the picture, so the corners always match
+            { // the shade is part of the picture, so the corners always match
                 android.graphics.Bitmap b = roundedCrop(src, bw, bh, rr);
-                new android.graphics.Canvas(b).drawColor((cover != null ? 0x80 : 0x50) << 24 | 0x1A1028, android.graphics.PorterDuff.Mode.SRC_ATOP);
+                new android.graphics.Canvas(b).drawColor(0x801A1028, android.graphics.PorterDuff.Mode.SRC_ATOP);
                 v.setImageViewBitmap(R.id.wbg, b);
             }
             v.setInt(R.id.wbg, "setImageAlpha", alpha);

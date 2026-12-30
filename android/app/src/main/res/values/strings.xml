@@ -35,6 +35,8 @@
     <string name="wd_smart_clock">كبّره لتظهر المدينة والعظمى والصغرى والتاريخ الهجري</string>
     <string name="wd_smart_prayer">كبّره لتظهر كل الصلوات والساعة والتاريخ</string>
     <string name="wd_smart_player">كبّره لتظهر الصورة وشريط التقدم وباقي الأزرار</string>
+    <string name="wl_smart_tasb">المسبحة</string>
+    <string name="wd_smart_tasb">سبّح من الشاشة الرئيسية، والعدد نفسه داخل التطبيق</string>
     <string name="wl_smart_zikr">الأذكار</string>
     <string name="wd_smart_zikr">الأذكار التي حان وقتها وتقدّمك فيها، وكبّره لتظهر البقية</string>
 </resources>

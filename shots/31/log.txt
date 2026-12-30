@@ -1,7 +1,0 @@
-12-30 10:51:07.219 D/AndroidRuntime(  327): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
-12-30 10:51:07.222 I/AndroidRuntime(  327): Using default boot image
-12-30 10:51:07.222 I/AndroidRuntime(  327): Leaving lock profiling enabled
-12-30 10:51:26.365 I/AndroidRuntime(  855): VM exiting with result code 0, cleanup skipped.
-12-30 10:51:53.906 I/SHOT    ( 3532): saved 1045
-12-30 10:51:57.888 W/ActivityTaskManager(  522): Force removing ActivityRecord{a99296a u0 com.zakkerni.app/.ShotActivity t13 f}}: app died, no saved state
-12-30 10:52:02.259 I/SHOT    ( 3979): saved 1045
