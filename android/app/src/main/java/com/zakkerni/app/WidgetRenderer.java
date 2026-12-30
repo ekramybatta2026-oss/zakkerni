@@ -19,15 +19,15 @@ import java.util.List;
 
 /** Draws every Zakkironi widget type from the saved prayer times and each widget's own settings. */
 final class WidgetRenderer {
-    static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15, T_SZIKR = 16;
+    static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15, T_SZIKR = 16, T_STASB = 17;
     static final String WPREFS = "zakkerni_widgets";
     static final String ACTION_TICK = "com.zakkerni.app.WIDGET_TICK";
 
     static final String[] STYLES = {"grad", "purple", "orange", "dark", "light", "deep", "lav", "soft", "sunset", "auto"};
     static final String[] STYLE_NAMES = {"متدرّج", "بنفسجي", "برتقالي", "داكن", "فاتح", "ليلي", "لافندر", "مشمشي", "غروب", "ذكّروني"};
     static final String[] DESIGNS = {"كلاسيكي", "بطاقات", "مدمج"};
-    static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class};
-    static final int[] LAYOUTS = {R.layout.widget_next, R.layout.widget_day, R.layout.widget_prayer, R.layout.widget_list, R.layout.widget_player, R.layout.widget_player_s, R.layout.widget_player_l, R.layout.widget_alarm, R.layout.widget_timer, R.layout.widget_sw, R.layout.widget_cal, R.layout.widget_clock, R.layout.widget_stack, R.layout.sw_clock_s, R.layout.sw_pray_s, R.layout.widget_player_s, R.layout.sw_zikr_s};
+    static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class, SmartTasbih.class};
+    static final int[] LAYOUTS = {R.layout.widget_next, R.layout.widget_day, R.layout.widget_prayer, R.layout.widget_list, R.layout.widget_player, R.layout.widget_player_s, R.layout.widget_player_l, R.layout.widget_alarm, R.layout.widget_timer, R.layout.widget_sw, R.layout.widget_cal, R.layout.widget_clock, R.layout.widget_stack, R.layout.sw_clock_s, R.layout.sw_pray_s, R.layout.widget_player_s, R.layout.sw_zikr_s, R.layout.sw_tasb_s};
 
     private static final int[] NAMES = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4};
     private static final int[] TIMES = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
@@ -37,7 +37,6 @@ final class WidgetRenderer {
     /** Per-widget settings. */
     static final class Cfg {
         int style = 0, opacity = 100, radius = 2, text = 0, font = 1, fmt = 0;
-        boolean art = true; // player widgets: track art as background
         int design = 0;     // wide widget: 0 classic, 1 cards, 2 compact
         int wdp = 0;        // current widget width in dp (from the launcher)
         int hdp = 0;        // current widget height in dp (portrait)
@@ -50,7 +49,7 @@ final class WidgetRenderer {
             Cfg g = new Cfg();
             g.id = id;
             String k = "w" + id + "_";
-            if (!p.contains(k + "style")) { int ty = typeOf(c, id); if (ty < T_PLAYER || ty >= T_ALARM) g.style = AUTO; if (ty == T_DAY) g.radius = 1; }
+            if (!p.contains(k + "style")) { int ty = typeOf(c, id); g.style = AUTO; if (ty == T_DAY) g.radius = 1; }
             try { android.os.Bundle ob = AppWidgetManager.getInstance(c).getAppWidgetOptions(id); g.wdp = ob.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0); g.hdp = ob.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); g.hmin = ob.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0); } catch (Exception ignored) { }
             g.style = p.getInt(k + "style", g.style);
             g.opacity = p.getInt(k + "opacity", p.getInt("opacity", g.opacity));
@@ -61,7 +60,6 @@ final class WidgetRenderer {
             g.cd = p.getBoolean(k + "cd", g.cd);
             g.city = p.getBoolean(k + "city", g.city);
             g.hijri = p.getBoolean(k + "hijri", g.hijri);
-            g.art = p.getBoolean(k + "art", g.art);
             g.design = p.getInt(k + "design", g.design);
             return g;
         }
@@ -71,7 +69,7 @@ final class WidgetRenderer {
             c.getSharedPreferences(WPREFS, Context.MODE_PRIVATE).edit()
                     .putInt(k + "style", style).putInt(k + "opacity", opacity).putInt(k + "radius", radius)
                     .putInt(k + "text", text).putInt(k + "font", font).putInt(k + "fmt", fmt)
-                    .putBoolean(k + "cd", cd).putBoolean(k + "city", city).putBoolean(k + "hijri", hijri).putBoolean(k + "art", art).putInt(k + "design", design).putBoolean(k + "weather", weather).apply();
+                    .putBoolean(k + "cd", cd).putBoolean(k + "city", city).putBoolean(k + "hijri", hijri).putInt(k + "design", design).putBoolean(k + "weather", weather).apply();
         }
 
         static void delete(Context c, int id) {
@@ -375,49 +373,17 @@ final class WidgetRenderer {
     static RemoteViews buildPlayer(Context c, Cfg g, int type, int custom, float scale) {
         int layout = custom != 0 ? custom : type == T_PLAYER_S ? R.layout.widget_player_s : type == T_PLAYER_L ? R.layout.widget_player_l : R.layout.widget_player;
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
-        int side = type == T_PLAYER_S ? 150 : 0; // small player fills its 2x2 frame (the launcher already sizes it like its own tiles)
         Intent open = new Intent(c, MainActivity.class).putExtra("go", "player").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 70, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         PlayerService p = PlayerService.inst;
         int alpha = Math.round(255 * g.opacity / 100f);
-        boolean artBg = g.art;
-        if (artBg) {
-            android.graphics.Bitmap src = p != null && p.art != null ? p.art : fallbackArt(c);
-            boolean real = p != null && p.art != null;
-            int bw = type == T_PLAYER_S ? 360 : 720, bh = type == T_PLAYER_S ? 343 : type == T_PLAYER_L ? 380 : 200;
-            float dpw = type == T_PLAYER_S ? 170f : 340f;
-            if (side > 0) dpw = side;
-            else if (g.wdp > 0 && g.hdp > 0) { // match the real cell shape so nothing is stretched
-                bh = Math.max(120, Math.min(1200, Math.round(bw * g.hdp / (float) g.wdp)));
-                dpw = g.wdp;
-            }
-            float[] radii = type == T_PLAYER_S ? new float[]{0, 6, 10} : new float[]{0, 8, 14};
-            float rr = radii[Math.max(0, Math.min(2, g.radius))] * (bw / dpw);
-            if (type == T_PLAYER_S) { // scrim baked into the bitmap so its corners match exactly
-                if (src != null) {
-                    android.graphics.Bitmap b = roundedCrop(src, bw, bh, rr);
-                    new android.graphics.Canvas(b).drawColor(((real ? 128 : 56) << 24), android.graphics.PorterDuff.Mode.SRC_ATOP);
-                    v.setImageViewBitmap(R.id.wbg, b);
-                }
-                v.setInt(R.id.wbg, "setImageAlpha", alpha);
-                v.setViewVisibility(R.id.wscrim, View.GONE);
-            } else {
-            if (src != null) v.setImageViewBitmap(R.id.wbg, roundedCrop(src, bw, bh, rr));
-            v.setInt(R.id.wbg, "setImageAlpha", alpha);
-            v.setImageViewResource(R.id.wscrim, bgRes(3, g.radius));
-            v.setInt(R.id.wscrim, "setImageAlpha", Math.round(alpha * (real ? 0.5f : 0.22f)));
-            v.setViewVisibility(R.id.wscrim, View.VISIBLE);
-            }
-            v.setViewVisibility(R.id.p_art, View.GONE);
-        } else {
-            v.setImageViewResource(R.id.wbg, bgRes(g.style, g.radius));
-            v.setInt(R.id.wbg, "setImageAlpha", alpha);
-            v.setViewVisibility(R.id.wscrim, View.GONE);
-            if (type != T_PLAYER_S) v.setViewVisibility(R.id.p_art, View.VISIBLE);
-            if (p != null && p.art != null) v.setImageViewBitmap(R.id.p_art, android.graphics.Bitmap.createScaledBitmap(p.art, 144, 144, true));
-            else v.setImageViewResource(R.id.p_art, R.mipmap.ic_zakkironi);
-        }
-        boolean dark = !artBg && darkText(g);
+        android.graphics.Bitmap cover = p != null ? p.art : null;
+        v.setViewVisibility(R.id.wscrim, View.GONE);
+        applyBg(v, g);   // the same background as every other widget, whatever is playing
+        v.setViewVisibility(R.id.p_art, View.VISIBLE);
+        if (cover != null) v.setImageViewBitmap(R.id.p_art, roundedCrop(cover, 180, 180, 32));
+        else v.setImageViewResource(R.id.p_art, R.mipmap.ic_zakkironi);
+        boolean dark = darkText(g);
         int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = dark ? 0xFF6B5E7B : 0xDDF1E8F8;
         int hi = dark ? 0xFFD06A12 : 0xFFFFB066;
         float f = g.font == 0 ? 0.85f : g.font == 2 ? 1.2f : 1f;

@@ -41,7 +41,7 @@ final class SmartWidgets {
     }
 
     static RemoteViews build(Context c, WidgetRenderer.Cfg g, int type) {
-        return type == WidgetRenderer.T_SCLOCK ? clock(c, g) : type == WidgetRenderer.T_SPRAY ? prayer(c, g) : type == WidgetRenderer.T_SZIKR ? zikr(c, g) : player(c, g);
+        return type == WidgetRenderer.T_SCLOCK ? clock(c, g) : type == WidgetRenderer.T_SPRAY ? prayer(c, g) : type == WidgetRenderer.T_SZIKR ? zikr(c, g) : type == WidgetRenderer.T_STASB ? beads(c, g) : player(c, g);
     }
 
     /* ---------- colours ---------- */
@@ -98,7 +98,7 @@ final class SmartWidgets {
         SharedPreferences w = Weather.prefs(c);
         boolean fresh = Weather.fresh(c);
         String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, "");
-        if (k == ROW) { time(c, v, g, main, hi); v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); go(c, v, R.id.k_time, "clock"); }
+        if (k == ROW) { time(c, v, g, main, hi); word(c, v, g, main, hi); v.setViewVisibility(R.id.k_ap, View.VISIBLE); v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); go(c, v, R.id.k_time, "clock"); }
         else {
             WText.set(c, v, R.id.w_city, L.t(city), main, 0, 0, R.drawable.wi_pin);
             v.setViewVisibility(R.id.w_city, g.city && !city.isEmpty() ? View.VISIBLE : View.GONE);
@@ -108,8 +108,7 @@ final class SmartWidgets {
             String f = g.fmt == 2 ? "HH:mm" : "h:mm";
             v.setCharSequence(R.id.k_time, "setFormat12Hour", f); v.setCharSequence(R.id.k_time, "setFormat24Hour", f);
             v.setTextColor(R.id.k_time, main);
-            text(c, v, R.id.k_ap, half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), main, 0);
-            v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
+            word(c, v, g, main, hi);
             go(c, v, R.id.s_clock, "clock");
             text(c, v, R.id.w_dates, L.t(greg(c, k == BIG ? "EEEE d MMMM yyyy" : "EEEE d MMMM")) + "  •  " + L.t(WidgetRenderer.hijri(c)).replaceAll("\\s*هـ$", ""), main, 0);
             go(c, v, R.id.w_dates, "calendar");
@@ -243,6 +242,34 @@ final class SmartWidgets {
         return v;
     }
 
+    /* ---------- the beads ---------- */
+    private static RemoteViews beads(Context c, WidgetRenderer.Cfg g) {
+        int k = shape(g);
+        boolean wide = k == WIDE || k == BIG, row = k == ROW;
+        RemoteViews v = new RemoteViews(c.getPackageName(), wide ? R.layout.sw_tasb_w : row ? R.layout.sw_tasb_r : R.layout.sw_tasb_s);
+        WidgetRenderer.applyBg(v, g);
+        int main = main(g), sub = sub(g), hi = hi(g);
+        JSONObject o = SmartTasbih.load(c);
+        int n = o.optInt("n"), to = o.optInt("to"), r = o.optInt("r"), day = o.optInt("day");
+        String z = o.optJSONArray("L").optString(o.optInt("k")).replaceAll("[\\u064B-\\u0652\\u0670]", "");   // a small label is easier to read without the marks
+        boolean slim = row && g.wdp > 0 && g.wdp < 230;   // no room for the button
+        float room = g.wdp <= 0 ? 0 : 1.5f * (wide ? g.wdp * .5f : row ? g.wdp - (slim ? 100 : 155) : g.wdp - 32);   // the picture shrinks a little before the text is cut
+        WText.set(c, v, R.id.b_zikr, z, main, 0, room > 0 ? Math.max(70, room) : 0, 0);
+        text(c, v, R.id.b_day, WidgetRenderer.digits(c, L.t("اليوم") + " " + day + (wide && r > 0 ? "  •  " + L.t("دورات") + " " + r : "")), wide || row ? hi : sub, 0);
+        v.setImageViewBitmap(R.id.b_ring, SmartTasbih.ring(c, WidgetRenderer.digits(c, String.valueOf(n)), to > 0 ? L.t("من") + " " + WidgetRenderer.digits(c, String.valueOf(to)) : "", to > 0 ? n / (float) to : 0, main, hi, sub, row));
+        v.setContentDescription(R.id.b_ring, L.t("سبّح"));
+        v.setOnClickPendingIntent(R.id.widget_root, SmartTasbih.tap(c, "tap", 0));
+        go(c, v, R.id.b_zikr, "tasbih");
+        if (wide || row) { v.setInt(R.id.b_nexti, "setColorFilter", main); v.setOnClickPendingIntent(R.id.b_next, SmartTasbih.tap(c, "next", 1)); v.setInt(R.id.b_next, "setBackgroundResource", WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_strip); }
+        if (row) v.setViewVisibility(R.id.b_next, slim ? View.GONE : View.VISIBLE);
+        if (wide) {
+            text(c, v, R.id.b_nextt, "التالي", main, 0); text(c, v, R.id.b_zerot, "صفّر", main, 0);
+            v.setInt(R.id.b_zeroi, "setColorFilter", main); v.setOnClickPendingIntent(R.id.b_zero, SmartTasbih.tap(c, "zero", 2));
+            v.setInt(R.id.b_zero, "setBackgroundResource", WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_strip);
+        }
+        return v;
+    }
+
     /* ---------- player ---------- */
     private static RemoteViews player(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
@@ -252,12 +279,8 @@ final class SmartWidgets {
         float s = k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
         RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
-        android.graphics.Bitmap art = p != null && p.art != null ? p.art : WidgetRenderer.fallbackArt(c);
-        int px = k == WIDE ? 160 : 420;
-        if (art != null) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(art, px, px, px * .16f));
-        v.setViewVisibility(R.id.p_art, View.VISIBLE);
-        if (g.art) v.setInt(R.id.wscrim, "setImageAlpha", Math.round(2.55f * g.opacity * (p != null && p.art != null ? .46f : .62f)));
-        int sub = g.art ? 0xDDF1E8F8 : sub(g);
+        if (p != null && p.art != null && k != WIDE) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(p.art, 420, 420, 62));
+        int sub = sub(g);
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
         text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
@@ -277,6 +300,11 @@ final class SmartWidgets {
         v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
     }
 
+    static boolean whiteWord = true;   // the word over the clock is white (his choice)
+    private static void word(Context c, RemoteViews v, WidgetRenderer.Cfg g, int main, int hi) {
+        text(c, v, R.id.k_ap, g.fmt == 2 ? "الساعة" : half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), whiteWord ? main : hi, 0);
+    }
+
     private static String half(boolean am) { return am ? "صباحًا" : "مساءً"; }
     private static String words(String t) { return t.endsWith("ص") ? t.substring(0, t.length() - 1) + half(true) : t.endsWith("م") ? t.substring(0, t.length() - 1) + half(false) : t; }
     private static String greg(Context c, String f) { return WidgetRenderer.digits(c, new java.text.SimpleDateFormat(f, new Locale("ar")).format(new Date())); }
@@ -284,7 +312,7 @@ final class SmartWidgets {
     private static String deg(Context c, float t) { return "\u2066" + WidgetRenderer.digits(c, Math.round(t) + "°") + "\u2069"; }   // kept left-to-right inside Arabic text
 
     private static void go(Context c, RemoteViews v, int id, String page) {
-        int code = "clock".equals(page) ? 200 : "weather".equals(page) ? 201 : "calendar".equals(page) ? 202 : "morning".equals(page) ? 210 : "evening".equals(page) ? 211 : "sleep".equals(page) ? 212 : "after".equals(page) ? 213 : 203;
+        int code = "clock".equals(page) ? 200 : "weather".equals(page) ? 201 : "calendar".equals(page) ? 202 : "morning".equals(page) ? 210 : "evening".equals(page) ? 211 : "sleep".equals(page) ? 212 : "after".equals(page) ? 213 : "tasbih".equals(page) ? 214 : 203;
         v.setOnClickPendingIntent(id, ClockWidgets.open(c, page, code));
     }
 

@@ -20,17 +20,20 @@ final class WText {
 
     /** The size (dp) a label is drawn at in its layout: above 0 for the heavy weight, below 0 for the plain one, 0: not such a label. */
     static float size(int layout, int id) {
+        if (layout == R.layout.sw_tasb_s) { if (id == R.id.b_zikr) return 18.0f; if (id == R.id.b_day) return -15.0f; return 0; }
+        if (layout == R.layout.sw_tasb_w) { if (id == R.id.b_zikr) return 23.0f; if (id == R.id.b_day) return -16.0f; if (id == R.id.b_nextt || id == R.id.b_zerot) return 14.5f; return 0; }
+        if (layout == R.layout.sw_tasb_r) { if (id == R.id.b_zikr) return 20.0f; if (id == R.id.b_day) return -15.0f; return 0; }
         if (layout == R.layout.sw_clock_r) { if (id == R.id.k_temp) return 26.0f; if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_ap) return 19.2f; return 0; }
         if (layout == R.layout.sw_clock_s) { if (id == R.id.k_temp) return 27.0f; if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_ap) return 22.2f; return 0; }
         if (layout == R.layout.sw_clock_t) { if (id == R.id.k_greg) return -20.0f; if (id == R.id.k_hijri) return -19.0f; if (id == R.id.k_temp) return 42.0f; if (id == R.id.k_max) return -15.0f; if (id == R.id.k_min) return -15.0f; if (id == R.id.w_city) return -20.0f; if (id == R.id.k_wdesc) return -17.0f; if (id == R.id.k_ap) return 24.0f; return 0; }
         if (layout == R.layout.sw_clock_w) { if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_temp) return 38.0f; if (id == R.id.k_max) return -15.0f; if (id == R.id.k_min) return -15.0f; if (id == R.id.w_city) return -19.0f; if (id == R.id.k_wdesc) return -16.0f; if (id == R.id.k_ap) return 23.4f; return 0; }
         if (layout == R.layout.sw_play_t) { if (id == R.id.p_title) return 15.5f; if (id == R.id.p_artist) return -12.5f; if (id == R.id.p_sleep) return -11.0f; return 0; }
         if (layout == R.layout.sw_play_w) { if (id == R.id.p_title) return 15.5f; if (id == R.id.p_artist) return -12.5f; if (id == R.id.p_sleep) return -11.0f; return 0; }
-        if (layout == R.layout.sw_pray_r) { if (id == R.id.w_next) return 20.0f; if (id == R.id.k_ap) return 16.8f; return 0; }
+        if (layout == R.layout.sw_pray_r) { if (id == R.id.w_next) return 20.0f; if (id == R.id.k_ap) return 20.0f; return 0; }
         if (layout == R.layout.sw_pray_s) { if (id == R.id.w_next) return 20.0f; if (id == R.id.w_time) return -22.0f; if (id == R.id.w_city) return -14.0f; return 0; }
         if (layout == R.layout.sw_pray_t) { if (id == R.id.w_next) return 22.0f; if (id == R.id.w_greg) return -17.0f; if (id == R.id.w_hijri) return -16.0f; if (id == R.id.n0) return -18.0f; if (id == R.id.n1) return -18.0f; if (id == R.id.n2) return -18.0f; if (id == R.id.n3) return -18.0f; if (id == R.id.n4) return -18.0f; if (id == R.id.w_city) return -14.0f; if (id == R.id.w_temp) return 14.0f; return 0; }
-        if (layout == R.layout.sw_pray_w) { if (id == R.id.w_dates) return -13.0f; if (id == R.id.w_city) return -13.0f; if (id == R.id.w_temp) return 13.0f; if (id == R.id.w_next) return 16.0f; if (id == R.id.k_ap) return 15.0f; if (id == R.id.n0) return -13.0f; if (id == R.id.n1) return -13.0f; if (id == R.id.n2) return -13.0f; if (id == R.id.n3) return -13.0f; if (id == R.id.n4) return -13.0f; return 0; }
-        if (layout == R.layout.sw_pray_x) { if (id == R.id.w_dates) return -20.0f; if (id == R.id.w_city) return -20.0f; if (id == R.id.w_temp) return 26.0f; if (id == R.id.w_hl) return -16.0f; if (id == R.id.w_next) return 24.0f; if (id == R.id.k_ap) return 23.0f; if (id == R.id.n0) return -20.0f; if (id == R.id.n1) return -20.0f; if (id == R.id.n2) return -20.0f; if (id == R.id.n3) return -20.0f; if (id == R.id.n4) return -20.0f; return 0; }
+        if (layout == R.layout.sw_pray_w) { if (id == R.id.w_dates) return -12.0f; if (id == R.id.w_city) return -12.0f; if (id == R.id.w_temp) return 12.0f; if (id == R.id.w_next) return 16.0f; if (id == R.id.k_ap) return 16.0f; if (id == R.id.n0) return -13.0f; if (id == R.id.n1) return -13.0f; if (id == R.id.n2) return -13.0f; if (id == R.id.n3) return -13.0f; if (id == R.id.n4) return -13.0f; return 0; }
+        if (layout == R.layout.sw_pray_x) { if (id == R.id.w_dates) return -20.0f; if (id == R.id.w_city) return -20.0f; if (id == R.id.w_temp) return 26.0f; if (id == R.id.w_hl) return -16.0f; if (id == R.id.w_next) return 24.0f; if (id == R.id.k_ap) return 24.0f; if (id == R.id.n0) return -20.0f; if (id == R.id.n1) return -20.0f; if (id == R.id.n2) return -20.0f; if (id == R.id.n3) return -20.0f; if (id == R.id.n4) return -20.0f; return 0; }
         if (layout == R.layout.sw_zikr_r) { if (id == R.id.z_name) return 19.0f; if (id == R.id.z_cnt) return -14.0f; if (id == R.id.z_go) return 14.0f; return 0; }
         if (layout == R.layout.sw_zikr_s) { if (id == R.id.z_when) return -14.0f; if (id == R.id.z_name) return 21.0f; if (id == R.id.z_cnt) return -14.0f; return 0; }
         if (layout == R.layout.sw_zikr_w) { if (id == R.id.z_when) return -14.0f; if (id == R.id.z_name) return 21.0f; if (id == R.id.z_cnt) return -13.0f; if (id == R.id.z_go) return 15.0f; if (id == R.id.z_n0) return -13.0f; if (id == R.id.z_n1) return -13.0f; if (id == R.id.z_n2) return -13.0f; return 0; }
@@ -40,7 +43,7 @@ final class WText {
         return 0;
     }
 
-    private static Typeface face(Context c, boolean h) {
+    static Typeface face(Context c, boolean h) {
         if (Build.VERSION.SDK_INT < 26) return Typeface.DEFAULT_BOLD;
         try {
             if (heavy == null) { heavy = c.getResources().getFont(R.font.cairo_w); plain = c.getResources().getFont(R.font.cairo_ws); }
