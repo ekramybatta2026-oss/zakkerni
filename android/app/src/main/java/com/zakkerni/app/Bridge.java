@@ -551,7 +551,7 @@ public class Bridge {
                 ? new String[]{"_id", "title", "artist", "album", "duration", "relative_path"}
                 : new String[]{"_id", "title", "artist", "album", "duration", "_data"};
         try (android.database.Cursor c = ctx.getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, proj,
-                "duration >= 3000", null, "title COLLATE NOCASE")) {
+                "duration IS NULL OR duration <= 0 OR duration >= 3000", null, "title COLLATE NOCASE")) {   // a file that has just arrived has no length yet
             while (c != null && c.moveToNext()) {
                 org.json.JSONObject o = new org.json.JSONObject();
                 o.put("i", c.getLong(0)); o.put("t", TrackOps.name(ctx, c.getLong(0), c.getString(1))); o.put("a", c.getString(2)); o.put("al", c.getString(3)); o.put("d", c.getLong(4));
@@ -564,6 +564,30 @@ public class Bridge {
         } catch (Exception ignored) { }
         return out.toString();
     }
+
+    /** Files copied or downloaded a moment ago may not be in the phone's own list yet: ask it to look, then tell the page. */
+    @JavascriptInterface
+    public void scanLibrary() {
+        final Context c = ctx.getApplicationContext();
+        new Thread(() -> {
+            java.util.List<String> dirs = new java.util.ArrayList<>();
+            java.io.File root = android.os.Environment.getExternalStorageDirectory();
+            for (String d : new String[]{"Download", "Downloads", "Music", "Documents", "Recordings", "Audiobooks", "Podcasts", "Ringtones", "Bluetooth", "Sounds", "Record", "Telegram", "Movies", "DCIM", "Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Audio", "Android/media/org.telegram.messenger/Telegram"}) {
+                java.io.File x = new java.io.File(root, d); if (x.isDirectory()) dirs.add(x.getAbsolutePath());
+            }
+            final java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(dirs.size());
+            final Runnable tell = () -> { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.js("window.onLibrary && window.onLibrary()")); };
+            if (dirs.isEmpty()) { tell.run(); return; }
+            try { android.media.MediaScannerConnection.scanFile(c, dirs.toArray(new String[0]), null, (p, u) -> { if (left.decrementAndGet() == 0) tell.run(); }); } catch (Exception ignored) { }
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(tell, 5000);   // some phones never answer for a folder
+        }).start();
+    }
+
+    /** One transparency for every widget, those on the screen and those added later. */
+    @JavascriptInterface
+    public void setWidgetOpacity(int o) { WidgetRenderer.setOpacity(ctx, Math.max(0, Math.min(100, o))); }
+    @JavascriptInterface
+    public int getWidgetOpacity() { return ctx.getSharedPreferences(WidgetRenderer.WPREFS, Context.MODE_PRIVATE).getInt("opacity", 100); }
 
     @JavascriptInterface
     public void playerQueue(String idsCsv, int start) {
