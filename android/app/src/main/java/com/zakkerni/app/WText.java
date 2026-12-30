@@ -61,6 +61,45 @@ final class WText {
         return true;
     }
 
+    /** A name that is always shown whole, however long: on one line, or on two or three, whichever leaves its letters the largest in roomDp. */
+    static void name(Context c, RemoteViews v, int id, String s, int col, float dp, float roomDp, int maxLines) {
+        s = s.trim();
+        float den = c.getResources().getDisplayMetrics().density;
+        TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG);
+        p.setTypeface(face(c, size(v.getLayoutId(), id) > 0)); p.setTextSize(dp * den); p.setColor(col);
+        String[] best = {s};
+        float eff = Math.min(1, roomDp * den / Math.max(1, p.measureText(s))), k = 1;
+        float[] by = {1, .8f, .62f};   // more lines start from smaller letters, so that they fit the height
+        for (int n = 2; n <= maxLines && eff < .9f; n++) {
+            String[] l = split(s, p, n); if (l == null) break;
+            float e = Math.min(by[n - 1], roomDp * den / Math.max(1, widest(l, p)));
+            if (e > eff * 1.08f) { eff = e; best = l; k = by[n - 1]; }
+        }
+        k = Math.min(k, Math.max(eff, roomDp * 1.7f * den / Math.max(1, widest(best, p))));   // the room is only estimated: a little larger, and the layout shrinks it to its place
+        float px = dp * den * k; p.setTextSize(px); p.setTextAlign(android.graphics.Paint.Align.RIGHT);
+        int side = Math.round(px * .06f) + 1, w = (int) Math.ceil(widest(best, p)) + 2 * side, step = Math.round(px * 1.36f), ht = Math.round(px * 1.48f) + step * (best.length - 1);
+        Bitmap b = Bitmap.createBitmap(Math.max(1, w), Math.max(1, ht), Bitmap.Config.ARGB_8888);
+        b.setDensity(c.getResources().getDisplayMetrics().densityDpi);
+        Canvas cv = new Canvas(b); cv.setDensity(Bitmap.DENSITY_NONE);
+        for (int i = 0; i < best.length; i++) cv.drawText(best[i], w - side, px * 1.02f + i * step, p);
+        v.setImageViewBitmap(id, b);
+        v.setContentDescription(id, s);
+    }
+
+    private static float widest(String[] l, TextPaint p) { float m = 0; for (String x : l) m = Math.max(m, p.measureText(x)); return m; }
+
+    /** The text in n lines of about the same width, broken after a space, a dash or a low line; null when it has no such places. */
+    private static String[] split(String s, TextPaint p, int n) {
+        java.util.ArrayList<Integer> at = new java.util.ArrayList<>();
+        for (int i = 1; i < s.length() - 1 && at.size() < 40; i++) { char ch = s.charAt(i); if (ch == ' ' || ch == '_' || ch == '-') at.add(i + 1); }
+        String[] best = null; float bw = Float.MAX_VALUE;
+        for (int i = 0; i < at.size(); i++) for (int j = n == 3 ? i + 1 : i; j < (n == 3 ? at.size() : i + 1); j++) {
+            String[] l = n == 3 ? new String[]{s.substring(0, at.get(i)).trim(), s.substring(at.get(i), at.get(j)).trim(), s.substring(at.get(j)).trim()} : new String[]{s.substring(0, at.get(i)).trim(), s.substring(at.get(i)).trim()};
+            float w = widest(l, p); if (w < bw) { bw = w; best = l; }
+        }
+        return best;
+    }
+
     static Bitmap draw(Context c, String s, int col, float dp, boolean h, float widthDp, int icon) {
         float den = c.getResources().getDisplayMetrics().density, px = dp * den;
         TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG);

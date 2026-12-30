@@ -396,7 +396,7 @@ final class WidgetRenderer {
         float ts = type == T_PLAYER_L ? 17 : type == T_PLAYER_S ? 13 : 15;
         float as = type == T_PLAYER_S ? 10.5f : 12.5f;
         if (custom != 0) { ts = 15.5f; f = scale; }
-        // the names shrink with the room the widget leaves them (the layout scales their pictures down); only a name far too long for it ends in dots
+        // the names are always whole: they shrink with the room the widget leaves them, and a long title goes on two or three lines
         boolean row = layout == R.layout.widget_player;
         float all = g.wdp > 0 ? g.wdp : 320, est = all - (type == T_PLAYER_S ? 75 : layout == R.layout.sw_play_t ? 36 : custom != 0 ? 90 : 110);
         if (row) {   // one row: a narrow widget gives up buttons, then the picture, before the names
@@ -407,8 +407,8 @@ final class WidgetRenderer {
             est = all - 93 - (prev ? 116 : next ? 80 : -18);
         }
         float room = Math.max(120, est * 1.5f);
-        WText.set(c, v, R.id.p_title, L.t(title), main, ts * f, room, 0);
-        WText.set(c, v, R.id.p_artist, L.t(artist == null ? "" : artist), sub, as * f, room, 0);
+        WText.name(c, v, R.id.p_title, L.t(title), main, ts * f, Math.max(60, est), 3);
+        WText.name(c, v, R.id.p_artist, L.t(artist == null ? "" : artist), sub, as * f, Math.max(60, est), 1);
         v.setViewVisibility(R.id.p_artist, artist == null || artist.isEmpty() ? View.GONE : View.VISIBLE);
         String sl = "";
         if (p != null && p.sleepEnd) sl = "⏱ يتوقف بعد هذا المقطع";
