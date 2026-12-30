@@ -1,0 +1,86 @@
+12-30 13:05:40.384 D/AndroidRuntime(  326): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-30 13:05:40.387 I/AndroidRuntime(  326): Using default boot image
+12-30 13:05:40.387 I/AndroidRuntime(  326): Leaving lock profiling enabled
+12-30 13:05:59.531 I/AndroidRuntime(  863): VM exiting with result code 0, cleanup skipped.
+12-30 13:06:29.017 I/AndroidRuntime( 3893): VM exiting with result code 0, cleanup skipped.
+12-30 13:06:40.559 D/AndroidRuntime( 4966): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 13:06:40.566 I/AndroidRuntime( 4966): Using default boot image
+12-30 13:06:40.566 I/AndroidRuntime( 4966): Leaving lock profiling enabled
+12-30 13:06:40.688 D/AndroidRuntime( 4966): Calling main entry com.android.commands.content.Content
+12-30 13:06:41.481 I/AndroidRuntime( 4991): VM exiting with result code 0, cleanup skipped.
+12-30 13:06:44.258 D/AndroidRuntime( 4966): Shutting down VM
+12-30 13:06:50.590 I/SHOT    ( 5360): file 16
+12-30 13:06:50.679 I/SHOT    ( 5360): mode 0 playing false at -1
+12-30 13:06:51.680 I/SHOT    ( 5360): mode 0 playing true at 458
+12-30 13:06:52.681 I/SHOT    ( 5360): mode 0 playing true at 1459
+12-30 13:06:53.682 I/SHOT    ( 5360): mode 0 playing true at 2460
+12-30 13:06:54.683 I/SHOT    ( 5360): mode 0 playing true at 3461
+12-30 13:06:55.684 I/SHOT    ( 5360): mode 0 playing true at 4462
+12-30 13:06:56.687 I/SHOT    ( 5360): mode 0 playing true at 5465
+12-30 13:06:57.690 I/SHOT    ( 5360): mode 0 playing true at 6468
+12-30 13:06:58.206 I/SHOT    ( 5746): STEP home
+12-30 13:06:58.804 I/SHOT    ( 5360): mode 0 playing true at 7582
+12-30 13:06:59.805 I/SHOT    ( 5360): mode 0 playing true at 8583
+12-30 13:07:00.806 I/SHOT    ( 5360): mode 0 playing true at 9584
+12-30 13:07:01.812 I/SHOT    ( 5360): mode 0 playing true at 10590
+12-30 13:07:02.269 I/SHOT    ( 5883): STEP ring
+12-30 13:07:02.863 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:03.864 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:04.867 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:05.936 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:06.938 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:07.938 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:08.939 I/SHOT    ( 5360): mode 1 playing false at 11612
+12-30 13:07:09.290 I/SHOT    ( 5996): STEP answer
+12-30 13:07:09.941 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:10.944 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:11.944 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:12.946 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:13.947 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:14.953 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:15.953 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:16.956 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:17.958 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:18.958 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:19.960 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:20.962 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:21.323 I/SHOT    ( 6235): STEP hangup
+12-30 13:07:21.964 I/SHOT    ( 5360): mode 2 playing false at 11612
+12-30 13:07:22.985 I/SHOT    ( 5360): mode 0 playing true at 11705
+12-30 13:07:23.986 I/SHOT    ( 5360): mode 0 playing true at 12597
+12-30 13:07:24.987 I/SHOT    ( 5360): mode 0 playing true at 13598
+12-30 13:07:25.989 I/SHOT    ( 5360): mode 0 playing true at 14600
+12-30 13:07:26.991 I/SHOT    ( 5360): mode 0 playing true at 15602
+12-30 13:07:27.992 I/SHOT    ( 5360): mode 0 playing true at 16603
+12-30 13:07:28.995 I/SHOT    ( 5360): mode 0 playing true at 17605
+12-30 13:07:29.353 I/SHOT    ( 6304): STEP missed-call
+12-30 13:07:29.995 I/SHOT    ( 5360): mode 1 playing false at 18444
+12-30 13:07:30.998 I/SHOT    ( 5360): mode 1 playing false at 18444
+12-30 13:07:31.999 I/SHOT    ( 5360): mode 1 playing false at 18444
+12-30 13:07:32.999 I/SHOT    ( 5360): mode 1 playing false at 18444
+12-30 13:07:34.000 I/SHOT    ( 5360): mode 1 playing false at 18444
+12-30 13:07:35.002 I/SHOT    ( 5360): mode 1 playing false at 18444
+12-30 13:07:36.008 I/SHOT    ( 5360): mode 0 playing true at 18931
+12-30 13:07:37.011 I/SHOT    ( 5360): mode 0 playing true at 19934
+12-30 13:07:38.012 I/SHOT    ( 5360): mode 0 playing true at 20936
+12-30 13:07:39.014 I/SHOT    ( 5360): mode 0 playing true at 21937
+12-30 13:07:40.015 I/SHOT    ( 5360): mode 0 playing true at 22938
+12-30 13:07:41.017 I/SHOT    ( 5360): mode 0 playing true at 23940
+12-30 13:07:42.019 I/SHOT    ( 5360): mode 0 playing true at 24942
+12-30 13:07:42.384 I/SHOT    ( 6469): STEP user-pause
+12-30 13:07:43.021 I/SHOT    ( 5360): mode 0 playing true at 25944
+12-30 13:07:44.023 I/SHOT    ( 5360): mode 0 playing true at 26946
+12-30 13:07:45.025 I/SHOT    ( 5360): mode 0 playing true at 27948
+12-30 13:07:45.418 I/SHOT    ( 6475): STEP call-while-paused
+12-30 13:07:46.026 I/SHOT    ( 5360): mode 1 playing false at 28555
+12-30 13:07:47.027 I/SHOT    ( 5360): mode 1 playing false at 28555
+12-30 13:07:48.029 I/SHOT    ( 5360): mode 1 playing false at 28555
+12-30 13:07:49.030 I/SHOT    ( 5360): mode 1 playing false at 28555
+12-30 13:07:50.031 I/SHOT    ( 5360): mode 1 playing false at 28555
+12-30 13:07:51.032 I/SHOT    ( 5360): mode 0 playing true at 29042
+12-30 13:07:52.033 I/SHOT    ( 5360): mode 0 playing true at 30043
+12-30 13:07:53.035 I/SHOT    ( 5360): mode 0 playing true at 31045
+12-30 13:07:54.038 I/SHOT    ( 5360): mode 0 playing true at 32048
+12-30 13:07:55.039 I/SHOT    ( 5360): mode 0 playing true at 33049
+12-30 13:07:56.041 I/SHOT    ( 5360): mode 0 playing true at 34051
+12-30 13:07:57.043 I/SHOT    ( 5360): mode 0 playing true at 35052
