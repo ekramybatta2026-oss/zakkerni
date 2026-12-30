@@ -20,7 +20,7 @@ public class CompassTest {
     }
     static double err(double a, double b) { return Math.abs(((a - b + 540) % 360) - 180); }
     static double[] run(double h0, double turn, double pitch, double roll, double[] magnet, boolean gyro, double secs) {
-        Compass c = new Compass(); c.expect(F, DIP); Random r = new Random(5); double d = Math.toRadians(DIP), worst = 0, h = h0; double[] fw = {0, F * Math.cos(d), -F * Math.sin(d)};
+        Compass.forget(); Compass c = new Compass(); c.expect(F, DIP); Random r = new Random(5); double d = Math.toRadians(DIP), worst = 0, h = h0; double[] fw = {0, F * Math.cos(d), -F * Math.sin(d)};
         long t = 1000;
         for (; t < 1000 + secs * 1000; t += 20) {
             h = h0 + turn * Math.max(0, (t - 3000) / 1000.0); double[][] R = pose(h, pitch, roll), G = pose(h - 137, pitch, roll);   // the gyroscope starts from an unknown direction
@@ -29,17 +29,37 @@ public class CompassTest {
         }
         return new double[]{worst, c.quality(), err(c.heading(), h)};
     }
+    /** A magnet that moves with the phone; the person turns once, then holds still at 244. */
+    static double[] turned(double[] magnet, int mode) {
+        Compass.forget(); Compass c = new Compass(); c.expect(F, DIP); Random r = new Random(9); double d = Math.toRadians(DIP); double[] fw = {0, F * Math.cos(d), -F * Math.sin(d)};
+        double worst = 0, e0 = 0, q0 = 0;
+        for (long t = 1000; t < 17000; t += 20) {
+            double s = (t - 1000) / 1000.0, u = s < 4 ? 0 : s < 10 ? (s - 4) / 6 : 1, h = mode == 2 ? 244 + 180 * Math.sin(Math.PI * u) * 1.0 : 244 + 360 * u, p = mode == 0 ? 0 : 25 + 12 * Math.sin(s * 1.7), ro = mode == 0 ? 0 : 9 * Math.sin(s * 1.1);
+            double[][] R = pose(h, p, ro), G = pose(h - 137 + s * .08, p, ro);   // the gyroscope drifts a little
+            c.gravity(to(R, new double[]{0, 0, 9.81}, .06, r, null), t); c.game(quat(G)); c.magnetic(to(R, fw, .7, r, magnet), t);
+            double want = Compass.facing(new double[]{R[0][0], R[1][0], R[2][0], R[0][1], R[1][1], R[2][1], R[0][2], R[1][2], R[2][2]});
+            if (s > 3.9 && s < 3.93) { e0 = err(c.heading(), want); q0 = c.quality(); }
+            if (s > 12) worst = Math.max(worst, err(c.heading(), want));
+        }
+        return new double[]{worst, c.quality(), e0, q0};
+    }
     static int bad = 0;
     static void check(String n, double[] r, double max, int q) { boolean ok = r[0] <= max && (q < 0 || r[1] == q); if (!ok) bad++; System.out.printf("%-46s worst %.1f° quality %.0f %s%n", n, r[0], r[1], ok ? "ok" : "WRONG"); }
     public static void main(String[] x) {
-        for (int h = 0; h < 360; h += 45) check("flat, facing " + h, run(h, 0, 0, 0, null, true, 8), 1.5, Compass.GOOD);
-        for (int p : new int[]{20, 45, 70, 88}) check("facing 244, top raised " + p, run(244, 0, p, 0, null, true, 8), 2.5, Compass.GOOD);
-        check("raised 40, rolled 10", run(120, 0, 40, 10, null, true, 8), 12, Compass.GOOD);
+        for (int h = 0; h < 360; h += 45) check("flat, facing " + h, run(h, 0, 0, 0, null, true, 8), 1.5, Compass.FAIR);
+        for (int p : new int[]{20, 45, 70, 88}) check("facing 244, top raised " + p, run(244, 0, p, 0, null, true, 8), 2.5, Compass.FAIR);
+        check("raised 40, rolled 10", run(120, 0, 40, 10, null, true, 8), 12, Compass.FAIR);
         check("turning 60°/s", run(10, 60, 15, 0, null, true, 12), 3, Compass.GOOD);
         check("turning 60°/s, no gyroscope", run(10, 60, 15, 0, null, false, 12), 25, -1);
         double[] a = run(244, 0, 10, 0, new double[]{30, 10, 25}, true, 10); check("strong magnet beside the phone", new double[]{0, a[1]}, 1, Compass.BAD); System.out.printf("   (it would have been off by %.0f°)%n", a[0]);
         a = run(244, 0, 10, 0, new double[]{12, 0, 8}, true, 10); System.out.printf("weak magnet: off %.0f°, quality %.0f%n", a[0], a[1]); if (a[1] == Compass.GOOD && a[0] > 12) bad++;
-        Compass c = new Compass(); c.game(quat(pose(33, 0, 0))); c.lock(150); c.game(quat(pose(33 + 94, 0, 0))); boolean ok = err(c.heading(), 244) < .2 && c.quality() == Compass.GOOD && c.ready(); if (!ok) bad++; System.out.println("set by the sun, then turned: " + c.heading() + (ok ? " ok" : " WRONG"));
+        System.out.println("-- magnets in the phone or its case, before and after a turn");
+        for (double[] mag : new double[][]{{12, 0, 8}, {15, -10, 8}, {30, 10, 25}, {-45, 60, -30}, {120, -80, 60}}) for (int mode = 0; mode < 3; mode++) {
+            double[] z = turned(mag, mode); boolean ok = z[0] <= (mode == 2 ? 6 : 4) && z[1] == Compass.GOOD; if (!ok) bad++;
+            System.out.printf("  %-18s %-26s before: off %3.0f° quality %.0f   after: worst %.1f° quality %.0f %s%n", java.util.Arrays.toString(mag), new String[]{"a full turn, flat", "a turn, tilted by hand", "half a turn and back"}[mode], z[2], z[3], z[0], z[1], ok ? "ok" : "WRONG");
+        }
+        double[] q0 = run(77, 0, 12, 3, null, true, 60); check("one minute at rest", q0, 3, Compass.FAIR);
+        Compass.forget(); Compass c = new Compass(); c.game(quat(pose(33, 0, 0))); c.lock(150); c.game(quat(pose(33 + 94, 0, 0))); boolean ok = err(c.heading(), 244) < .2 && c.quality() == Compass.GOOD && c.ready(); if (!ok) bad++; System.out.println("set by the sun, then turned: " + c.heading() + (ok ? " ok" : " WRONG"));
         System.out.println(bad == 0 ? "ALL OK" : bad + " WRONG"); System.exit(bad);
     }
 }

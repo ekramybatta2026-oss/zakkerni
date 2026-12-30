@@ -7,7 +7,7 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_photo"
     android:previewLayout="@layout/widget_photo"
-    android:previewImage="@mipmap/ic_zakkerni"
+    android:previewImage="@mipmap/ic_zakkironi"
     android:configure="com.zakkerni.app.PhotoPickActivity"
     android:widgetFeatures="reconfigurable"
     android:description="@string/wd_photo"

@@ -58,12 +58,12 @@ final class SmartWidgets {
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_clock_s : k == ROW ? R.layout.sw_clock_r : k == TALL ? R.layout.sw_clock_t : k == BIG && height(g) >= 300 ? R.layout.sw_clock_t : R.layout.sw_clock_w);
         WidgetRenderer.applyBg(v, g);
         int main = main(g), sub = sub(g), hi = hi(g);
-        time(v, g, main, hi);
-        text(v, R.id.k_greg, greg(c, k == SMALL || k == ROW ? "EEEE d MMMM" : "EEEE d MMMM yyyy"), main, 0);
-        text(v, R.id.k_hijri, WidgetRenderer.hijri(c), hi, 0);
+        time(c, v, g, main, hi);
+        text(c, v, R.id.k_greg, greg(c, k == SMALL || k == ROW ? "EEEE d MMMM" : "EEEE d MMMM yyyy"), main, 0);
+        text(c, v, R.id.k_hijri, WidgetRenderer.hijri(c), hi, 0);
         SharedPreferences w = Weather.prefs(c);
         boolean fresh = Weather.fresh(c);
-        text(v, R.id.k_temp, fresh ? deg(c, w.getFloat("temp", 0)) : "--°", main, 0);
+        text(c, v, R.id.k_temp, fresh ? deg(c, w.getFloat("temp", 0)) : "--°", main, 0);
         v.setViewVisibility(R.id.k_wi, fresh ? View.VISIBLE : View.GONE);
         if (fresh) { v.setImageViewResource(R.id.k_wi, Weather.drawable(w.getInt("code", 0), w.getBoolean("day", true), true)); v.setInt(R.id.k_wi, "setColorFilter", main); }
         if (k == ROW) { v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); }
@@ -71,13 +71,13 @@ final class SmartWidgets {
             v.setInt(R.id.s_line, "setColorFilter", main);
             v.setInt(R.id.s_line, "setImageAlpha", 64);
             String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, "");
-            text(v, R.id.w_city, city, main, 0);
+            text(c, v, R.id.w_city, city, main, 0);
             v.setViewVisibility(R.id.w_city, city.isEmpty() ? View.GONE : View.VISIBLE);
-            text(v, R.id.k_wdesc, fresh ? Weather.desc(w.getInt("code", 0)) : "يظهر الطقس عند الاتصال بالإنترنت", sub, 0);
+            text(c, v, R.id.k_wdesc, fresh ? Weather.desc(w.getInt("code", 0)) : "يظهر الطقس عند الاتصال بالإنترنت", sub, 0);
             boolean mm = fresh && w.contains("max");
             int tile = WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_tile_l;
-            text(v, R.id.k_max, L.t("العظمى") + " " + (mm ? deg(c, w.getFloat("max", 0)) : "--°"), hi, 0);
-            text(v, R.id.k_min, L.t("الصغرى") + " " + (mm ? deg(c, w.getFloat("min", 0)) : "--°"), main, 0);
+            text(c, v, R.id.k_max, L.t("العظمى") + " " + (mm ? deg(c, w.getFloat("max", 0)) : "--°"), hi, 0);
+            text(c, v, R.id.k_min, L.t("الصغرى") + " " + (mm ? deg(c, w.getFloat("min", 0)) : "--°"), main, 0);
             v.setInt(R.id.k_max, "setBackgroundResource", tile); v.setInt(R.id.k_min, "setBackgroundResource", tile);
             go(c, v, R.id.k_wx, "weather");
         } else go(c, v, R.id.k_temp, "weather");
@@ -98,10 +98,9 @@ final class SmartWidgets {
         SharedPreferences w = Weather.prefs(c);
         boolean fresh = Weather.fresh(c);
         String city = AdhanScheduler.prefs(c).getString(AdhanScheduler.KEY_CITY, "");
-        if (k == ROW) { time(v, g, main, hi); v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); go(c, v, R.id.k_time, "clock"); }
+        if (k == ROW) { time(c, v, g, main, hi); v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); go(c, v, R.id.k_time, "clock"); }
         else {
-            text(v, R.id.w_city, city, main, 0);
-            mark(v, R.id.w_city, R.drawable.wi_pin);
+            WText.set(c, v, R.id.w_city, L.t(city), main, 0, 0, R.drawable.wi_pin);
             v.setViewVisibility(R.id.w_city, g.city && !city.isEmpty() ? View.VISIBLE : View.GONE);
         }
         if (wide) {
@@ -109,26 +108,25 @@ final class SmartWidgets {
             String f = g.fmt == 2 ? "HH:mm" : "h:mm";
             v.setCharSequence(R.id.k_time, "setFormat12Hour", f); v.setCharSequence(R.id.k_time, "setFormat24Hour", f);
             v.setTextColor(R.id.k_time, main);
-            text(v, R.id.k_ap, half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), main, 0);
+            text(c, v, R.id.k_ap, half(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12), main, 0);
             v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
             go(c, v, R.id.s_clock, "clock");
-            text(v, R.id.w_dates, L.t(greg(c, k == BIG ? "EEEE d MMMM yyyy" : "EEEE d MMMM")) + "  •  " + L.t(WidgetRenderer.hijri(c)).replaceAll("\\s*هـ$", ""), main, 0);
+            text(c, v, R.id.w_dates, L.t(greg(c, k == BIG ? "EEEE d MMMM yyyy" : "EEEE d MMMM")) + "  •  " + L.t(WidgetRenderer.hijri(c)).replaceAll("\\s*هـ$", ""), main, 0);
             go(c, v, R.id.w_dates, "calendar");
         } else if (k == TALL) {
-            text(v, R.id.w_greg, greg(c, "EEEE d MMMM"), main, 0);
-            text(v, R.id.w_hijri, WidgetRenderer.hijri(c), main, 0);
+            text(c, v, R.id.w_greg, greg(c, "EEEE d MMMM"), main, 0);
+            text(c, v, R.id.w_hijri, WidgetRenderer.hijri(c), main, 0);
             go(c, v, R.id.s_dates, "calendar");
         }
         if (list) {
-            text(v, R.id.w_temp, fresh ? deg(c, w.getFloat("temp", 0)) : "", main, 0);
             int wi = fresh ? Weather.drawable(w.getInt("code", 0), w.getBoolean("day", true), k == BIG) : 0;
             if (k == BIG) { v.setViewVisibility(R.id.w_wi, fresh ? View.VISIBLE : View.GONE); if (fresh) { v.setImageViewResource(R.id.w_wi, wi); v.setInt(R.id.w_wi, "setColorFilter", main); } }
-            else mark(v, R.id.w_temp, wi);
+            WText.set(c, v, R.id.w_temp, fresh ? deg(c, w.getFloat("temp", 0)) : "", main, 0, 0, k == BIG ? 0 : wi);
             v.setViewVisibility(R.id.w_temp, fresh ? View.VISIBLE : View.GONE);
             go(c, v, R.id.s_place, "weather");
             if (k == BIG) {
                 boolean mm = fresh && w.contains("max");
-                text(v, R.id.w_hl, mm ? L.t("الصغرى") + " " + deg(c, w.getFloat("min", 0)) + " · " + L.t("العظمى") + " " + deg(c, w.getFloat("max", 0)) : "", hi, 0);
+                text(c, v, R.id.w_hl, mm ? L.t("الصغرى") + " " + deg(c, w.getFloat("min", 0)) + " · " + L.t("العظمى") + " " + deg(c, w.getFloat("max", 0)) : "", hi, 0);
                 v.setViewVisibility(R.id.w_hl, mm ? View.VISIBLE : View.GONE);
             }
             v.setInt(R.id.s_strip, "setBackgroundResource", WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_strip);
@@ -145,7 +143,7 @@ final class SmartWidgets {
             if (t <= now + 1500 && now - t < WidgetRenderer.SINCE_MS) { n = o; since = true; }
         }
         if (n == null) {
-            text(v, R.id.w_next, "افتح ذَكِّروني", main, 0);
+            text(c, v, R.id.w_next, "افتح ذَكِّروني", main, 0);
             if (k == SMALL) v.setViewVisibility(R.id.w_time, View.GONE);
             v.setViewVisibility(R.id.w_chrono, View.INVISIBLE);
             if (list) for (int id : C) v.setViewVisibility(id, View.GONE);
@@ -153,9 +151,8 @@ final class SmartWidgets {
         }
         long at = n.optLong("t");
         String nm = L.t(n.optString("n"));
-        v.setTextViewText(R.id.w_next, L.en() ? (since ? "Since " + nm : nm + " in") : nm + (since ? " منذ" : " بعد"));
-        v.setTextColor(R.id.w_next, main);
-        if (k == SMALL) text(v, R.id.w_time, words(WidgetRenderer.fmtTime(c, at, fmt)), main, 0);
+        text(c, v, R.id.w_next, L.en() ? (since ? "Since " + nm : nm + " in") : nm + (since ? " منذ" : " بعد"), main, 0);
+        if (k == SMALL) text(c, v, R.id.w_time, words(WidgetRenderer.fmtTime(c, at, fmt)), main, 0);
         // hours, minutes and seconds, counted by the system itself
         v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), (since || at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
         v.setChronometerCountDown(R.id.w_chrono, !since);
@@ -171,8 +168,8 @@ final class SmartWidgets {
             int col = on ? 0xFF2A1440 : o.optLong("t") < now ? (main & 0x8CFFFFFF) : main;   // a prayer that is over steps back
             v.setInt(C[i], "setBackgroundResource", on ? R.drawable.w_pill_o : 0);
             String t = WidgetRenderer.fmtTime(c, o.optLong("t"), fmt);
-            text(v, N[i], o.optString("n"), col, 0);
-            text(v, T[i], t.replaceAll("\\s*[صم]$", ""), col, 0);
+            text(c, v, N[i], o.optString("n"), col, 0);
+            text(c, v, T[i], t.replaceAll("\\s*[صم]$", ""), col, 0);
         }
         return v;
     }
@@ -216,13 +213,13 @@ final class SmartWidgets {
         boolean full = st[due][1] > 0 && st[due][0] >= st[due][1];
         String cnt = st[due][1] == 0 ? L.t("افتح ذَكِّروني") : WidgetRenderer.digits(c, st[due][0] + " ") + L.t("من") + WidgetRenderer.digits(c, " " + st[due][1]);
         go(c, v, R.id.widget_root, ZK[due]);
-        text(v, R.id.z_name, "أذكار " + ZN[due], main, 0);
-        text(v, R.id.z_cnt, cnt, k == ROW ? hi : main, 0);
+        text(c, v, R.id.z_name, "أذكار " + ZN[due], main, 0);
+        text(c, v, R.id.z_cnt, cnt, k == ROW ? hi : main, 0);
         v.setImageViewResource(R.id.z_ic, full ? R.drawable.wi_check : ZI[due]);
-        if (k != ROW) { text(v, R.id.z_when, full ? "تقبّل الله" : isNow ? "وقتها الآن" : "القادمة", full ? 0xFF7FDFC6 : hi, 0); }
+        if (k != ROW) { text(c, v, R.id.z_when, full ? "تقبّل الله" : isNow ? "وقتها الآن" : "القادمة", full ? 0xFF7FDFC6 : hi, 0); }
         if (wide || k == ROW) {
             v.setInt(R.id.z_ic, "setBackgroundResource", full ? ZB[3] : ZB[due]);
-            text(v, R.id.z_go, st[due][0] > 0 ? "أكمل" : "ابدأ", 0xFF2A1440, 0);
+            text(c, v, R.id.z_go, st[due][0] > 0 ? "أكمل" : "ابدأ", 0xFF2A1440, 0);
             v.setViewVisibility(R.id.z_go, full ? View.GONE : View.VISIBLE);
         } else {
             v.setInt(R.id.z_ic, "setColorFilter", full ? 0xFF7FDFC6 : main);
@@ -236,7 +233,7 @@ final class SmartWidgets {
             for (int i = 0, j = 0; i < 4; i++) {
                 if (i == due) continue;
                 boolean ok = st[i][1] > 0 && st[i][0] >= st[i][1];
-                text(v, nm[j], ZN[i], main, 0);
+                text(c, v, nm[j], ZN[i], main, 0);
                 v.setImageViewResource(ic[j], ok ? R.drawable.wi_check : ZI[i]);
                 v.setInt(ic[j], "setColorFilter", ok ? 0xFF7FDFC6 : main);
                 v.setInt(box[j], "setBackgroundResource", WidgetRenderer.darkText(g) ? R.drawable.w_tile_d : R.drawable.w_strip);
@@ -253,7 +250,7 @@ final class SmartWidgets {
         if (k == ROW) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER);
         if (k == BIG) k = height(g) >= 215 ? TALL : WIDE;
         float s = k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
-        RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t);
+        RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
         android.graphics.Bitmap art = p != null && p.art != null ? p.art : WidgetRenderer.fallbackArt(c);
         int px = k == WIDE ? 160 : 420;
@@ -261,35 +258,27 @@ final class SmartWidgets {
         v.setViewVisibility(R.id.p_art, View.VISIBLE);
         if (g.art) v.setInt(R.id.wscrim, "setImageAlpha", Math.round(2.55f * g.opacity * (p != null && p.art != null ? .46f : .62f)));
         int sub = g.art ? 0xDDF1E8F8 : sub(g);
-        size(v, R.id.p_title, 15.5f * s); size(v, R.id.p_artist, 12.5f * s);
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
-        text(v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
-        text(v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
+        text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
+        text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
         v.setInt(R.id.p_toggle, "setBackgroundResource", R.drawable.w_btn_on);
         v.setInt(R.id.p_toggle, "setColorFilter", 0xFFFFFFFF);
         return v;
     }
 
     /* ---------- helpers ---------- */
-    /** The time with a small coloured am/pm mark, as one text that fits its box. */
-    private static void time(RemoteViews v, WidgetRenderer.Cfg g, int main, int hi) {
-        CharSequence f = "HH:mm";
-        if (g.fmt != 2) {
-            android.text.SpannableString x = new android.text.SpannableString("h:mm " + L.t(Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12 ? "ص" : "م").replace("AM", "'AM'").replace("PM", "'PM'"));
-            x.setSpan(new android.text.style.RelativeSizeSpan(.38f), 4, x.length(), 0);
-            x.setSpan(new android.text.style.ForegroundColorSpan(hi), 4, x.length(), 0);
-            f = x;
-        }
+    /** The digits alone, and the small coloured am / pm mark beside them. */
+    private static void time(Context c, RemoteViews v, WidgetRenderer.Cfg g, int main, int hi) {
+        String f = g.fmt == 2 ? "HH:mm" : "h:mm";
         v.setCharSequence(R.id.k_time, "setFormat12Hour", f);
         v.setCharSequence(R.id.k_time, "setFormat24Hour", f);
         v.setTextColor(R.id.k_time, main);
+        text(c, v, R.id.k_ap, Calendar.getInstance().get(Calendar.HOUR_OF_DAY) < 12 ? "ص" : "م", hi, 0);
+        v.setViewVisibility(R.id.k_ap, g.fmt == 2 ? View.GONE : View.VISIBLE);
     }
 
     private static String half(boolean am) { return am ? "صباحًا" : "مساءً"; }
     private static String words(String t) { return t.endsWith("ص") ? t.substring(0, t.length() - 1) + half(true) : t.endsWith("م") ? t.substring(0, t.length() - 1) + half(false) : t; }
-    /** A small drawing before the text (on its right in Arabic). */
-    private static void mark(RemoteViews v, int id, int res) { v.setTextViewCompoundDrawablesRelative(id, res, 0, 0, 0); }
-
     private static String greg(Context c, String f) { return WidgetRenderer.digits(c, new java.text.SimpleDateFormat(f, new Locale("ar")).format(new Date())); }
 
     private static String deg(Context c, float t) { return "\u2066" + WidgetRenderer.digits(c, Math.round(t) + "°") + "\u2069"; }   // kept left-to-right inside Arabic text
@@ -301,7 +290,8 @@ final class SmartWidgets {
 
     private static void size(RemoteViews v, int id, float dp) { v.setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_DIP, dp); }
 
-    private static void text(RemoteViews v, int id, String s, int col, float dp) {
+    private static void text(Context c, RemoteViews v, int id, String s, int col, float dp) {
+        if (WText.set(c, v, id, L.t(s), col, dp, 0, 0)) return;   // Arabic labels are drawn in the app's font
         v.setTextViewText(id, L.t(s));
         v.setTextColor(id, col);
         if (dp > 0) size(v, id, dp);   // 0: the text fits its box by itself

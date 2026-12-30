@@ -370,9 +370,9 @@ final class WidgetRenderer {
         return out;
     }
 
-    static RemoteViews buildPlayer(Context c, Cfg g, int type) { return buildPlayer(c, g, type, 0); }
+    static RemoteViews buildPlayer(Context c, Cfg g, int type) { return buildPlayer(c, g, type, 0, 1); }
 
-    static RemoteViews buildPlayer(Context c, Cfg g, int type, int custom) {
+    static RemoteViews buildPlayer(Context c, Cfg g, int type, int custom, float scale) {
         int layout = custom != 0 ? custom : type == T_PLAYER_S ? R.layout.widget_player_s : type == T_PLAYER_L ? R.layout.widget_player_l : R.layout.widget_player;
         RemoteViews v = new RemoteViews(c.getPackageName(), layout);
         int side = type == T_PLAYER_S ? 150 : 0; // small player fills its 2x2 frame (the launcher already sizes it like its own tiles)
@@ -415,7 +415,7 @@ final class WidgetRenderer {
             v.setViewVisibility(R.id.wscrim, View.GONE);
             if (type != T_PLAYER_S) v.setViewVisibility(R.id.p_art, View.VISIBLE);
             if (p != null && p.art != null) v.setImageViewBitmap(R.id.p_art, android.graphics.Bitmap.createScaledBitmap(p.art, 144, 144, true));
-            else v.setImageViewResource(R.id.p_art, R.mipmap.ic_zakkerni);
+            else v.setImageViewResource(R.id.p_art, R.mipmap.ic_zakkironi);
         }
         boolean dark = !artBg && darkText(g);
         int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = dark ? 0xFF6B5E7B : 0xDDF1E8F8;
@@ -428,12 +428,17 @@ final class WidgetRenderer {
         boolean playing = p != null && p.isPlaying();
         if (title == null || title.isEmpty()) { title = "مشغّل ذَكِّروني"; artist = "اضغط لاختيار الملفات"; }
         float ts = type == T_PLAYER_L ? 17 : type == T_PLAYER_S ? 13 : 15;
-        setText(v, R.id.p_title, title, main, ts * f);
-        setText(v, R.id.p_artist, artist == null ? "" : artist, sub, (type == T_PLAYER_S ? 10.5f : 12.5f) * f);
+        float as = type == T_PLAYER_S ? 10.5f : 12.5f;
+        if (custom != 0) { ts = 15.5f; f = scale; }
+        // the room for the text: the widget less its margins, picture and buttons
+        float all = g.wdp > 0 ? g.wdp : type == T_PLAYER_S ? 155 : 320, room = Math.max(60, all - (type == T_PLAYER_S ? 71 : layout == R.layout.sw_play_t ? 39 : custom != 0 ? 90 : type == T_PLAYER_L ? 110 : 228));
+        WText.set(c, v, R.id.p_title, L.t(title), main, ts * f, room, 0);
+        WText.set(c, v, R.id.p_artist, L.t(artist == null ? "" : artist), sub, as * f, room, 0);
+        v.setViewVisibility(R.id.p_artist, artist == null || artist.isEmpty() ? View.GONE : View.VISIBLE);
         String sl = "";
         if (p != null && p.sleepEnd) sl = "⏱ يتوقف بعد هذا المقطع";
         else if (p != null && p.sleepAt > 0) sl = digits(c, "⏱ يتوقف بعد " + Math.max(1, (p.sleepAt - System.currentTimeMillis() + 59_999) / 60_000) + " د");
-        setText(v, R.id.p_sleep, sl, hi, 11 * f);
+        if (!sl.isEmpty()) WText.set(c, v, R.id.p_sleep, L.t(sl), hi, 11 * f, room, 0);
         v.setViewVisibility(R.id.p_sleep, sl.isEmpty() ? View.GONE : View.VISIBLE);
         v.setImageViewResource(R.id.p_toggle, playing ? R.drawable.ic_p_pause : R.drawable.ic_p_play);
         for (int id : new int[]{R.id.p_prev, R.id.p_toggle, R.id.p_next}) v.setInt(id, "setColorFilter", main);

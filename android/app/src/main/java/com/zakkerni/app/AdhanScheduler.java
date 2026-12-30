@@ -266,7 +266,7 @@ final class AdhanScheduler {
             String st = prefs(c).getString("sil_tone", "");
             if (st.equals("none")) { /* no sound */ }
             else if (!st.isEmpty() && playShort(c, st, 3500)) { /* custom tone played */ }
-            else { cue(c, false); try { Thread.sleep(900); } catch (InterruptedException ignored) { } }
+            else { cue(c, false); try { Thread.sleep(1150); } catch (InterruptedException ignored) { } }
             au.setRingerMode(target);
         } catch (Exception ignored) { return; }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -296,9 +296,12 @@ final class AdhanScheduler {
     /** Soft chime + short buzz when the phone goes silent (falling tone) or back to ringing (rising tone). */
     static void cue(Context c, boolean back) {
         try {
-            android.media.ToneGenerator tg = new android.media.ToneGenerator(AudioManager.STREAM_NOTIFICATION, 45);
-            tg.startTone(back ? android.media.ToneGenerator.TONE_PROP_ACK : android.media.ToneGenerator.TONE_PROP_PROMPT, 400);
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(tg::release, 1200);
+            final android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            mp.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+            try (android.content.res.AssetFileDescriptor fd = c.getResources().openRawResourceFd(back ? R.raw.cue_back : R.raw.cue_quiet)) { mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); }
+            mp.setVolume(.7f, .7f); mp.prepare(); mp.start();
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(mp::release, 2500);
         } catch (Exception ignored) { }
         try {
             android.os.Vibrator v = (android.os.Vibrator) c.getSystemService(Context.VIBRATOR_SERVICE);
