@@ -5,9 +5,15 @@ rel=sorted(re.findall(r'<Prefix>release/([^<]+)/</Prefix>',x))[-1];print('releas
 c=duckdb.connect();c.execute("INSTALL httpfs;LOAD httpfs;SET s3_region='us-west-2';")
 src=f"read_parquet('s3://overturemaps-us-west-2/release/{rel}/theme=places/type=place/*',hive_partitioning=1)"
 cols=[r[0] for r in c.execute(f"describe select * from {src}").fetchall()];print(cols)
-cat="categories.primary" if 'categories' in cols else "taxonomy.primary"
+dbg={'cols':cols}
+tests=[]
+for col in ('categories.primary','taxonomy.primary','basic_category'):
+    if col.split('.')[0] in cols: tests.append(col)
+for t in tests: dbg[t]=c.execute(f"select {t} v,count(*) n from {src} where {t} ilike '%mosque%' or {t} ilike '%islam%' or {t} ilike '%worship%' group by 1 order by 2 desc limit 20").fetchall()
+print(dbg);json.dump(dbg,open('debug.json','w'),default=str)
+cond=' or '.join(f"{t} ilike '%mosque%'" for t in tests)
 rows=c.execute(f"""select (bbox.xmin+bbox.xmax)/2 lng,(bbox.ymin+bbox.ymax)/2 lat,names.primary n,to_json(names.common) nc,addresses[1].freeform a,addresses[1].locality l,addresses[1].country cc,confidence cf,to_json(sources) so
- from {src} where {cat}='mosque' and names.primary is not null and confidence>=0.4""").fetchall()
+ from {src} where ({cond}) and names.primary is not null""").fetchall()
 print('rows',len(rows));cells=collections.defaultdict(list);cnt=collections.Counter();src_=collections.Counter()
 for lng,lat,n,nc,a,l,cc,cf,so in rows:
     cnt[cc]+=1
