@@ -517,6 +517,13 @@ public class Bridge {
     @JavascriptInterface
     public void startCompass() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::startCompass); }
 
+    /** Where the phone is, so the Earth's field there can be compared with the measured one. */
+    @JavascriptInterface
+    public void compassHere(double lat, double lng) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.expectField(lat, lng)); }
+    /** The phone points at the sun, whose true direction is `deg`; a negative number goes back to the magnetic sensor. */
+    @JavascriptInterface
+    public void compassLock(double deg) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.compassLock(deg)); }
+
     @JavascriptInterface
     public void stopCompass() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::stopCompass); }
 
