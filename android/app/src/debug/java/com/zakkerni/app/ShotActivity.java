@@ -28,7 +28,7 @@ public class ShotActivity extends Activity {
         } catch (Exception e) { throw new RuntimeException(e); }
         FrameLayout f = new FrameLayout(this); f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN); f.setBackgroundColor(0xFF5B6470); setContentView(f);
         int T0 = WidgetRenderer.T_SPRAY, Z = WidgetRenderer.T_SZIKR, C = WidgetRenderer.T_SCLOCK, P = WidgetRenderer.T_SPLAY, B = WidgetRenderer.T_STASB;
-        int[][] w = getIntent().hasExtra("p2") ? new int[][]{{B, 172, 180, 0, 0}, {B, 150, 150, 184, 0}, {B, 356, 90, 0, 188}, {B, 356, 190, 0, 284}, {B, 172, 290, 0, 480}, {B, 250, 110, 184, 480}, {B, 172, 90, 184, 600}} : new int[][]{{P, 172, 180, 0, 0}, {T0, 172, 180, 184, 0}, {P, 356, 90, 0, 188}, {P, 356, 190, 0, 284}, {T0, 356, 290, 0, 480}};
+        int[][] w = {{T0, 356, 190, 0, 0}, {T0, 356, 290, 0, 200}, {T0, 300, 150, 0, 500}};
                 float d = 2.75f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 440; dm.scaledDensity = d;
         for (int[] x : w) {
             WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0;
