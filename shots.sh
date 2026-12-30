@@ -5,4 +5,9 @@ cap(){ adb devices | grep -q "emulator.*device$" || { echo "$1 emulator gone" >>
 A=com.zakkerni.app/.ShotActivity
 timeout 20 adb shell am force-stop com.zakkerni.app; timeout 40 adb shell am start -n $A; sleep 8; adb pull /sdcard/Android/data/com.zakkerni.app/files/w1.png $O/w1.png
 timeout 20 adb shell am force-stop com.zakkerni.app; timeout 40 adb shell am start -n $A --es p2 1; sleep 8; adb pull /sdcard/Android/data/com.zakkerni.app/files/w2.png $O/w2.png
+M=com.zakkerni.app/.MainActivity
+timeout 20 adb shell am force-stop com.zakkerni.app; timeout 40 adb shell am start -n $M; sleep 28; cap home
+(adb shell screenrecord --time-limit 24 --bit-rate 6000000 /sdcard/m.mp4 &) ; sleep 3; adb shell am start -n $M --es go kahf; sleep 9; adb shell input keyevent 4; sleep 14; adb pull /sdcard/m.mp4 $O/m.mp4; cap after
+for i in 1 2 3; do timeout 20 adb shell am broadcast -n com.zakkerni.app/.SmartTasbih -a com.zakkerni.app.TASBIH --es do tap; sleep 1; done; sleep 2
+adb shell am start -n $M --es go tasbih; sleep 5; cap tasbih
 grep -E "AndroidRuntime|FATAL|app died|SHOT|RemoteViews" $O/live.txt | tail -200 > $O/log.txt; rm $O/live.txt

@@ -37,7 +37,6 @@ final class WidgetRenderer {
     /** Per-widget settings. */
     static final class Cfg {
         int style = 0, opacity = 100, radius = 2, text = 0, font = 1, fmt = 0;
-        boolean art = false; // player widgets: the track's picture as the whole background (off: the same background as every other widget)
         int design = 0;     // wide widget: 0 classic, 1 cards, 2 compact
         int wdp = 0;        // current widget width in dp (from the launcher)
         int hdp = 0;        // current widget height in dp (portrait)
@@ -61,7 +60,6 @@ final class WidgetRenderer {
             g.cd = p.getBoolean(k + "cd", g.cd);
             g.city = p.getBoolean(k + "city", g.city);
             g.hijri = p.getBoolean(k + "hijri", g.hijri);
-            g.art = p.getBoolean(k + "cover", g.art);
             g.design = p.getInt(k + "design", g.design);
             return g;
         }
@@ -71,7 +69,7 @@ final class WidgetRenderer {
             c.getSharedPreferences(WPREFS, Context.MODE_PRIVATE).edit()
                     .putInt(k + "style", style).putInt(k + "opacity", opacity).putInt(k + "radius", radius)
                     .putInt(k + "text", text).putInt(k + "font", font).putInt(k + "fmt", fmt)
-                    .putBoolean(k + "cd", cd).putBoolean(k + "city", city).putBoolean(k + "hijri", hijri).putBoolean(k + "cover", art).putInt(k + "design", design).putBoolean(k + "weather", weather).apply();
+                    .putBoolean(k + "cd", cd).putBoolean(k + "city", city).putBoolean(k + "hijri", hijri).putInt(k + "design", design).putBoolean(k + "weather", weather).apply();
         }
 
         static void delete(Context c, int id) {
@@ -379,31 +377,13 @@ final class WidgetRenderer {
         v.setOnClickPendingIntent(R.id.widget_root, PendingIntent.getActivity(c, 70, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         PlayerService p = PlayerService.inst;
         int alpha = Math.round(255 * g.opacity / 100f);
-        boolean artBg = g.art && p != null && p.art != null;   // no picture in the file: the usual background
         android.graphics.Bitmap cover = p != null ? p.art : null;
         v.setViewVisibility(R.id.wscrim, View.GONE);
-        if (artBg) {
-            android.graphics.Bitmap src = cover;
-            int bw = type == T_PLAYER_S ? 360 : 720, bh = type == T_PLAYER_S ? 343 : type == T_PLAYER_L ? 380 : 200;
-            float dpw = type == T_PLAYER_S ? 155f : 340f;
-            if (g.wdp > 0 && g.hdp > 0) { // match the real cell shape so nothing is stretched
-                bh = Math.max(120, Math.min(1200, Math.round(bw * (g.hdp - 17f) / Math.max(1f, g.wdp - 7f))));
-                dpw = Math.max(1f, g.wdp - 7f);
-            }
-            float rr = new float[]{0, 8, 22}[Math.max(0, Math.min(2, g.radius))] * (bw / dpw); // the same corners as wbg_auto_*
-            v.setInt(R.id.wbg, "setBackgroundResource", 0);
-            v.setFloat(R.id.wbg, "setAlpha", 1f);
-            { // the shade is part of the picture, so the corners always match
-                android.graphics.Bitmap b = roundedCrop(src, bw, bh, rr);
-                new android.graphics.Canvas(b).drawColor(0x801A1028, android.graphics.PorterDuff.Mode.SRC_ATOP);
-                v.setImageViewBitmap(R.id.wbg, b);
-            }
-            v.setInt(R.id.wbg, "setImageAlpha", alpha);
-        } else applyBg(v, g);
+        applyBg(v, g);   // the same background as every other widget, whatever is playing
         v.setViewVisibility(R.id.p_art, View.VISIBLE);
         if (cover != null) v.setImageViewBitmap(R.id.p_art, roundedCrop(cover, 180, 180, 32));
         else v.setImageViewResource(R.id.p_art, R.mipmap.ic_zakkironi);
-        boolean dark = !artBg && darkText(g);
+        boolean dark = darkText(g);
         int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = dark ? 0xFF6B5E7B : 0xDDF1E8F8;
         int hi = dark ? 0xFFD06A12 : 0xFFFFB066;
         float f = g.font == 0 ? 0.85f : g.font == 2 ? 1.2f : 1f;
