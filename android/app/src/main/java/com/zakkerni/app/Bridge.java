@@ -486,6 +486,14 @@ public class Bridge {
         } catch (Exception e) { return false; }
     }
 
+    /** The movement into and out of the mushaf, see MainActivity.zoomStart. x and y: the point it grows from, as parts of the page's width and height. */
+    @JavascriptInterface
+    public void zoomStart(boolean in, float x, float y) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.zoomStart(in, x, y)); }
+    @JavascriptInterface
+    public void zoomGo() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::zoomGo); }
+    @JavascriptInterface
+    public void zoomClear() { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(a::zoomClear); }
+
     @JavascriptInterface
     public void setImmersive(boolean on, String color) {
         MainActivity a = MainActivity.current;

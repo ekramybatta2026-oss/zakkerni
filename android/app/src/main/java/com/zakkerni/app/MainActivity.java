@@ -16,6 +16,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.GeolocationPermissions;
@@ -435,6 +436,77 @@ public class MainActivity extends Activity implements SensorEventListener {
         a.start();
     }
 
+    /* ---------- Entering / leaving the mushaf ----------
+       A picture of the screen covers the window while the page behind it changes: the bars hide, the window takes its new size and the new
+       screen is drawn in full. Then the picture zooms away and fades over the finished screen. Android moves both, so nothing the page is
+       doing can stop the movement, and there is no empty moment in between. */
+    private android.widget.ImageView zShot;
+    private int zTok = 0;
+    private boolean zIn, zGone;
+    private float zX = .5f, zY = .5f;
+
+    void zoomStart(boolean in, float fx, float fy) {
+        zoomClear();
+        final int tok = ++zTok;
+        zIn = in; zX = fx; zY = fy; zGone = false;
+        final View d = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT < 26 || web == null || d.getWidth() < 1 || d.getHeight() < 1) { js("zSnap(0)"); return; }
+        try {
+            final android.graphics.Bitmap b = android.graphics.Bitmap.createBitmap(d.getWidth(), d.getHeight(), android.graphics.Bitmap.Config.ARGB_8888);
+            android.view.PixelCopy.request(getWindow(), b, ok -> {
+                if (tok != zTok) return;
+                if (ok != android.view.PixelCopy.SUCCESS || isFinishing()) { js("zSnap(0)"); return; }
+                final android.widget.ImageView iv = new android.widget.ImageView(this);
+                iv.setImageBitmap(b); iv.setScaleType(android.widget.ImageView.ScaleType.FIT_XY); iv.setClickable(true);
+                int[] at = new int[2]; web.getLocationInWindow(at);
+                iv.setPivotX(in ? at[0] + fx * web.getWidth() : d.getWidth() / 2f);
+                iv.setPivotY(in ? at[1] + fy * web.getHeight() : d.getHeight() / 2f);
+                zShot = iv;
+                ((ViewGroup) d).addView(iv, new ViewGroup.LayoutParams(-1, -1));
+                // it already moves a little under the finger while the other screen gets ready
+                iv.animate().scaleX(in ? 1.06f : .975f).scaleY(in ? 1.06f : .975f).setDuration(260).setInterpolator(new android.view.animation.PathInterpolator(.4f, 0f, .7f, 1f));
+                iv.postOnAnimation(() -> iv.postOnAnimation(() -> { if (tok == zTok) js("zSnap(1)"); }));
+                iv.postDelayed(() -> { if (tok == zTok) zoomRun(); }, 1500);   // never stays, whatever happens to the page
+            }, new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (Exception | OutOfMemoryError e) { zoomClear(); js("zSnap(0)"); }
+    }
+
+    /** The page says the new screen is in place: wait until it is really drawn, then move. */
+    void zoomGo() {
+        if (zShot == null || web == null) return;
+        final int tok = zTok;
+        web.postVisualStateCallback(tok, new WebView.VisualStateCallback() {
+            @Override public void onComplete(long id) { if (web != null) web.postOnAnimation(() -> { if (tok == zTok) zoomRun(); }); }
+        });
+    }
+
+    private void zoomRun() {
+        final android.widget.ImageView iv = zShot;
+        if (iv == null || zGone || web == null) return;
+        zGone = true; iv.setClickable(false);
+        web.setPivotX(zIn ? web.getWidth() / 2f : zX * web.getWidth()); web.setPivotY(zIn ? web.getHeight() / 2f : zY * web.getHeight());
+        float from = zIn ? .92f : 1.08f; web.setScaleX(from); web.setScaleY(from);
+        web.animate().scaleX(1f).scaleY(1f).setDuration(360).setInterpolator(new android.view.animation.PathInterpolator(.16f, 1f, .3f, 1f));
+        float to = zIn ? 1.24f : .88f;
+        iv.animate().cancel();
+        iv.animate().scaleX(to).scaleY(to).setDuration(300).setInterpolator(new android.view.animation.PathInterpolator(.3f, 0f, .5f, 1f));
+        android.animation.ObjectAnimator fade = android.animation.ObjectAnimator.ofFloat(iv, View.ALPHA, 1f, 0f);
+        fade.setDuration(230); fade.setInterpolator(new android.view.animation.PathInterpolator(.35f, 0f, .65f, 1f));
+        fade.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator a) { dropShot(iv); } });
+        fade.start();
+    }
+
+    private void dropShot(android.widget.ImageView iv) {
+        iv.animate().cancel(); ((ViewGroup) getWindow().getDecorView()).removeView(iv); iv.setImageDrawable(null);
+        if (zShot == iv) zShot = null;
+    }
+
+    void zoomClear() {
+        zTok++;
+        if (zShot != null) dropShot(zShot);
+        if (web != null) { web.animate().cancel(); web.setScaleX(1f); web.setScaleY(1f); }
+    }
+
     void applyBars(boolean dark) {
         darkUi = dark;
         paintBars(splash ? getColor(R.color.splash) : Color.parseColor(dark ? "#1D1726" : "#FAF6FD"));
@@ -505,6 +577,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onPause() {
         super.onPause();
+        zoomClear();
         if (sensors != null) sensors.unregisterListener(this);
     }
 

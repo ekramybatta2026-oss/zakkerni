@@ -1781,7 +1781,7 @@ function qSteps(steps) {
     if (i >= steps.length) { qTrans = null; return; }
     const [d, fn] = steps[i], run = () => { i++; fn(); next(); };
     if (typeof d === 'number') { t = setTimeout(run, d); return; }
-    const t0 = Date.now(), poll = () => { if (d() || Date.now() - t0 > 900) run(); else t = setTimeout(poll, 20); };   // a condition instead of a delay
+    const t0 = Date.now(), poll = () => { if (d() || Date.now() - t0 > 900) run(); else t = setTimeout(poll, 6); };   // a condition instead of a delay
     poll();
   };
   qTrans = () => { clearTimeout(t); qTrans = null; while (i < steps.length) steps[i++][1](); };
@@ -1804,6 +1804,7 @@ function mushafCard() {   // centre of the mushaf card when the home screen show
 }
 function goZoom(view) {   // in: zoom into the mushaf; out: zoom back. The swap happens while the paper colour covers the screen
   const isQ = view === 'quran', dark = effTheme() === 'dark', v = $('#v-quran');
+  if (window.AndroidBridge && AndroidBridge.zoomStart) return goZoomApp(view, isQ);
   const paper = dark && S.qdark ? '#1B1524' : qBg();
   document.querySelectorAll('.q-veil').forEach(x => x.remove());
   const veil = document.createElement('div'); veil.className = 'q-veil'; veil.style.background = isQ ? paper : (dark ? '#1D1726' : '#F7F3FC');
@@ -1839,6 +1840,26 @@ document.addEventListener('pointerdown', (e) => {
   const els = [$('#v-home'), $('.topbar'), $('.nav')].filter(Boolean); els.forEach(x => x.style.willChange = 'transform');
   setTimeout(() => els.forEach(x => x.style.willChange = ''), 900);
 }, { capture: true, passive: true });
+/* in the app: Android covers the screen with a picture of it, the change happens underneath, and Android moves the two (MainActivity.zoomStart) */
+let zSnapOk = -1; window.zSnap = (ok) => { zSnapOk = ok; };
+function goZoomApp(view, isQ) {
+  let sized = false, t0 = 0, drawn = false; const rs = () => { sized = true; };
+  const [x, y] = (isQ && mushafCard()) || [innerWidth / 2, isQ ? innerHeight / 2 : innerHeight * .37];
+  zSnapOk = -1; document.body.classList.add('q-nofade', 'q-zoom');
+  const swap = () => { document.querySelectorAll('.view').forEach(e => e.classList.remove('active')); goRender(view); fitCards(); window.scrollTo({ top: 0 }); };
+  const frames = (n, f) => requestAnimationFrame(() => n > 1 ? frames(n - 1, f) : f());
+  AndroidBridge.zoomStart(isQ, x / innerWidth, y / innerHeight);
+  const st = [
+    [() => zSnapOk >= 0, () => { addEventListener('resize', rs); t0 = performance.now(); goChrome(view); }],
+    [() => sized || performance.now() - t0 > 130, () => { frames(1, () => { drawn = true; }); }],   // the window has its new size: the page is laid out once, for that size
+    [() => drawn, () => { removeEventListener('resize', rs); drawn = false; swap(); }],
+    [isQ ? qReady : 0, () => frames(2, () => { drawn = true; })],
+    [() => drawn, () => AndroidBridge.zoomGo()],
+    [420, () => document.body.classList.remove('q-zoom')]
+  ];
+  qSteps(st);
+  const all = qTrans; qTrans = () => { all(); AndroidBridge.zoomClear(); };   // asked for something else in the middle: no movement, straight there
+}
 const qReady = () => !!(qCur || $('#qRetry'));   // the page is drawn (or failed to load)
 let goSoft = false;   // true while the finger may still bring the old page back
 function goHush() { if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; } }
