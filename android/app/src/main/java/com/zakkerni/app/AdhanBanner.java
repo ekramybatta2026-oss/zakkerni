@@ -63,7 +63,7 @@ final class AdhanBanner {
             // second line: one pill that stops the adhan, with the beating bell inside it
             LinearLayout pill = new LinearLayout(c);
             pill.setGravity(Gravity.CENTER);
-            pill.setPadding(dp(c, 24), 0, dp(c, 24), 0);   // the same on both sides: the bell and the word sit in the exact middle
+            pill.setPadding(dp(c, 26), 0, dp(c, 21), 0);   // the bell has empty space inside its own drawing: this puts what the eye sees in the exact middle
             pill.setClipChildren(false);
             GradientDrawable pb = new GradientDrawable(); pb.setColor(night ? 0xFFF28A32 : 0xFF5A2690); pb.setCornerRadius(dp(c, 25));
             pill.setBackground(pb);
