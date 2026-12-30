@@ -53,15 +53,14 @@ final class AdhanBanner {
             // first line: the whole sentence, always on one line (sizes in dp, so a large system font cannot cut it)
             TextView title = text(c, line(name), 20, true, Color.WHITE);
             title.setGravity(Gravity.CENTER);
-            title.setSingleLine(true);
-            title.setEllipsize(null);
+            title.setEllipsize(null);   // one line (setSingleLine would switch the automatic size off)
             title.setAutoSizeTextTypeUniformWithConfiguration(11, 20, 1, TypedValue.COMPLEX_UNIT_DIP);
             card.addView(title, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(c, 34)));
 
             // second line: one pill that stops the adhan, with the beating bell inside it
             LinearLayout pill = new LinearLayout(c);
             pill.setGravity(Gravity.CENTER);
-            pill.setPadding(dp(c, 14), 0, dp(c, 22), 0);
+            pill.setPaddingRelative(dp(c, 14), 0, dp(c, 22), 0);
             pill.setClipChildren(false);
             GradientDrawable pb = new GradientDrawable(); pb.setColor(night ? 0xFFF28A32 : 0xFF5A2690); pb.setCornerRadius(dp(c, 25));
             pill.setBackground(pb);
