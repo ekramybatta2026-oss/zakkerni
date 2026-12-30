@@ -1,0 +1,2 @@
+12-30 09:54:41.425 I/AndroidRuntime(  948): VM exiting with result code 0, cleanup skipped.
+12-30 09:55:00.396 E/HibernationPolicy(  921): PREF_KEY_BOOT_TIME_SNAPSHOT is not initialized
