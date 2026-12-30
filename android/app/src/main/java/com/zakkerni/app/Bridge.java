@@ -162,7 +162,7 @@ public class Bridge {
     public void setIqama(String json) { IqamaReminder.save(ctx, json); }
 
     @JavascriptInterface
-    public void testReminder(String k) { if (k != null && k.matches("morning|evening|sleep")) ZikrReminder.show(ctx, k); }
+    public void testReminder(String k) { if (k != null && k.matches("morning|evening|sleep")) new Thread(() -> { ZikrReminder.show(ctx, k); ZikrReminder.sound(ctx); }).start(); }
 
     /** Backup file, see BackupFile. k: save | auto | open */
     @JavascriptInterface
@@ -242,7 +242,8 @@ public class Bridge {
 
     @JavascriptInterface
     public boolean isSystemDark() {
-        return (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        MainActivity a = MainActivity.current;   // the screen's own configuration: the application's can be out of date
+        return a != null ? a.sysNight : (ctx.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
     @JavascriptInterface
@@ -616,6 +617,30 @@ public class Bridge {
             else if ("next".equals(k)) { if (PlayerService.inst != null) PlayerService.inst.playNext(i); }
             else TrackOps.start(a, k, i, arg);
         });
+    }
+
+    /* the picture of an audio file: the user's own if one was chosen, otherwise the one inside the file */
+    @JavascriptInterface
+    public void pickCover(String id) { MainActivity a = MainActivity.current; try { final long i = Long.parseLong(id); if (a != null) a.runOnUiThread(() -> a.pickCover(i)); } catch (Exception ignored) { } }
+
+    @JavascriptInterface
+    public void dropCover(String id) { try { long i = Long.parseLong(id); TrackOps.cover(ctx, i).delete(); MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.coverChanged(i)); } catch (Exception ignored) { } }
+
+    /** {"own":true when chosen by the user, "img":base64 jpeg or ""} */
+    @JavascriptInterface
+    public String trackCover(String id) {
+        try {
+            long i = Long.parseLong(id);
+            android.graphics.Bitmap b = PlayerService.loadArt(ctx, i, 0, 400);
+            String s = "";
+            if (b != null) {
+                float k = Math.min(1f, 400f / Math.max(b.getWidth(), b.getHeight()));
+                if (k < 1f) b = android.graphics.Bitmap.createScaledBitmap(b, Math.round(b.getWidth() * k), Math.round(b.getHeight() * k), true);
+                java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 84, o);
+                s = android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP);
+            }
+            return new org.json.JSONObject().put("own", TrackOps.cover(ctx, i).exists()).put("img", s).toString();
+        } catch (Exception e) { return "{}"; }
     }
 
     @JavascriptInterface

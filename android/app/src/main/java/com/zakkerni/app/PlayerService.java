@@ -464,6 +464,8 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
 
     static Bitmap loadArt(Context c, long id, long albumId, int px) {
         try {
+            java.io.File own = TrackOps.cover(c, id);
+            if (own.exists()) { Bitmap b = BitmapFactory.decodeFile(own.getPath()); if (b != null) return b; }
             if (Build.VERSION.SDK_INT >= 29) {
                 Uri t = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id);
                 try { return c.getContentResolver().loadThumbnail(t, new Size(px, px), null); }

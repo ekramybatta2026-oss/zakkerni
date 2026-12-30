@@ -6,6 +6,7 @@
         <item name="android:navigationBarColor">@color/splash</item>
         <item name="android:colorAccent">@color/orange</item>
         <item name="android:colorPrimary">@color/purple</item>
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:windowSplashScreenBackground">@color/splash</item>
     </style>
 </resources>

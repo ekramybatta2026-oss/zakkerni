@@ -14,7 +14,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             return;
         }
         if (IqamaReminder.ACTION.equals(action)) { IqamaReminder.onAlarm(c, intent); return; }
-        if (ZikrReminder.ACTION.equals(action)) { ZikrReminder.onAlarm(c, intent); return; }
+        if (ZikrReminder.ACTION.equals(action)) { final PendingResult zr = goAsync(); new Thread(() -> { try { ZikrReminder.onAlarm(c, intent); } finally { zr.finish(); } }).start(); return; }
         if (ZikrReminder.ACTION_LATER.equals(action)) { ZikrReminder.later(c, intent); return; }
         if (AdhanScheduler.ACTION_SILENCE.equals(action)) {
             AdhanScheduler.applySilence(c);

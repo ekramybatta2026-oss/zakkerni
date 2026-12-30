@@ -46,7 +46,19 @@ public class MainActivity extends Activity implements SensorEventListener {
     WebView webView() { return web; }
 
     static final int REQ_ADHAN_BG = 7701;
-    static final int REQ_TONE = 7704;
+    static final int REQ_TONE = 7704, REQ_COVER = 7711;
+    private long coverFor = -1;
+
+    void pickCover(long id) {
+        coverFor = id;
+        try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), REQ_COVER); }
+        catch (Exception e) { try { startActivityForResult(new Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), REQ_COVER); } catch (Exception ignored) { } }
+    }
+
+    void coverChanged(long id) {
+        if (PlayerService.inst != null) PlayerService.inst.renamed(id);   // reads the file's name and picture again: app, widget and notification
+        js("window.onCover && window.onCover(" + id + ")");
+    }
     private String toneKey = "";
 
     void pickTone(String key) {
@@ -83,7 +95,13 @@ public class MainActivity extends Activity implements SensorEventListener {
             photoFor = 0;
             return;
         }
+        if (req == REQ_COVER) {
+            final long id = coverFor; final android.net.Uri u = res == RESULT_OK && data != null ? data.getData() : null;
+            if (u != null) new Thread(() -> { boolean ok = TrackOps.saveCover(this, id, u); runOnUiThread(() -> { if (ok) coverChanged(id); else js("toast('تعذّر فتح الصورة')"); }); }).start();
+            return;
+        }
         if (req == REQ_TONE) {
+            if (res != RESULT_OK) return;
             String path = "", name = "";
             if (res == RESULT_OK && data != null && data.getData() != null) {
                 android.net.Uri u = data.getData();
@@ -130,10 +148,12 @@ public class MainActivity extends Activity implements SensorEventListener {
         AdhanScheduler.createChannel(this);
 
         current = this;
+        readNight(getResources().getConfiguration());
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.splash));
         fastScreen(true);
         web = new WebView(this);
+        if (Build.VERSION.SDK_INT >= 29) { root.setForceDarkAllowed(false); web.setForceDarkAllowed(false); }   // the phone must not darken the pages on its own
         web.setBackgroundColor(getColor(R.color.splash));   // before the page draws: the splash's own colour, no white flash
         root.postDelayed(this::splashDone, 7000);   // in case the page never says so
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -614,10 +634,31 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (sensors != null) sensors.unregisterListener(this);
     }
 
+    /* ---------- the phone's light / dark ----------
+       Read from this screen's own configuration. A change that does not say which one it is changes nothing, and one that lasts less than half
+       a second (some phones pass through the other look while they switch wallpaper or wake up) is not followed. */
+    volatile boolean sysNight = false;
+    private Runnable themeRun;
+
+    private boolean readNight(Configuration cfg) {
+        int n = cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        if (n == Configuration.UI_MODE_NIGHT_UNDEFINED) return false;
+        boolean d = n == Configuration.UI_MODE_NIGHT_YES;
+        if (d == sysNight) return false;
+        sysNight = d;
+        return true;
+    }
+
+    private void themeSoon(Configuration cfg) {
+        if (themeRun != null) root.removeCallbacks(themeRun);
+        themeRun = () -> { themeRun = null; if (readNight(getResources().getConfiguration())) { AdhanLog.add(this, "المظهر: الجوال تحوّل إلى " + (sysNight ? "الليلي" : "النهاري")); js("window.onSystemTheme && window.onSystemTheme()"); } };
+        root.postDelayed(themeRun, 500);
+    }
+
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        if (web != null) web.evaluateJavascript("window.onSystemTheme && window.onSystemTheme()", null);
+        themeSoon(newConfig);
     }
 
     @Override
@@ -661,6 +702,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         KeepAliveService.sync(this);
         try { AdhanScheduler.scheduleNext(this); } catch (Exception ignored) { }
         if (compassWanted) startCompass();
+        themeSoon(getResources().getConfiguration());
         AdhanScheduler.updatePinned(this);
         if (web != null) web.evaluateJavascript("window.onNativeResume && window.onNativeResume()", null);
     }

@@ -30,6 +30,31 @@ final class TrackOps {
     static String name(Context c, long id, String def) { return c.getSharedPreferences("zakkerni_names", Context.MODE_PRIVATE).getString(String.valueOf(id), def); }
     private static void keepName(Context c, long id, String n) { c.getSharedPreferences("zakkerni_names", Context.MODE_PRIVATE).edit().putString(String.valueOf(id), n).apply(); }
 
+    /** The picture chosen in the app for a file (kept by the app; the audio file itself is not touched). */
+    static java.io.File cover(Context c, long id) { java.io.File d = new java.io.File(c.getFilesDir(), "covers"); d.mkdirs(); return new java.io.File(d, id + ".jpg"); }
+
+    static boolean saveCover(Context c, long id, Uri u) {
+        try {
+            android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            try (java.io.InputStream in = c.getContentResolver().openInputStream(u)) { android.graphics.BitmapFactory.decodeStream(in, null, o); }
+            if (o.outWidth <= 0) return false;
+            o.inSampleSize = Math.max(1, Math.min(o.outWidth, o.outHeight) / 1000); o.inJustDecodeBounds = false;
+            android.graphics.Bitmap b;
+            try (java.io.InputStream in = c.getContentResolver().openInputStream(u)) { b = android.graphics.BitmapFactory.decodeStream(in, null, o); }
+            if (b == null) return false;
+            b = PhotoPickActivity.rotate(c, u, b);
+            int s = Math.min(b.getWidth(), b.getHeight());   // a square from the middle, like any cover
+            b = android.graphics.Bitmap.createBitmap(b, (b.getWidth() - s) / 2, (b.getHeight() - s) / 2, s, s);
+            if (s > 800) b = android.graphics.Bitmap.createScaledBitmap(b, 800, 800, true);
+            java.io.File tmp = new java.io.File(c.getCacheDir(), "cover.tmp");
+            try (java.io.FileOutputStream f = new java.io.FileOutputStream(tmp)) { if (!b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, f)) return false; }
+            java.io.File out = cover(c, id); out.delete();
+            if (tmp.renameTo(out)) return true;
+            java.nio.file.Files.copy(tmp.toPath(), out.toPath()); tmp.delete(); return true;
+        } catch (Throwable e) { AdhanLog.add(c, "المشغّل: صورة الملف — " + e); return false; }
+    }
+
     /** The names given in the app, for the backup: {"id":"name"} */
     static String names(Context c) { return new JSONObject(c.getSharedPreferences("zakkerni_names", Context.MODE_PRIVATE).getAll()).toString(); }
     static void setName(Context c, long id, String n) { keepName(c, id, n); }

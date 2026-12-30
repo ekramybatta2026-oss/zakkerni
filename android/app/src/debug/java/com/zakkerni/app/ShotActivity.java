@@ -10,6 +10,16 @@ public class ShotActivity extends Activity {
             try (android.database.Cursor c = getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[]{"_id"}, null, null, null)) { while (c != null && c.moveToNext()) id = c.getLong(0); }
             android.util.Log.i("SHOT", "file " + id);
             startService(new android.content.Intent(this, PlayerService.class).setAction(PlayerService.A_QUEUE).putExtra("ids", new long[]{id}).putExtra("start", 0));
+            final long fid = id;
+            new Thread(() -> {
+                java.io.File cf = new java.io.File(getExternalFilesDir(null), "cov.jpg");
+                android.util.Log.i("SHOT", "cover before " + (PlayerService.loadArt(this, fid, 0, 400) != null) + " saved " + TrackOps.saveCover(this, fid, android.net.Uri.fromFile(cf)));
+                android.graphics.Bitmap bb = PlayerService.loadArt(this, fid, 0, 400); android.util.Log.i("SHOT", "cover after " + (bb == null ? "null" : bb.getWidth() + "x" + bb.getHeight() + " centre " + Integer.toHexString(bb.getPixel(bb.getWidth() / 2, bb.getHeight() / 2))));
+                new android.os.Handler(getMainLooper()).post(() -> { PlayerService q = PlayerService.inst; if (q != null) { q.renamed(fid); android.util.Log.i("SHOT", "player picture " + (q.art != null)); } });
+                AdhanScheduler.prefs(this).edit().putString("rem_tone", android.net.Uri.fromFile(cf).toString().replace("cov.jpg", "tone.mp3")).commit();
+                long z = System.currentTimeMillis(); ZikrReminder.show(this, "morning"); ZikrReminder.sound(this); android.util.Log.i("SHOT", "own tone played for ms " + (System.currentTimeMillis() - z));
+                for (android.app.NotificationChannel ch : ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).getNotificationChannels()) if (ch.getId().startsWith("azkar")) android.util.Log.i("SHOT", "channel " + ch.getId() + " sound " + ch.getSound());
+            }).start();
             final android.os.Handler hh = new android.os.Handler(); final android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
             hh.post(new Runnable() { public void run() { PlayerService q = PlayerService.inst; android.util.Log.i("SHOT", "mode " + am.getMode() + " playing " + (q != null && q.isPlaying()) + " at " + (q == null ? -1 : q.positionMs())); hh.postDelayed(this, 1000); } });
             return;
