@@ -23,13 +23,16 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           cd android && gradle assembleFullDebug --no-daemon -q
       - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 10
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash shots.sh
-      - run: |
+          script: timeout 420 bash shots.sh
+      - if: always()
+        run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
           git add -f shots && git commit -qm "pictures" && git push
