@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- the widgets' own background: deep purple with the Kufic brick pattern, the same by day and by night -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#33284A" android:centerColor="#251D33" android:endColor="#1D1726" /><corners android:radius="8dp" /></shape></item>
-    <item><bitmap android:src="@drawable/wpat_night" android:alpha="0.5" android:tileMode="mirror" /></item>
+    <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#3E2D5E" android:centerColor="#2E2246" android:endColor="#231935" /><corners android:radius="14dp" /></shape></item>
+    <item><bitmap android:src="@drawable/wpat_kufi" android:tileMode="repeat" android:gravity="top|start" /></item>
 </layer-list>

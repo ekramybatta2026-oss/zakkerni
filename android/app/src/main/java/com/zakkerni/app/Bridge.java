@@ -143,6 +143,10 @@ public class Bridge {
     @JavascriptInterface
     public boolean isNative() { return true; }
 
+    /** What the adhkar widget shows, see SmartWidgets.zikr */
+    @JavascriptInterface
+    public void setZikr(String json) { SmartWidgets.saveZikr(ctx, json); }
+
     /** Adhkar reminders, see ZikrReminder */
     @JavascriptInterface
     public void setReminders(String json) { ZikrReminder.save(ctx, json); }

@@ -19,15 +19,15 @@ import java.util.List;
 
 /** Draws every Zakkironi widget type from the saved prayer times and each widget's own settings. */
 final class WidgetRenderer {
-    static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15;
+    static final int T_NEXT = 0, T_DAY = 1, T_FULL = 2, T_LIST = 3, T_PLAYER = 4, T_PLAYER_S = 5, T_PLAYER_L = 6, T_ALARM = 7, T_TIMER = 8, T_SW = 9, T_CAL = 10, T_CLOCK = 11, T_STACK = 12, T_SCLOCK = 13, T_SPRAY = 14, T_SPLAY = 15, T_SZIKR = 16;
     static final String WPREFS = "zakkerni_widgets";
     static final String ACTION_TICK = "com.zakkerni.app.WIDGET_TICK";
 
     static final String[] STYLES = {"grad", "purple", "orange", "dark", "light", "deep", "lav", "soft", "sunset", "auto"};
-    static final String[] STYLE_NAMES = {"متدرّج", "بنفسجي", "برتقالي", "داكن", "فاتح", "ليلي", "لافندر", "مشمشي", "غروب", "أرابيسك"};
+    static final String[] STYLE_NAMES = {"متدرّج", "بنفسجي", "برتقالي", "داكن", "فاتح", "ليلي", "لافندر", "مشمشي", "غروب", "ذكّروني"};
     static final String[] DESIGNS = {"كلاسيكي", "بطاقات", "مدمج"};
-    static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class};
-    static final int[] LAYOUTS = {R.layout.widget_next, R.layout.widget_day, R.layout.widget_prayer, R.layout.widget_list, R.layout.widget_player, R.layout.widget_player_s, R.layout.widget_player_l, R.layout.widget_alarm, R.layout.widget_timer, R.layout.widget_sw, R.layout.widget_cal, R.layout.widget_clock, R.layout.widget_stack, R.layout.sw_clock_s, R.layout.sw_pray_s, R.layout.widget_player_s};
+    static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class};
+    static final int[] LAYOUTS = {R.layout.widget_next, R.layout.widget_day, R.layout.widget_prayer, R.layout.widget_list, R.layout.widget_player, R.layout.widget_player_s, R.layout.widget_player_l, R.layout.widget_alarm, R.layout.widget_timer, R.layout.widget_sw, R.layout.widget_cal, R.layout.widget_clock, R.layout.widget_stack, R.layout.sw_clock_s, R.layout.sw_pray_s, R.layout.widget_player_s, R.layout.sw_zikr_s};
 
     private static final int[] NAMES = {R.id.n0, R.id.n1, R.id.n2, R.id.n3, R.id.n4};
     private static final int[] TIMES = {R.id.t0, R.id.t1, R.id.t2, R.id.t3, R.id.t4};
@@ -149,7 +149,7 @@ final class WidgetRenderer {
         return r[Math.max(0, Math.min(r.length - 1, style))][Math.max(0, Math.min(2, radius))];
     }
 
-    static final int AUTO = 9; // app identity: orange + arabesque by day, night theme by night (follows the phone)
+    static final int AUTO = 9; // app identity: deep purple with the Kufic brick pattern, day and night
     static boolean lightBg(int style) { return style == 4 || style == 6 || style == 7; }
     /** orange-ish backgrounds get a purple highlight, everything else orange */
     static boolean orangeBg(int style) { return style == 2 || style == 7; }

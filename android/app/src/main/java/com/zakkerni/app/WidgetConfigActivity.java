@@ -111,7 +111,7 @@ public class WidgetConfigActivity extends Activity {
 
         if (type >= WidgetRenderer.T_PLAYER && type <= WidgetRenderer.T_PLAYER_L || type == WidgetRenderer.T_SPLAY) {
             LinearLayout box3 = section(col);
-            box3.addView(toggle("صورة الملف الصوتي كخلفية (والأرابيسك إن لم توجد صورة)", cfg.art, v -> cfg.art = v));
+            box3.addView(toggle("صورة الملف الصوتي كخلفية (ونقشة التطبيق إن لم توجد صورة)", cfg.art, v -> cfg.art = v));
         } else if (type < WidgetRenderer.T_PLAYER) {
             LinearLayout box2 = section(col);
             box2.addView(toggle("العدّ التنازلي للصلاة القادمة", cfg.cd, v -> cfg.cd = v));

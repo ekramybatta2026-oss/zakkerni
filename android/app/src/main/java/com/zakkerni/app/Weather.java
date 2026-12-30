@@ -62,6 +62,17 @@ final class Weather {
         return icon(p.getInt("code", 0), p.getBoolean("day", true)) + " " + WidgetRenderer.digits(c, String.valueOf(Math.round(p.getFloat("temp", 0)))) + "°";
     }
 
+    /** The same icon drawn in the app's own lines; big: for the large temperature. */
+    static int drawable(int code, boolean day, boolean big) {
+        if (code == 0) return day ? (big ? R.drawable.wx_sun_l : R.drawable.wx_sun) : (big ? R.drawable.wx_moon_l : R.drawable.wx_moon);
+        if (code <= 2 && day) return big ? R.drawable.wx_part_l : R.drawable.wx_part;
+        if (code <= 3) return big ? R.drawable.wx_cloud_l : R.drawable.wx_cloud;
+        if (code == 45 || code == 48) return big ? R.drawable.wx_fog_l : R.drawable.wx_fog;
+        if (code >= 95) return big ? R.drawable.wx_storm_l : R.drawable.wx_storm;
+        if (code >= 71 && code <= 77 || code == 85 || code == 86) return big ? R.drawable.wx_snow_l : R.drawable.wx_snow;
+        return big ? R.drawable.wx_rain_l : R.drawable.wx_rain;
+    }
+
     static boolean fresh(Context c) {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         return p.contains("ts") && System.currentTimeMillis() - p.getLong("ts", 0) < 6 * 3600_000L;

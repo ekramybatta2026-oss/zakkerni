@@ -1740,7 +1740,7 @@ function load() {
 function rollDay() {
   if (S.date !== todayKey()) { S.date = todayKey(); S.counts = {}; S.celebrated = {}; save(); }
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} zkSoon(); }
 
 /* ---------- Index ---------- */
 const ALL = {};
@@ -3076,7 +3076,7 @@ if (QAPP) { document.body.classList.add('qapp'); try { const sp = document.query
   sp.appendChild(lg); window.__qLogo = lg; lg.play && lg.play().catch(() => {}); } catch (e) {} }
 function scheduleNative() {
   if (!NATIVE || QAPP) return;
-  scheduleReminders(); scheduleIqama();
+  scheduleReminders(); scheduleIqama(); zkSync();
   const list = [];
   for (let d = 0; d < 30; d++) dayTimes(d).forEach(p => {
     if (p.k === 'sunrise') return;
@@ -3107,6 +3107,22 @@ function scheduleReminders() {
     AndroidBridge.setReminders(JSON.stringify({ list, done }));
   } catch (e) {}
 }
+/* what the adhkar widget shows: the progress of each section, and which one is due at any time of the next month */
+let zkT = 0, zkWas = '';
+function zkSoon() { if (typeof AndroidBridge === 'undefined' || !AndroidBridge.setZikr) return; clearTimeout(zkT); zkT = setTimeout(zkSync, 500); }
+function zkSync() {
+  clearTimeout(zkT); if (QAPP || !NATIVE || !AndroidBridge.setZikr) return;
+  try {
+    afterReset();
+    const d = new Date(), now = Date.now(), s = {}, w = [], next = [...dayTimes(0), ...dayTimes(1)].find(p => p.k !== 'sunrise' && +p.at > now);
+    SECS.forEach(k => { const x = secStats(k); s[k] = [x.done, x.total, x.pct]; });
+    for (let i = -1; i < 30; i++) { const t = {}; dayTimes(i).forEach(p => { t[p.k] = +p.at; });
+      w.push([t.fajr, 'morning', 0], [t.fajr + PRAYED, 'morning', 1], [t.dhuhr, 'evening', 0], [t.asr + PRAYED, 'evening', 1], [t.isha, 'sleep', 0], [t.isha + SLEEP_AFTER, 'sleep', 1]); }
+    const j = JSON.stringify({ until: +new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1), au: next ? +next.at : 0, s, w });
+    if (j !== zkWas) { zkWas = j; AndroidBridge.setZikr(j); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && typeof AndroidBridge !== 'undefined' && AndroidBridge.setZikr) zkSync(); });
 function scheduleIqama() {
   if (QAPP) return;
   try {

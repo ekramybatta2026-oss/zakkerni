@@ -7,7 +7,7 @@
     android:updatePeriodMillis="0"
     android:initialLayout="@layout/widget_player_s"
     android:previewLayout="@layout/widget_player_s"
-    android:previewImage="@mipmap/ic_zakkerni"
+    android:previewImage="@drawable/wprev_player"
     android:configure="com.zakkerni.app.WidgetConfigActivity"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/wd_smart_player"

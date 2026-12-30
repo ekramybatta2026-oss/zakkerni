@@ -7,7 +7,7 @@
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/sw_pray_s"
     android:previewLayout="@layout/sw_pray_s"
-    android:previewImage="@mipmap/ic_zakkerni"
+    android:previewImage="@drawable/wprev_prayer"
     android:configure="com.zakkerni.app.WidgetConfigActivity"
     android:widgetFeatures="reconfigurable|configuration_optional"
     android:description="@string/wd_smart_prayer"

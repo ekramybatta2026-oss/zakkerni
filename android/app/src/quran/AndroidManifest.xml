@@ -22,6 +22,7 @@
         <activity android:name=".WidgetConfigActivity" tools:node="remove" />
         <receiver android:name=".SmartClock" tools:node="remove" />
         <receiver android:name=".SmartPrayer" tools:node="remove" />
+        <receiver android:name=".SmartZikr" tools:node="remove" />
         <receiver android:name=".SmartPlayer" tools:node="remove" />
         <service android:name=".StackService" tools:node="remove" />
         <activity android:name=".PhotoPickActivity" tools:node="remove" />
