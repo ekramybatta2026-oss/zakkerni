@@ -5,6 +5,15 @@ import org.json.*; import java.util.*;
 public class ShotActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); { android.util.DisplayMetrics dm = getApplicationContext().getResources().getDisplayMetrics(); dm.density = 2.75f; dm.densityDpi = 440; dm.scaledDensity = 2.75f; }
+        if (getIntent().hasExtra("call")) {
+            long id = -1;
+            try (android.database.Cursor c = getContentResolver().query(android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[]{"_id"}, null, null, null)) { while (c != null && c.moveToNext()) id = c.getLong(0); }
+            android.util.Log.i("SHOT", "file " + id);
+            startService(new android.content.Intent(this, PlayerService.class).setAction(PlayerService.A_QUEUE).putExtra("ids", new long[]{id}).putExtra("start", 0));
+            final android.os.Handler hh = new android.os.Handler(); final android.media.AudioManager am = (android.media.AudioManager) getSystemService(AUDIO_SERVICE);
+            hh.post(new Runnable() { public void run() { PlayerService q = PlayerService.inst; android.util.Log.i("SHOT", "mode " + am.getMode() + " playing " + (q != null && q.isPlaying()) + " at " + (q == null ? -1 : q.positionMs())); hh.postDelayed(this, 1000); } });
+            return;
+        }
         try {
             boolean ago = getIntent().getBooleanExtra("ago", false);
             long now = System.currentTimeMillis(); JSONArray a = new JSONArray();

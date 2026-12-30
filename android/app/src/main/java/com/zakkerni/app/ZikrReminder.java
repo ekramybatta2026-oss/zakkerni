@@ -74,7 +74,7 @@ final class ZikrReminder {
             AdhanScheduler.prefs(c).edit().remove("azkar_later").remove("azkar_later_k").apply();
         if (k != null && !k.isEmpty()) {
             AdhanLog.add(c, "وصل تذكير " + (isZikr(k) ? "أذكار " + word(k) : title(k)) + (late > 60_000 ? " متأخرًا " + (late / 60_000) + " دقيقة" : " في موعده"));
-            if (late < ("suhoor".equals(k) ? 15 : "third".equals(k) ? 60 : "kahf".equals(k) ? 240 : 90) * 60_000L) show(c, k);   // still worth saying an hour late, unlike an adhan
+            if (late < ("suhoor".equals(k) ? 15 : "third".equals(k) ? 60 : "kahf".equals(k) ? 240 : "zakat".equals(k) ? 720 : 90) * 60_000L) show(c, k);   // still worth saying an hour late, unlike an adhan
         }
         arm(c);
     }
@@ -91,11 +91,11 @@ final class ZikrReminder {
     private static boolean isZikr(String k) { return "morning".equals(k) || "evening".equals(k) || "sleep".equals(k); }
 
     private static String title(String k) {
-        return "suhoor".equals(k) ? "وقت السحور" : "kahf".equals(k) ? "سورة الكهف" : "duha".equals(k) ? "وقت الضحى" : "third".equals(k) ? "الثلث الأخير من الليل" : "وقت أذكار " + word(k);
+        return "zakat".equals(k) ? "موعد زكاتك" : "suhoor".equals(k) ? "وقت السحور" : "kahf".equals(k) ? "سورة الكهف" : "duha".equals(k) ? "وقت الضحى" : "third".equals(k) ? "الثلث الأخير من الليل" : "وقت أذكار " + word(k);
     }
 
     private static String text(String k) {
-        return "suhoor".equals(k) ? "اقترب أذان الفجر" : "kahf".equals(k) ? "اليوم الجمعة، اضغط لتبدأ القراءة" : "duha".equals(k) ? "دخل وقت صلاة الضحى" : "third".equals(k) ? "وقت القيام والدعاء والاستغفار" : "اضغط لتبدأ القراءة";
+        return "zakat".equals(k) ? "اكتمل الحول اليوم، اضغط لتحسب زكاتك" : "suhoor".equals(k) ? "اقترب أذان الفجر" : "kahf".equals(k) ? "اليوم الجمعة، اضغط لتبدأ القراءة" : "duha".equals(k) ? "دخل وقت صلاة الضحى" : "third".equals(k) ? "وقت القيام والدعاء والاستغفار" : "اضغط لتبدأ القراءة";
     }
 
     private static String word(String k) { return "morning".equals(k) ? "الصباح" : "evening".equals(k) ? "المساء" : "النوم"; }
@@ -110,8 +110,8 @@ final class ZikrReminder {
             nm.createNotificationChannel(ch);
         }
         boolean zikr = isZikr(k), read = zikr || "kahf".equals(k);   // read: something to open and read, so it can be put off
-        int n = "morning".equals(k) ? 1 : "evening".equals(k) ? 2 : "suhoor".equals(k) ? 4 : "kahf".equals(k) ? 5 : "duha".equals(k) ? 6 : "third".equals(k) ? 7 : 3;
-        PendingIntent open = PendingIntent.getActivity(c, 60 + n, new Intent(c, MainActivity.class).setData(Uri.parse("zakkerni://open/" + k)).putExtra("go", "suhoor".equals(k) ? "ramadan" : read ? k : "adhan")
+        int n = "morning".equals(k) ? 1 : "evening".equals(k) ? 2 : "suhoor".equals(k) ? 4 : "kahf".equals(k) ? 5 : "duha".equals(k) ? 6 : "third".equals(k) ? 7 : "zakat".equals(k) ? 8 : 3;
+        PendingIntent open = PendingIntent.getActivity(c, 60 + n, new Intent(c, MainActivity.class).setData(Uri.parse("zakkerni://open/" + k)).putExtra("go", "suhoor".equals(k) ? "ramadan" : read || "zakat".equals(k) ? k : "adhan")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent later = PendingIntent.getBroadcast(c, 70 + n, new Intent(c, AdhanReceiver.class).setAction(ACTION_LATER).setData(Uri.parse("zakkerni://later/" + k)).putExtra("k", k),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -121,7 +121,7 @@ final class ZikrReminder {
                 .setContentTitle(L.t(title(k)))
                 .setContentText(L.t(text(k)))
                 .setContentIntent(open).setAutoCancel(true)
-                .setTimeoutAfter(!read ? 3_600_000L : 4 * 3_600_000L)
+                .setTimeoutAfter("zakat".equals(k) ? 24 * 3_600_000L : !read ? 3_600_000L : 4 * 3_600_000L)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setCategory(Notification.CATEGORY_REMINDER);
         if (read) b.addAction(new Notification.Action.Builder(null, L.t("ابدأ"), open).build())
