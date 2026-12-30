@@ -1,6 +1,0 @@
-adhan emulator gone
-player emulator gone
-weather emulator gone
-home emulator gone
-azkar emulator gone
-widgets emulator gone

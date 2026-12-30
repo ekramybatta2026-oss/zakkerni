@@ -19,7 +19,7 @@ public class ShotActivity extends Activity {
         } catch (Exception e) { throw new RuntimeException(e); }
         FrameLayout f = new FrameLayout(this); f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN); f.setBackgroundColor(0xFF5B6470); setContentView(f);
         int T0 = WidgetRenderer.T_SPRAY, Z = WidgetRenderer.T_SZIKR, C = WidgetRenderer.T_SCLOCK, P = WidgetRenderer.T_SPLAY;
-        int[][] w = {{T0, 356, 190, 0, 0}, {Z, 356, 190, 366, 0}, {C, 356, 190, 732, 0}, {T0, 168, 190, 0, 200}, {Z, 168, 190, 178, 200}, {C, 168, 190, 356, 200}, {P, 168, 190, 534, 200}, {T0, 356, 290, 712, 200}, {T0, 168, 380, 0, 400}, {T0, 356, 90, 178, 400}, {Z, 356, 90, 178, 500}, {C, 356, 90, 178, 600}, {T0, 300, 150, 712, 500}, {Z, 300, 150, 712, 660}, {T0, 140, 150, 545, 500}, {Z, 140, 150, 545, 660}, {P, 356, 90, 178, 700}};
+        int[][] w = {{T0, 356, 190, 0, 0}, {Z, 356, 190, 366, 0}, {C, 356, 190, 732, 0}, {T0, 168, 190, 0, 200}, {Z, 168, 190, 178, 200}, {C, 168, 190, 356, 200}, {P, 168, 190, 534, 200}, {T0, 356, 290, 712, 200}, {T0, 168, 380, 0, 400}, {T0, 356, 90, 178, 400}, {Z, 356, 90, 178, 500}, {C, 356, 90, 178, 600}, {T0, 300, 150, 712, 500}, {Z, 300, 150, 712, 660}, {T0, 140, 150, 545, 500}, {Z, 140, 150, 545, 660}, {P, 356, 90, 178, 700}, {C, 168, 266, 0, 790}, {C, 168, 380, 178, 800}, {C, 168, 230, 356, 800}, {C, 356, 290, 534, 820}};
         float d = getResources().getDisplayMetrics().density;
         for (int[] x : w) {
             WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0;

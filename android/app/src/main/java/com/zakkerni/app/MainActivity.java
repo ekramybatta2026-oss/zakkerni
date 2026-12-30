@@ -595,7 +595,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         deg = Compass.norm(deg);
         if (now - lastHeadingPush < 40 || (q == lastQ && Math.abs(((deg - lastDeg + 540) % 360) - 180) < .25 && now - lastHeadingPush < 1000)) return;
         lastHeadingPush = now; lastDeg = deg; lastQ = q;
-        js("window.onHeading && window.onHeading(" + String.format(java.util.Locale.US, "%.1f,%d,%.0f,%d,%.0f", deg, q, c.lean(), c.locked() ? 1 : 0, c.strength()) + ")");
+        js("window.onHeading && window.onHeading(" + String.format(java.util.Locale.US, "%.1f,%d,%.0f,%d,%.0f,%.0f", deg, q, c.lean(), c.locked() ? 1 : 0, c.strength(), c.learned() * 100) + ")");
     }
 
     @Override
@@ -677,6 +677,6 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     static boolean goOk(String g) {
-        return g != null && java.util.Arrays.asList("qibla", "home", "tools", "mosques", "azkar", "morning", "evening", "sleep", "after", "adhan", "player", "clock", "weather", "alarm", "timer", "stopwatch", "calendar", "ramadan", "kahf").contains(g);
+        return g != null && java.util.Arrays.asList("qibla", "azkar", "tasbih", "morning", "evening", "sleep", "after", "adhan", "player", "clock", "weather", "alarm", "timer", "stopwatch", "calendar", "ramadan", "kahf").contains(g);
     }
 }
