@@ -1,0 +1,200 @@
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{401f8f5 com.android.bookmarkprovider/10113} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{12fd68a com.google.android.overlay.pixelconfigcommon/10005} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{d7894fb com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10041} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{ede1918 com.android.systemui.emulation.pixel_3a/10077} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{c62f71 com.android.systemui.emulation.pixel_4a/10047} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{93cd156 com.android.systemui.emulation.pixel_6a/10076} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{53185d7 com.android.systemui.emulation.pixel_7a/10084} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{827aec4 com.android.systemui.emulation.pixel_8a/10073} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{7e5914 com.google.android.settings.intelligence/10140} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{e93ac38 com.google.android.projection.gearhead/10135} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{fbd51ad com.google.android.uwb.resources/10196} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{ea99411 com.android.cts.ctsshim/10187} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{b4cace2 com.google.android.wifi.resources/10198} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{51ea873 com.google.android.wifi.dialog/10199} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{152f330 com.android.wallpaper/10176} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{98eff5c com.android.microdroid.empty_payload/10185} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{d8a5ba9 com.google.android.apps.wallpaper/10175} BLOCKED
+12-30 05:54:15.778 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{98cb52e com.google.android.odad/10132} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{fb158cf com.android.settings.auto_generated_rro_product__/10061} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{6ac125c com.android.systemui.emulation.pixel_9_pro_xl/10027} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{4040965 com.android.companiondevicemanager.auto_generated_characteristics_rro/10056} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{9b2f63a com.android.internal.systemui.navbar.gestural/10035} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{314b2eb com.google.android.apps.youtube.music/10156} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{b15f848 com.android.bluetoothmidiservice/10116} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{9b0d6e1 com.android.storagemanager.auto_generated_rro_product__/10019} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{99aeee0 com.google.android.cellbroadcastreceiver/10205} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{4ca3c06 com.android.phone.auto_generated_rro_product__/10009} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{b0992c7 com.android.systemui.emulation.pixel_9_pro_fold/10026} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{ab650f4 android.auto_generated_rro_product__/10002} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{d03001d com.google.android.inputmethod.latin/10154} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{7be1292 android.auto_generated_rro_vendor__/10087} BLOCKED
+12-30 05:54:15.779 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{4829463 com.google.android.apps.restore/10139} BLOCKED
+12-30 05:54:15.810 D/nativeloader( 3820): Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~h8dGJpw4hHUsZ70W4cuPog==/com.google.android.webview-kCuWxOLE-6ywM_KOEqwmtA==/WebViewGoogle.apk): ok
+12-30 05:54:15.829 I/chromium( 3820): [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-30 05:54:15.829 I/cr_VariationsUtils( 3820): Failed reading seed file "/data/user/0/com.zakkerni.app/app_webview/variations_seed_new"
+12-30 05:54:15.829 I/chromium( 3820): [INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-30 05:54:15.829 I/cr_VariationsUtils( 3820): Failed reading seed file "/data/user/0/com.zakkerni.app/app_webview/variations_seed"
+12-30 05:54:15.970 I/ActivityManager(  558): Start proc 3849:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.zakkerni.app/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 05:54:15.976 W/chromium( 3820): [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-30 05:54:16.045 I/cr_WebViewApkApp( 3849): Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-30 05:54:16.146 I/ActivityManager(  558): Background started FGS: Allowed [callingPackage: com.zakkerni.app; callingUid: 10209; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.zakkerni.app/.KeepAliveService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-30 05:54:16.180 W/chromium( 3849): [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-30 05:54:16.181 W/chromium( 3849): [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-30 05:54:16.480 D/CoreBackPreview(  558): Window{1da3dc u0 com.zakkerni.app/com.zakkerni.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@bf071c4, mPriority=0, mIsAnimationCallback=false}
+12-30 05:54:16.622 W/ziparchive(  558): Unable to open '/data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.dm': No such file or directory
+12-30 05:54:16.624 I/ActivityTaskManager(  558): Displayed com.zakkerni.app/.MainActivity for user 0: +1s527ms
+12-30 05:54:16.648 W/InputManager-JNI(  558): Input channel object '5c2a42b Splash Screen com.zakkerni.app (client)' was disposed without first being removed with the input manager!
+12-30 05:54:16.649 D/CoreBackPreview(  558): Window{5c2a42b u0 Splash Screen com.zakkerni.app EXITING}: Setting back callback null
+12-30 05:54:16.666 I/ImeTracker(  558): com.zakkerni.app:da3c362: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-30 05:54:16.666 I/ImeTracker(  558): com.zakkerni.app:da3c362: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 05:54:16.672 I/GoogleInputMethodService( 1327): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.zakkerni.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-30 05:54:16.725 W/PackageConfigPersister(  558): App-specific configuration not found for packageName: com.zakkerni.app and userId: 0
+12-30 05:54:16.845 I/chromium( 3849): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-30 05:54:16.906 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:16.913 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.162 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.163 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.164 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.167 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.370 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.390 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.396 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.494 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:17.495 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:18.883 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-30 05:54:18.883 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-30 05:54:18.883 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.883 D/StrictMode( 3245): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.915 D/StrictMode( 3245): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:25)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:16)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-30 05:54:18.916 D/StrictMode( 3245): 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-30 05:54:19.008 I/om.zakkerni.app( 3820): Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-30 05:54:19.233 I/cr_CronetUrlRequestContext( 3245): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@b214519
+12-30 05:54:19.802 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{f0da89b com.google.android.apps.messaging/10134} BLOCKED
+12-30 05:54:19.802 I/AppsFilter(  558): interaction: PackageSetting{330ce46 com.zakkerni.app/10209} -> PackageSetting{9b41d40 com.google.android.as/10138} BLOCKED
+12-30 05:54:20.080 W/s.nexuslauncher( 1212): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk' with 1 weak references
+12-30 05:54:21.635 I/cr_CronetUrlRequestContext( 3245): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@275b46b
+12-30 05:54:26.781 W/om.zakkerni.app( 3820): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~h8dGJpw4hHUsZ70W4cuPog==/com.google.android.webview-kCuWxOLE-6ywM_KOEqwmtA==/WebViewGoogle.apk' with 2 weak references
+12-30 05:54:27.902 I/cr_CronetUrlRequestContext( 1190): destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@7797d2c
+12-30 05:54:34.534 I/ActivityTaskManager(  558): START u0 {flg=0x10000000 cmp=com.zakkerni.app/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-30 05:54:34.536 D/WindowManagerShell(  907): onActivityRestartAttempt: ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:54:34.640 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:34.640 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:34.641 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:34.641 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:34.879 I/om.zakkerni.app( 3820): Background concurrent mark compact GC freed 2255KB AllocSpace bytes, 24(928KB) LOS objects, 49% free, 3398KB/6796KB, paused 16.885ms,39.062ms total 124.481ms
+12-30 05:54:40.650 I/ActivityTaskManager(  558): START u0 {flg=0x10000000 cmp=com.zakkerni.app/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-30 05:54:40.652 D/WindowManagerShell(  907): onActivityRestartAttempt: ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:54:46.766 I/ActivityTaskManager(  558): START u0 {flg=0x10000000 cmp=com.zakkerni.app/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-30 05:54:46.768 D/WindowManagerShell(  907): onActivityRestartAttempt: ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:54:46.891 W/.apps.wellbeing( 1356): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk' with 1 weak references
+12-30 05:54:52.898 I/ActivityTaskManager(  558): START u0 {flg=0x10000000 cmp=com.zakkerni.app/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-30 05:54:52.899 D/WindowManagerShell(  907): onActivityRestartAttempt: ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:54:52.915 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:54:57.780 W/gle.android.gms( 1470): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk' with 1 weak references
+12-30 05:54:59.029 I/ActivityTaskManager(  558): START u0 {flg=0x10000000 cmp=com.zakkerni.app/.MainActivity (has extras)} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-30 05:54:59.031 D/WindowManagerShell(  907): onActivityRestartAttempt: ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:54:59.044 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.261 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.262 I/WindowManager(  558): finishDrawing of relaunch: Window{1da3dc u0 com.zakkerni.app/com.zakkerni.app.MainActivity} 34ms
+12-30 05:55:05.271 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.275 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.275 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.298 D/CoreBackPreview(  558): Window{1da3dc u0 com.zakkerni.app/com.zakkerni.app.MainActivity}: Setting back callback null
+12-30 05:55:05.309 I/GoogleInputMethodService( 1327): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.zakkerni.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-30 05:55:05.311 W/InputManager-JNI(  558): Input channel object '1da3dc com.zakkerni.app/com.zakkerni.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 05:55:05.312 W/PackageConfigPersister(  558): App-specific configuration not found for packageName: com.zakkerni.app and userId: 0
+12-30 05:55:05.352 I/GoogleInputMethodService( 1327): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.zakkerni.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, true)
+12-30 05:55:05.353 W/PackageConfigPersister(  558): App-specific configuration not found for packageName: com.zakkerni.app and userId: 0
+12-30 05:55:05.368 E/chromium( 3849): [ERROR:tile_manager.cc(982)] WARNING: tile memory limits exceeded, some content may not draw
+12-30 05:55:05.375 E/chromium( 3849): [ERROR:tile_manager.cc(982)] WARNING: tile memory limits exceeded, some content may not draw
+12-30 05:55:05.380 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.398 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.398 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.402 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.456 D/CoreBackPreview(  558): Window{237156c u0 com.zakkerni.app/com.zakkerni.app.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@90ed217, mPriority=0, mIsAnimationCallback=false}
+12-30 05:55:05.565 V/WindowManager(  558):         {WCT{RemoteToken{aed0030 Task{26ca6e9 #8 type=standard A=10209:com.zakkerni.app}}} m=CHANGE f=NONE p=WCT{RemoteToken{6e0b19c DefaultTaskDisplayArea@123120429}} leash=Surface(name=Task=8)/@0xea1632c sb=Rect(0, 0 - 320, 640) eb=Rect(0, 0 - 1920, 1920) d=0 taskParent=-1},
+12-30 05:55:05.580 I/chromium( 3849): [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-30 05:55:05.611 I/ImeTracker(  558): com.zakkerni.app:2b24bdb1: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-30 05:55:05.623 I/GoogleInputMethodService( 1327): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.zakkerni.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-30 05:55:05.629 W/PackageConfigPersister(  558): App-specific configuration not found for packageName: com.zakkerni.app and userId: 0
+12-30 05:55:05.659 I/om.zakkerni.app( 3820): Background concurrent mark compact GC freed 2971KB AllocSpace bytes, 17(348KB) LOS objects, 49% free, 3620KB/7241KB, paused 390us,40.662ms total 266.298ms
+12-30 05:55:05.711 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.718 I/ImeTracker( 3820): com.zakkerni.app:2b24bdb1: onCancelled at PHASE_CLIENT_APPLY_ANIMATION
+12-30 05:55:05.730 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.730 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:05.730 I/chromium( 3849): [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-30 05:55:07.489 W/s.nexuslauncher( 1212): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk' with 1 weak references
+12-30 05:55:07.507 I/Launcher.IconCache( 1212): Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:55:07.911 W/s.nexuslauncher( 1212): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk' with 1 weak references
+12-30 05:55:08.282 I/ActivityManager(  558): Force stopping com.zakkerni.app appid=10209 user=0: from pid 4302
+12-30 05:55:08.286 I/ActivityManager(  558): Killing 3820:com.zakkerni.app/u0a209 (adj 0): stop com.zakkerni.app due to from pid 4302
+12-30 05:55:08.289 W/ActivityTaskManager(  558): Force removing ActivityRecord{1568ed u0 com.zakkerni.app/.MainActivity t8 f}}: app died, no saved state
+12-30 05:55:08.290 I/AndroidRuntime( 3849): VM exiting with result code 0, cleanup skipped.
+12-30 05:55:08.290 V/WindowManagerShell(  907): Transition requested (#26): android.os.BinderProxy@3450f07 TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.zakkerni.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity} numActivities=0 lastActiveTime=54110 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@565b834} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 26 }
+12-30 05:55:08.305 I/ActivityManager(  558): Killing 3849:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a209i1 (adj 0): isolated not needed
+12-30 05:55:08.317 I/AppsFilter(  558): interaction: PackageSetting{98eff5c com.android.microdroid.empty_payload/10185} -> PackageSetting{b809745 com.zakkerni.app/10209} BLOCKED
+12-30 05:55:08.323 W/ActivityTaskManager(  558): Unable to send transaction to client proc com.zakkerni.app: no app thread
+12-30 05:55:08.328 D/CarrierSvcBindHelper( 1071): onHandleForceStop: [com.zakkerni.app]
+12-30 05:55:08.329 I/AppWidgetServiceImpl(  558): Updating package stopped masked state for uid 10209 package com.zakkerni.app isStopped true
+12-30 05:55:08.330 I/AppWidgetServiceImpl(  558): cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10209, cmp:ComponentInfo{com.zakkerni.app/com.zakkerni.app.SmartClock}}}
+12-30 05:55:08.333 I/AppWidgetServiceImpl(  558): cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10209, cmp:ComponentInfo{com.zakkerni.app/com.zakkerni.app.SmartPrayer}}}
+12-30 05:55:08.333 I/AppWidgetServiceImpl(  558): cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10209, cmp:ComponentInfo{com.zakkerni.app/com.zakkerni.app.SmartZikr}}}
+12-30 05:55:08.333 I/AppWidgetServiceImpl(  558): cancelBroadcastsLocked() for Provider{ProviderId{user:0, app:10209, cmp:ComponentInfo{com.zakkerni.app/com.zakkerni.app.SmartPlayer}}}
+12-30 05:55:08.401 I/ActivityTaskManager(  558): Add Task{26ca6e9 #8 type=standard A=10209:com.zakkerni.app} to hidden list because adding Task{794d916 #9 type=standard A=10209:com.zakkerni.app}
+12-30 05:55:08.402 I/ActivityTaskManager(  558): START u0 {flg=0x10000000 cmp=com.zakkerni.app/.ShotActivity} with LAUNCH_MULTIPLE from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-30 05:55:08.431 W/ActivityManager(  558): ProcessRecord{82f675d 0:com.zakkerni.app/u0a209} is attached to a previous process 3820
+12-30 05:55:08.444 I/AppsFilter(  558): interaction: PackageSetting{98eff5c com.android.microdroid.empty_payload/10185} -> PackageSetting{a85c269 com.zakkerni.app/10209} BLOCKED
+12-30 05:55:08.459 I/WindowManager(  558): WIN DEATH: Window{237156c u0 com.zakkerni.app/com.zakkerni.app.MainActivity}
+12-30 05:55:08.459 W/InputManager-JNI(  558): Input channel object '237156c com.zakkerni.app/com.zakkerni.app.MainActivity (client)' was disposed without first being removed with the input manager!
+12-30 05:55:08.460 I/ImeTracker(  558): com.zakkerni.app:ee2c72f2: onRequestHide at ORIGIN_SERVER reason HIDE_REMOVE_CLIENT fromUser false
+12-30 05:55:08.460 I/ImeTracker(  558): com.zakkerni.app:ee2c72f2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 05:55:08.465 I/TopTaskTracker( 1212): onTaskMovedToFront: (moved taskInfo to front) taskId=9, baseIntent=Intent { flg=0x10000000 cmp=com.zakkerni.app/.ShotActivity }
+12-30 05:55:08.469 W/ActivityTaskManager(  558): Unable to send transaction to client proc com.zakkerni.app: no app thread
+12-30 05:55:08.488 V/ActivityManager(  558): Got obituary of 3820:com.zakkerni.app
+12-30 05:55:08.490 I/AppWidgetServiceImpl(  558): Updating package stopped masked state for uid 10209 package com.zakkerni.app isStopped false
+12-30 05:55:08.501 I/ActivityManager(  558): Start proc 4316:com.zakkerni.app/u0a209 for next-top-activity {com.zakkerni.app/com.zakkerni.app.ShotActivity}
+12-30 05:55:08.516 I/om.zakkerni.app( 4316): Late-enabling -Xcheck:jni
+12-30 05:55:08.519 D/CoreBackPreview(  558): Window{e721d23 u0 Splash Screen com.zakkerni.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@13f687f, mPriority=0, mIsAnimationCallback=false}
+12-30 05:55:08.532 I/om.zakkerni.app( 4316): Using CollectorTypeCMC GC.
+12-30 05:55:08.533 W/om.zakkerni.app( 4316): Unexpected CPU variant for x86: x86_64.
+12-30 05:55:08.533 W/om.zakkerni.app( 4316): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, default
+12-30 05:55:08.682 W/ziparchive( 4316): Unable to open '/data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.dm': No such file or directory
+12-30 05:55:08.682 W/ziparchive( 4316): Unable to open '/data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.dm': No such file or directory
+12-30 05:55:08.706 D/nativeloader( 4316): Configuring clns-7 for other apk /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.zakkerni.app
+12-30 05:55:08.781 V/WindowManager(  558): Sent Transition (#26) createdAt=12-30 05:55:08.289 via request=TransitionRequestInfo { type = CLOSE, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=false baseIntent=Intent { flg=0x10000000 cmp=com.zakkerni.app/.MainActivity } baseActivity=null topActivity=null origActivity=null realActivity=ComponentInfo{com.zakkerni.app/com.zakkerni.app.MainActivity} numActivities=0 lastActiveTime=54110 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{aed0030 Task{26ca6e9 #8 type=standard A=10209:com.zakkerni.app}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=null launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= false isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 26 }
+12-30 05:55:08.782 V/WindowManager(  558):         {WCT{RemoteToken{3c96f6f Task{794d916 #9 type=standard A=10209:com.zakkerni.app}}} m=OPEN f=MOVE_TO_TOP leash=Surface(name=Task=9)/@0x3b49513 sb=Rect(0, 0 - 1920, 1920) eb=Rect(0, 0 - 1920, 1920) d=0 taskParent=-1},
+12-30 05:55:08.782 V/WindowManager(  558):         {WCT{RemoteToken{aed0030 Task{26ca6e9 #8 type=standard A=10209:com.zakkerni.app}}} m=CLOSE f=NONE leash=Surface(name=Task=8)/@0xea1632c sb=Rect(0, 0 - 1920, 1920) eb=Rect(0, 0 - 1920, 1920) d=0 taskParent=-1},
+12-30 05:55:08.827 W/WindowManager(  558): Exception thrown during dispatchAppVisibility Window{237156c u0 com.zakkerni.app/com.zakkerni.app.MainActivity EXITING}
+12-30 05:55:09.693 I/ActivityManager(  558): Background started FGS: Allowed [callingPackage: com.zakkerni.app; callingUid: 10209; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.zakkerni.app/.KeepAliveService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:36; callerTargetSdkVersion:36; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-30 05:55:09.856 D/CoreBackPreview(  558): Window{abbb6e1 u0 com.zakkerni.app/com.zakkerni.app.ShotActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e4c434c, mPriority=0, mIsAnimationCallback=false}
+12-30 05:55:10.516 I/om.zakkerni.app( 4316): Compiler allocated 4219KB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-30 05:55:10.569 W/.apps.wellbeing( 1356): ApkAssets: Deleting an ApkAssets object '<empty> and /data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.apk' with 1 weak references
+12-30 05:55:11.201 I/om.zakkerni.app( 4316): Compiler allocated 5174KB to compile void android.view.ViewRootImpl.performTraversals()
+12-30 05:55:11.559 W/ziparchive(  558): Unable to open '/data/app/~~-VsgxPFh4j2CRkZ40a016g==/com.zakkerni.app-m4wYZcqTNV0mO47W4mlTow==/base.dm': No such file or directory
+12-30 05:55:11.560 I/ActivityTaskManager(  558): Displayed com.zakkerni.app/.ShotActivity for user 0: +3s183ms
+12-30 05:55:11.573 D/CoreBackPreview(  558): Window{e721d23 u0 Splash Screen com.zakkerni.app EXITING}: Setting back callback null
+12-30 05:55:11.574 W/InputManager-JNI(  558): Input channel object 'e721d23 Splash Screen com.zakkerni.app (client)' was disposed without first being removed with the input manager!
+12-30 05:55:11.593 W/InteractionJankMonitor( 4316): Initializing without READ_DEVICE_CONFIG permission. enabled=true, interval=1, missedFrameThreshold=3, frameTimeThreshold=64, package=com.zakkerni.app
+12-30 05:55:11.727 I/ImeTracker(  558): com.zakkerni.app:e247c33b: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-30 05:55:11.727 I/ImeTracker(  558): com.zakkerni.app:e247c33b: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 05:55:11.731 I/GoogleInputMethodService( 1327): GoogleInputMethodService.onStartInput():1986 onStartInput(EditorInfo{EditorInfo{packageName=com.zakkerni.app, inputType=0, inputTypeString=NULL, enableLearning=false, autoCorrection=false, autoComplete=false, imeOptions=0, privateImeOptions=null, actionName=UNSPECIFIED, actionLabel=null, initialSelStart=-1, initialSelEnd=-1, initialCapsMode=0, label=null, fieldId=0, fieldName=null, extras=null, hintText=null, hintLocales=[]}}, false)
+12-30 05:55:11.732 W/PackageConfigPersister(  558): App-specific configuration not found for packageName: com.zakkerni.app and userId: 0
