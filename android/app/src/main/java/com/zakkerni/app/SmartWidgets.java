@@ -64,7 +64,8 @@ final class SmartWidgets {
         SharedPreferences w = Weather.prefs(c);
         boolean fresh = Weather.fresh(c);
         text(v, R.id.k_temp, fresh ? deg(c, w.getFloat("temp", 0)) : "--°", main, 0);
-        if (fresh) mark(v, R.id.k_temp, Weather.drawable(w.getInt("code", 0), w.getBoolean("day", true), k != ROW));
+        v.setViewVisibility(R.id.k_wi, fresh ? View.VISIBLE : View.GONE);
+        if (fresh) { v.setImageViewResource(R.id.k_wi, Weather.drawable(w.getInt("code", 0), w.getBoolean("day", true), true)); v.setInt(R.id.k_wi, "setColorFilter", main); }
         if (k == ROW) { v.setInt(R.id.s_line, "setColorFilter", main); v.setInt(R.id.s_line, "setImageAlpha", 64); }
         if (k != SMALL && k != ROW) {
             v.setInt(R.id.s_line, "setColorFilter", main);
@@ -120,7 +121,9 @@ final class SmartWidgets {
         }
         if (list) {
             text(v, R.id.w_temp, fresh ? deg(c, w.getFloat("temp", 0)) : "", main, 0);
-            if (fresh) mark(v, R.id.w_temp, Weather.drawable(w.getInt("code", 0), w.getBoolean("day", true), k == BIG));
+            int wi = fresh ? Weather.drawable(w.getInt("code", 0), w.getBoolean("day", true), k == BIG) : 0;
+            if (k == BIG) { v.setViewVisibility(R.id.w_wi, fresh ? View.VISIBLE : View.GONE); if (fresh) { v.setImageViewResource(R.id.w_wi, wi); v.setInt(R.id.w_wi, "setColorFilter", main); } }
+            else mark(v, R.id.w_temp, wi);
             v.setViewVisibility(R.id.w_temp, fresh ? View.VISIBLE : View.GONE);
             go(c, v, R.id.s_place, "weather");
             if (k == BIG) {

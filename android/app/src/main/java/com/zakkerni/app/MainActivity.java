@@ -39,7 +39,6 @@ public class MainActivity extends Activity implements SensorEventListener {
     static MainActivity current;
     private SensorManager sensors;
     private boolean compassWanted = false;
-    private int compassAcc = 3;
     private long lastHeadingPush = 0;
     private final float[] rot = new float[9], ori = new float[3], remapped = new float[9];
     private FrameLayout root;
@@ -533,45 +532,75 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (web != null) web.evaluateJavascript("window.onPlayer && window.onPlayer(" + json + ")", null);
     }
 
-    /* ---------- Qibla compass (rotation-vector sensor) ---------- */
+    /* ---------- Qibla compass: the raw sensors go to Compass, which works out north and how far it can be trusted ---------- */
+    private Compass compass;
+    private boolean plainVector = false;   // no magnetic sensor of its own: the phone's ready-made direction is all there is
+    private double lastDeg = -999; private int lastQ = -1;
+
     void startCompass() {
         compassWanted = true;
         if (sensors == null) sensors = (SensorManager) getSystemService(SENSOR_SERVICE);
-        if (sensors == null) return;
-        Sensor s = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
-        if (s == null) s = sensors.getDefaultSensor(Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR);
-        if (s != null) sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_UI);
-        Sensor mag = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
-        if (mag != null) sensors.registerListener(this, mag, SensorManager.SENSOR_DELAY_NORMAL);
+        if (sensors == null) { js("window.onNoCompass && window.onNoCompass()"); return; }
+        sensors.unregisterListener(this);
+        if (compass == null) compass = new Compass();
+        lastDeg = -999;
+        android.content.SharedPreferences w = Weather.prefs(this);
+        if (w.contains("lat")) expectField(w.getFloat("lat", 0), w.getFloat("lng", 0));
+        Sensor mag = sensors.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD), grav = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY), game = sensors.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR);
+        if (grav == null) grav = sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        plainVector = mag == null || grav == null;
+        if (plainVector) {
+            Sensor s = sensors.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
+            if (mag == null || s == null) { js("window.onNoCompass && window.onNoCompass()"); return; }   // without a magnetic sensor no direction can be known
+            sensors.registerListener(this, s, SensorManager.SENSOR_DELAY_GAME); return;
+        }
+        sensors.registerListener(this, mag, SensorManager.SENSOR_DELAY_GAME);
+        sensors.registerListener(this, grav, SensorManager.SENSOR_DELAY_GAME);
+        if (game != null) sensors.registerListener(this, game, SensorManager.SENSOR_DELAY_GAME);
     }
+
+    /** The Earth's field at this place, to notice a magnet or metal nearby. */
+    void expectField(double lat, double lng) {
+        if (compass == null) compass = new Compass();
+        android.hardware.GeomagneticField f = new android.hardware.GeomagneticField((float) lat, (float) lng, 0, System.currentTimeMillis());
+        compass.expect(f.getFieldStrength() / 1000.0, f.getInclination());
+    }
+    void compassLock(double deg) { if (compass != null) { if (deg < 0) compass.unlock(); else compass.lock(deg); lastDeg = -999; } }
 
     void stopCompass() {
         compassWanted = false;
         if (sensors != null) sensors.unregisterListener(this);
+        if (compass != null) compass = null;   // the next visit starts fresh
     }
 
     @Override
     public void onSensorChanged(SensorEvent e) {
-        int t = e.sensor.getType();
-        if (t == Sensor.TYPE_MAGNETIC_FIELD) return; // registered only to receive accuracy updates
-        long now = System.currentTimeMillis();
-        if (now - lastHeadingPush < 50) return;
-        lastHeadingPush = now;
-        SensorManager.getRotationMatrixFromVector(rot, e.values);
-        int r = getWindowManager().getDefaultDisplay().getRotation();
-        int ax = SensorManager.AXIS_X, ay = SensorManager.AXIS_Y;
-        if (r == Surface.ROTATION_90) { ax = SensorManager.AXIS_Y; ay = SensorManager.AXIS_MINUS_X; }
-        else if (r == Surface.ROTATION_180) { ax = SensorManager.AXIS_MINUS_X; ay = SensorManager.AXIS_MINUS_Y; }
-        else if (r == Surface.ROTATION_270) { ax = SensorManager.AXIS_MINUS_Y; ay = SensorManager.AXIS_X; }
-        SensorManager.remapCoordinateSystem(rot, ax, ay, remapped);
-        SensorManager.getOrientation(remapped, ori);
-        double deg = (Math.toDegrees(ori[0]) + 360) % 360;
-        if (web != null) web.evaluateJavascript("window.onHeading && window.onHeading(" + String.format(java.util.Locale.US, "%.1f", deg) + "," + compassAcc + "," + Math.round(Math.toDegrees(Math.acos(Math.max(-1, Math.min(1, rot[8]))))) + ")", null);
+        Compass c = compass; if (c == null) return;
+        int t = e.sensor.getType(); long now = System.currentTimeMillis();
+        double deg; int q;
+        if (t == Sensor.TYPE_ROTATION_VECTOR) {
+            float[] v = e.values.length > 4 ? java.util.Arrays.copyOf(e.values, 4) : e.values;   // some phones send more numbers than Android accepts
+            SensorManager.getRotationMatrixFromVector(rot, v);
+            double[] r = new double[9]; for (int i = 0; i < 9; i++) r[i] = rot[i];
+            deg = Compass.facing(r); q = Compass.FAIR;
+        } else {
+            if (t == Sensor.TYPE_MAGNETIC_FIELD) c.magnetic(e.values, now);
+            else if (t == Sensor.TYPE_GAME_ROTATION_VECTOR) c.game(e.values);
+            else c.gravity(e.values, now);
+            if (!c.ready()) return;
+            deg = c.heading(); q = c.quality();
+        }
+        int turn = getWindowManager().getDefaultDisplay().getRotation();
+        if (turn != Surface.ROTATION_0) deg += turn == Surface.ROTATION_90 ? 90 : turn == Surface.ROTATION_180 ? 180 : 270;
+        deg = Compass.norm(deg);
+        if (now - lastHeadingPush < 40 || (q == lastQ && Math.abs(((deg - lastDeg + 540) % 360) - 180) < .25 && now - lastHeadingPush < 1000)) return;
+        lastHeadingPush = now; lastDeg = deg; lastQ = q;
+        js("window.onHeading && window.onHeading(" + String.format(java.util.Locale.US, "%.1f,%d,%.0f,%d,%.0f", deg, q, c.lean(), c.locked() ? 1 : 0, c.strength()) + ")");
     }
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) compassAcc = accuracy;
+        if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD && compass != null) compass.status(accuracy);
     }
 
     @Override

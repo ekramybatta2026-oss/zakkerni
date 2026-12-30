@@ -53,7 +53,7 @@ final class WidgetRenderer {
             if (!p.contains(k + "style")) { int ty = typeOf(c, id); if (ty < T_PLAYER || ty >= T_ALARM) g.style = AUTO; if (ty == T_DAY) g.radius = 1; }
             try { android.os.Bundle ob = AppWidgetManager.getInstance(c).getAppWidgetOptions(id); g.wdp = ob.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0); g.hdp = ob.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0); g.hmin = ob.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0); } catch (Exception ignored) { }
             g.style = p.getInt(k + "style", g.style);
-            g.opacity = p.getInt(k + "opacity", g.opacity);
+            g.opacity = p.getInt(k + "opacity", p.getInt("opacity", g.opacity));
             g.radius = p.getInt(k + "radius", g.radius);
             g.text = p.getInt(k + "text", g.text);
             g.font = p.getInt(k + "font", g.font);
@@ -80,6 +80,14 @@ final class WidgetRenderer {
             for (String key : p.getAll().keySet()) if (key.startsWith("w" + id + "_")) e.remove(key);
             e.apply();
         }
+    }
+
+    static void setOpacity(Context c, int o) {
+        SharedPreferences p = c.getSharedPreferences(WPREFS, Context.MODE_PRIVATE);
+        SharedPreferences.Editor e = p.edit().putInt("opacity", o);
+        for (String key : p.getAll().keySet()) if (key.endsWith("_opacity")) e.putInt(key, o);
+        e.apply();
+        updateAll(c);
     }
 
     /* ---------- digits ---------- */
@@ -170,7 +178,7 @@ final class WidgetRenderer {
     static boolean darkText(Cfg g) {
         if (g.text == 1) return false;
         if (g.text == 2) return true;
-        return lightBg(g.style) || g.opacity < 35; // light styles, or nearly transparent
+        return lightBg(g.style) || g.style != AUTO && g.opacity < 35; // light styles, or nearly transparent
     }
 
     /* ---------- build ---------- */
