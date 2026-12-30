@@ -63,7 +63,7 @@ final class AdhanBanner {
             // second line: one pill that stops the adhan, with the beating bell inside it
             LinearLayout pill = new LinearLayout(c);
             pill.setGravity(Gravity.CENTER);
-            pill.setPaddingRelative(dp(c, 14), 0, dp(c, 22), 0);
+            pill.setPadding(dp(c, 24), 0, dp(c, 24), 0);   // the same on both sides: the bell and the word sit in the exact middle
             pill.setClipChildren(false);
             GradientDrawable pb = new GradientDrawable(); pb.setColor(night ? 0xFFF28A32 : 0xFF5A2690); pb.setCornerRadius(dp(c, 25));
             pill.setBackground(pb);
@@ -78,11 +78,12 @@ final class AdhanBanner {
             bell.setImageResource(R.drawable.ic_bell);
             bell.setColorFilter(Color.WHITE);
             bellBox.addView(bell, new FrameLayout.LayoutParams(dp(c, 25), dp(c, 25), Gravity.CENTER));
-            pill.addView(bellBox, new LinearLayout.LayoutParams(dp(c, 42), dp(c, 42)));
+            bellBox.setClipChildren(false);   // the ring behind the bell spreads past its box
+            pill.addView(bellBox, new LinearLayout.LayoutParams(dp(c, 25), dp(c, 42)));
             TextView stop = text(c, "إيقاف", 19, true, Color.WHITE);
             stop.setGravity(Gravity.CENTER);
             LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            sl.setMarginStart(dp(c, 6));
+            sl.setMarginStart(dp(c, 14));
             pill.addView(stop, sl);
             pill.setMinimumWidth(dp(c, 170));
             pill.setOnClickListener(v -> { c.stopService(new Intent(c, AdhanService.class)); hide(); });

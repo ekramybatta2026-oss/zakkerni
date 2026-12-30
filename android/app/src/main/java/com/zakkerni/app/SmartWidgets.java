@@ -152,8 +152,8 @@ final class SmartWidgets {
         String nm = L.t(n.optString("n"));
         text(c, v, R.id.w_next, L.en() ? (since ? "Since " + nm : nm + " in") : nm + (since ? " منذ" : " بعد"), main, 0);
         if (k == SMALL) text(c, v, R.id.w_time, words(WidgetRenderer.fmtTime(c, at, fmt)), main, 0);
-        // hours, minutes and seconds, counted by the system itself
-        v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), (since || at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
+        // hours, minutes and seconds, counted by the system itself; after an adhan the minutes and seconds alone
+        v.setChronometer(R.id.w_chrono, SystemClock.elapsedRealtime() + (at - now), (!since && at - now < 3_600_000L ? String.format(Locale.getDefault(), "%d", 0) + ":" : "") + "%s", true);
         v.setChronometerCountDown(R.id.w_chrono, !since);
         v.setTextColor(R.id.w_chrono, hi);
         v.setViewVisibility(R.id.w_chrono, View.VISIBLE);
