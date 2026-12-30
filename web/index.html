@@ -1801,9 +1801,9 @@ function goZoom(view) {   // in: zoom into the mushaf; out: zoom back. The swap 
   document.querySelectorAll('.q-veil').forEach(x => x.remove());
   const veil = document.createElement('div'); veil.className = 'q-veil'; veil.style.background = isQ ? paper : (dark ? '#1D1726' : '#F7F3FC');
   document.body.classList.add('q-nofade', 'q-zoom'); document.body.appendChild(veil);
-  if (isQ) qData().then(() => Promise.all([qPageFont(Q.pg[qBase(S.qpage || 1) - 1][0]), qHeadFont()])).catch(() => {});   // load early
   v.style.boxShadow = '0 0 0 100vmax ' + paper;   // paper around the page while it is smaller than the screen
   let anims = isQ ? zoomScreen(1, 1.3, 210, 'cubic-bezier(.4,0,.8,.6)', mushafCard()) : zoomScreen(1, .84, 190, 'cubic-bezier(.4,0,.8,.6)');
+  let drawn = false;
   const drop = () => { anims.forEach(x => x.zEnd()); anims = []; };
   veil.animate([{ opacity: 0 }, { opacity: 0, offset: .15 }, { opacity: 1 }], { duration: isQ ? 200 : 180, fill: 'forwards', easing: 'ease-in' });
   const enter = () => {
@@ -1815,10 +1815,23 @@ function goZoom(view) {   // in: zoom into the mushaf; out: zoom back. The swap 
   qSteps([
     [200, () => { drop(); goChrome(view); if (!isQ) swap(); }],
     [55, () => { if (isQ) swap(); }],
-    [isQ ? qReady : 0, enter],
+    [isQ ? qReady : 0, () => { drawn = false; requestAnimationFrame(() => requestAnimationFrame(() => { drawn = true; })); }],
+    [() => drawn, enter],   // the new screen is painted behind the paper before it moves
     [390, finish]
   ]);
 }
+/* The mushaf's data (2.6 MB) and its page font are read while the home screen is idle. Reading them during the zoom is what made it stutter */
+function qWarm() {
+  if (QAPP || Q || current === 'quran') return;
+  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 4000 }) : (f) => setTimeout(f, 60);
+  idle(() => qData().then(() => idle(() => qHeadFont().then(() => new Promise(ok => idle(ok))).then(() => { const n = qBase(S.qpage || 1); return qPageFont(Q.pg[n - 1][0]).then(() => qTajPrep(n)); }).catch(() => {}))).catch(() => {}));
+}
+/* the finger lands before the tap counts: the screen becomes a ready picture in between, so the zoom only has to scale it */
+document.addEventListener('pointerdown', (e) => {
+  if (current !== 'home' || !e.target.closest || !e.target.closest('.q-home')) return;
+  const els = [$('#v-home'), $('.topbar'), $('.nav')].filter(Boolean); els.forEach(x => x.style.willChange = 'transform');
+  setTimeout(() => els.forEach(x => x.style.willChange = ''), 900);
+}, { capture: true, passive: true });
 const qReady = () => !!(qCur || $('#qRetry'));   // the page is drawn (or failed to load)
 let goSoft = false;   // true while the finger may still bring the old page back
 function goHush() { if (chain || zPlaying) { chain = null; zAudio.pause(); zPlaying = null; } }
@@ -1869,7 +1882,7 @@ const icOf = (t) => {   // the icon of the tapped control
   return own && b.contains(own) ? own : b.querySelector('svg.i');
 };
 document.addEventListener('click', (e) => {
-  if (icCalm() || !e.target.closest) return;
+  if (icCalm() || !e.target.closest || e.target.closest('.q-home')) return;   // the mushaf card has its own movement: the zoom
   const svg = icOf(e.target); if (!svg) return;
   const r = svg.getBoundingClientRect(); if (!r.width || r.width > 90) return;
   const t0 = performance.now(), page = current, x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -1903,7 +1916,7 @@ function ckPlay() {
 }
 function navTo(view, push = true) {
   clearTimeout(navHold);
-  if (push && TABS.indexOf(view) < 0 && !(CKS.includes(view) && CKS.includes(current)) && performance.now() - icTap < 60 && !icCalm()) { navHold = setTimeout(() => { icTap = 0; navTo(view, push); }, 170); return; }
+  if (push && view !== 'quran' && TABS.indexOf(view) < 0 && !(CKS.includes(view) && CKS.includes(current)) && performance.now() - icTap < 60 && !icCalm()) { navHold = setTimeout(() => { icTap = 0; navTo(view, push); }, 170); return; }
   const prev = vtPend ? vtPend.view : current;
   if (vtPend && view === prev) return;
   if (!vtOn() || view === prev || view === 'quran' || prev === 'quran' || view === 'kahf' || tabBusy) { vtPend = null; return go(view, push); }
@@ -2894,7 +2907,7 @@ function countdown(ms) {
   return nd([h, m, sec].map(v => String(v).padStart(2, '0')).join(':'));
 }
 function updateClock() {
-  if (flying()) return;   // see flyPrep
+  if (flying() || document.body.classList.contains('q-zoom')) return;   // see flyPrep
   const n = iqNow() || nextPrayer(); if (!n) return;
   const left = countdown(n.at - Date.now());
   const hn = $('#hnText'); if (hn) hn.innerHTML = `${n.iq ? 'إقامة' : 'الصلاة القادمة:'} <b>${n.name}</b> ${fmtTime(n.at)} · بعد ${left}`;
@@ -4418,11 +4431,11 @@ async function qShareMany(a, b) {
   try {
     if (window.AndroidBridge && AndroidBridge.shareAddImage) {
       AndroidBridge.shareReset();
-      for (const p of pages) { const cv = await qPageCanvas(p, 1440); AndroidBridge.shareAddImage(cv.toDataURL('image/png')); }
+      for (const p of pages) { const cv = await qPageCanvas(p, 1440, true); AndroidBridge.shareAddImage(cv.toDataURL('image/png')); }
       if (AndroidBridge.shareFlush(text)) return;
     }
     const files = [];
-    for (const p of pages) { const cv = await qPageCanvas(p, 1440); const bl = await new Promise(r => cv.toBlob(r, 'image/png')); files.push(new File([bl], `zakkerni-${p}.png`, { type: 'image/png' })); }
+    for (const p of pages) { const cv = await qPageCanvas(p, 1440, true); const bl = await new Promise(r => cv.toBlob(r, 'image/png')); files.push(new File([bl], `zakkerni-${p}.png`, { type: 'image/png' })); }
     if (navigator.canShare && navigator.canShare({ files })) { await navigator.share({ files, text }); return; }
     files.forEach(f => { const u = URL.createObjectURL(f), x = document.createElement('a'); x.href = u; x.download = f.name; document.body.appendChild(x); x.click(); x.remove(); });
   } catch (e) { toast('تعذّر تجهيز الصور'); }
@@ -4436,7 +4449,7 @@ async function qPdf(pages) {
   const kids = pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ');
   obj(1, '<</Type/Catalog/Pages 2 0 R>>\nendobj\n'); obj(2, `<</Type/Pages/Count ${pages.length}/Kids[${kids}]>>\nendobj\n`);
   for (let i = 0; i < pages.length; i++) {
-    const cv = await qPageCanvas(pages[i], 2160), w = cv.width, h = cv.height, W = 420, H = Math.round(W * h / w * 100) / 100, k = 3 + i * 3;
+    const cv = await qPageCanvas(pages[i], 2160, true), w = cv.width, h = cv.height, W = 420, H = Math.round(W * h / w * 100) / 100, k = 3 + i * 3;
     const jpg = new Uint8Array(await (await new Promise(ok => cv.toBlob(ok, 'image/jpeg', .94))).arrayBuffer()); cv.width = cv.height = 0;
     const draw = `q ${W} 0 0 ${H} 0 0 cm /I Do Q`;
     obj(k, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents ${k + 1} 0 R/Resources<</XObject<</I ${k + 2} 0 R>>>>>>\nendobj\n`);
@@ -4468,7 +4481,7 @@ const qFmtOn = (again) => $('#qSheet').querySelectorAll('[data-f]').forEach(b =>
 const qWait = (ms) => new Promise(r => setTimeout(r, ms));
 const qFrames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function qSharePages(n, count) {
-  try { const cvs = []; for (let i = 0; i < count && n + i <= 604; i++) cvs.push(await qPageCanvas(n + i, 1440)); await qShareCanvas(qJoin(cvs), ''); }
+  try { const cvs = []; for (let i = 0; i < count && n + i <= 604; i++) cvs.push(await qPageCanvas(n + i, 1440, count === 1)); await qShareCanvas(qJoin(cvs), ''); }
   catch (e) { toast('تعذّر تجهيز الصورة'); }
 }
 async function qShareVerses(v0, v1) {
@@ -4755,6 +4768,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && !Q
 let schedDue = true; const schedNow = () => { if (schedDue) { schedDue = false; scheduleNative(); } };
 setTimeout(schedNow, current === 'home' && !location.hash ? 3500 : 800);
 document.addEventListener('visibilitychange', () => { if (document.hidden) schedNow(); });
+setTimeout(qWarm, 2400);
 // installable web app (iPhone / any browser)
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'settings';
