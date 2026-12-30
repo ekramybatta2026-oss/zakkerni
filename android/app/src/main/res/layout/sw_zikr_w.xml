@@ -10,7 +10,7 @@
 <ProgressBar android:id="@+id/z_bar" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:max="100" android:progress="36" android:indeterminateOnly="false" android:mirrorForRtl="true" android:progressDrawable="@drawable/w_bar" android:layout_marginTop="3dp" />
 <ImageView android:id="@+id/z_cnt" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:adjustViewBounds="true" android:maxHeight="19.2dp" android:scaleType="fitEnd" android:contentDescription="@null" />
 </LinearLayout>
-<ImageView android:id="@+id/z_go" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/w_go" android:paddingStart="18dp" android:paddingEnd="18dp" android:adjustViewBounds="true" android:layout_gravity="center_vertical" android:scaleType="fitCenter" android:contentDescription="@null" />
+<ImageView android:id="@+id/z_go" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/w_go" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="8.9dp" android:paddingBottom="8.9dp" android:adjustViewBounds="true" android:layout_gravity="center_vertical" android:scaleType="fitCenter" android:contentDescription="@null" />
 </LinearLayout>
 <LinearLayout android:layout_width="match_parent" android:layout_height="34dp" android:orientation="horizontal" android:gravity="center" android:layout_marginTop="4dp">
 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:id="@+id/z_c0" android:background="@drawable/w_strip">
