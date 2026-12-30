@@ -1,0 +1,38 @@
+12-30 13:25:00.862 D/AndroidRuntime(  326): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-30 13:25:00.864 I/AndroidRuntime(  326): Using default boot image
+12-30 13:25:00.864 I/AndroidRuntime(  326): Leaving lock profiling enabled
+12-30 13:25:13.087 I/AndroidRuntime(  820): VM exiting with result code 0, cleanup skipped.
+12-30 13:25:30.490 I/AndroidRuntime( 4205): VM exiting with result code 0, cleanup skipped.
+12-30 13:25:36.565 D/AndroidRuntime( 5274): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 13:25:36.570 I/AndroidRuntime( 5274): Using default boot image
+12-30 13:25:36.570 I/AndroidRuntime( 5274): Leaving lock profiling enabled
+12-30 13:25:36.670 D/AndroidRuntime( 5274): Calling main entry com.android.commands.content.Content
+12-30 13:25:38.450 D/AndroidRuntime( 5274): Shutting down VM
+12-30 13:25:41.167 I/AndroidRuntime( 5651): VM exiting with result code 0, cleanup skipped.
+12-30 13:25:43.619 I/SHOT    ( 5751): file 18
+12-30 13:25:43.653 I/SHOT    ( 5751): mode 0 playing false at -1
+12-30 13:25:43.718 I/SHOT    ( 5751): cover before false saved true
+12-30 13:25:43.726 I/SHOT    ( 5751): cover after 800x800 centre ffffb24e
+12-30 13:25:43.957 I/SHOT    ( 5751): player picture true
+12-30 13:25:44.674 I/SHOT    ( 5751): mode 0 playing true at 420
+12-30 13:25:45.677 I/SHOT    ( 5751): mode 0 playing true at 1422
+12-30 13:25:46.678 I/SHOT    ( 5751): mode 0 playing true at 2424
+12-30 13:25:47.679 I/SHOT    ( 5751): mode 0 playing true at 3425
+12-30 13:25:48.680 I/SHOT    ( 5751): mode 0 playing true at 4426
+12-30 13:25:49.680 I/SHOT    ( 5751): mode 0 playing true at 5426
+12-30 13:25:50.681 I/SHOT    ( 5751): mode 0 playing true at 6427
+12-30 13:25:51.682 I/SHOT    ( 5751): mode 0 playing true at 7428
+12-30 13:25:51.943 I/SHOT    ( 5751): own tone played for ms 8205
+12-30 13:25:51.944 I/SHOT    ( 5751): channel azkar_v1_q sound null
+12-30 13:25:52.684 I/SHOT    ( 5751): mode 0 playing true at 8430
+12-30 13:25:53.685 I/SHOT    ( 5751): mode 0 playing true at 9431
+12-30 13:25:54.687 I/SHOT    ( 5751): mode 0 playing true at 10432
+12-30 13:25:55.688 I/SHOT    ( 5751): mode 0 playing true at 11433
+12-30 13:25:56.688 I/SHOT    ( 5751): mode 0 playing true at 12434
+12-30 13:25:57.690 I/SHOT    ( 5751): mode 0 playing true at 13435
+12-30 13:25:58.691 I/SHOT    ( 5751): mode 0 playing true at 14436
+12-30 13:25:59.515 W/ActivityTaskManager(  522): Force removing ActivityRecord{723b77f u0 com.zakkerni.app/.ShotActivity t13 f}}: app died, no saved state
+12-30 13:26:25.669 I/SHOT    ( 6631): STEP night-on
+12-30 13:26:30.792 I/SHOT    ( 6646): STEP background-night-off
+12-30 13:26:39.999 I/SHOT    ( 6693): STEP background-toggle-twice
+12-30 13:26:47.379 I/SHOT    ( 6826): STEP flicker
