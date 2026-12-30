@@ -6,6 +6,7 @@ permissions:
   contents: write
 jobs:
   shots:
+    strategy: { fail-fast: false, matrix: { api: [31, 34, 35] } }
     runs-on: ubuntu-latest
     timeout-minutes: 14
     if: "!contains(github.event.head_commit.message, 'pictures')"
@@ -25,14 +26,14 @@ jobs:
       - uses: reactivecircus/android-emulator-runner@v2
         timeout-minutes: 10
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: timeout 420 bash shots.sh
+          script: timeout 420 bash shots.sh ${{ matrix.api }}
       - if: always()
         run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git add -f shots && git commit -qm "pictures" && git push
+          git add -f shots && git commit -qm "pictures"; for i in 1 2 3 4 5; do git pull -q --rebase && git push -q && break; sleep 4; done

@@ -180,8 +180,8 @@ public class AdhanActivity extends Activity {
     private void applyBackground(LinearLayout root, String theme) {
         android.graphics.drawable.Drawable base; int top, bottom; int patRes = R.drawable.adhan_pat_dark; int patAlpha = 255;
         switch (theme) {
-            case "orange": top = Color.parseColor("#FFAA5C"); bottom = Color.parseColor("#E8761E"); patRes = R.drawable.adhan_pat; patAlpha = 150; break;
-            case "purple": top = Color.parseColor("#7137A8"); bottom = Color.parseColor("#3A1660"); patAlpha = 200; break;
+            case "orange": top = Color.parseColor("#EA7A2B"); bottom = Color.parseColor("#D9641A"); patRes = R.drawable.adhan_pat; patAlpha = 255; break;
+            case "purple": top = Color.parseColor("#7137A8"); bottom = Color.parseColor("#3A1660"); patAlpha = 255; break;
             case "green": top = Color.parseColor("#1F3B33"); bottom = Color.parseColor("#0F221C"); break;
             default: top = Color.parseColor("#2A2236"); bottom = Color.parseColor("#160F1F");
         }
@@ -201,7 +201,7 @@ public class AdhanActivity extends Activity {
         }
         if (layer2 == null && !"custom".equals(theme)) {
             android.graphics.drawable.BitmapDrawable pat = new android.graphics.drawable.BitmapDrawable(getResources(),
-                    android.graphics.Bitmap.createScaledBitmap(android.graphics.BitmapFactory.decodeResource(getResources(), patRes), dp(220), dp(220), true));
+                    android.graphics.Bitmap.createScaledBitmap(android.graphics.BitmapFactory.decodeResource(getResources(), patRes), dp(343), dp(258), true));
             pat.setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT);
             pat.setAlpha(patAlpha);
             layer2 = pat;
