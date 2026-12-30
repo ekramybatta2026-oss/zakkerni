@@ -4772,6 +4772,7 @@ async function qBuild(n) {
   qCache.set(n, box);
   return box;
 }
+const QLINE = .132;   // the most a line may take of its own width
 function qFit(el, box, count, force) {
   const open = box.classList.contains('q-open');
   const land = !force && el.clientWidth > el.clientHeight * 1.15;   // phone turned sideways: fit by width, scroll vertically
@@ -4797,7 +4798,7 @@ function qFit(el, box, count, force) {
     box.style.setProperty('--lh', Math.min(fs * 2.2, avail / count) + 'px'); box.style.fontSize = fs + 'px'; return;
   }
   const H = el.clientHeight, rows = 15;
-  const lh = Math.max(18, H / rows);
+  const lh = Math.max(18, force ? H / rows : Math.min(H / rows, W * QLINE));   // a tall phone does not pull the lines apart: what is left stays above and below the page
   box.style.setProperty('--lh', lh + 'px');
   const fs = Math.min(byW, lh * (force ? 0.54 : 0.72), open ? 34 : 44);
   box.style.fontSize = fs + 'px'; centre(fs);
