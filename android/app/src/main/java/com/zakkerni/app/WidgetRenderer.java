@@ -406,7 +406,7 @@ final class WidgetRenderer {
             v.setViewVisibility(R.id.p_art, next ? View.VISIBLE : View.GONE);
             est = all - 93 - (prev ? 116 : next ? 80 : -18);
         }
-        float room = Math.max(120, est * 1.5f), high = row ? Math.max(28, Math.min(32, (g.hdp > 0 ? g.hdp : 84) - 50)) : 99;   // the reader's name keeps its line under the title
+        float room = Math.max(120, est * 1.5f), tall = SmartWidgets.height(g), high = row ? Math.max(17, Math.min(32, (tall > 0 ? tall : 84) - 53)) : type == T_PLAYER_S && tall > 0 ? Math.max(19, tall - 110) : 99;   // the reader's name keeps its line under the title
         WText.name(c, v, R.id.p_title, L.t(title), main, ts * f, Math.max(60, est), 3, high);
         WText.name(c, v, R.id.p_artist, L.t(artist == null ? "" : artist), sub, (row ? 11 : as) * f, Math.max(60, est), 1, 99);
         v.setViewVisibility(R.id.p_artist, artist == null || artist.isEmpty() ? View.GONE : View.VISIBLE);

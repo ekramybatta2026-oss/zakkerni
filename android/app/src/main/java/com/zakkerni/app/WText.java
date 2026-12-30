@@ -62,13 +62,16 @@ final class WText {
     }
 
     /** A name that is always shown whole, however long: on one line, or on two or three, whichever leaves its letters the largest in roomDp by highDp. */
-    static void name(Context c, RemoteViews v, int id, String s, int col, float dp, float roomDp, int maxLines, float highDp) {
+    static void name(Context c, RemoteViews v, int id, String s, int col, float dp, float roomDp, int maxLines, float highDp) { name(c, v, id, s, col, dp, roomDp, maxLines, highDp, false); }
+
+    /** mid: the lines are centred, for a widget whose contents stand in the middle. */
+    static void name(Context c, RemoteViews v, int id, String s, int col, float dp, float roomDp, int maxLines, float highDp, boolean mid) {
         s = s.trim();
         float den = c.getResources().getDisplayMetrics().density;
         TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG);
         p.setTypeface(face(c, size(v.getLayoutId(), id) > 0)); p.setTextSize(dp * den); p.setColor(col);
         String[] best = {s};
-        float eff = Math.min(1, roomDp * den / Math.max(1, p.measureText(s))), k = 1;
+        float k = Math.min(1, highDp / (dp * 1.48f)), eff = Math.min(k, roomDp * den / Math.max(1, p.measureText(s)));
         float[] by = {1, .8f, .62f};   // more lines start from smaller letters, so that they fit the height
         for (int n = 2; n <= maxLines && eff < .9f; n++) {
             String[] l = split(s, p, n); if (l == null) break;
@@ -77,12 +80,12 @@ final class WText {
             if (e > eff * 1.08f) { eff = e; best = l; k = by[n - 1]; }
         }
         k = Math.min(k, Math.max(eff, roomDp * 1.7f * den / Math.max(1, widest(best, p))));   // the room is only estimated: a little larger, and the layout shrinks it to its place
-        float px = dp * den * k; p.setTextSize(px); p.setTextAlign(android.graphics.Paint.Align.RIGHT);
+        float px = dp * den * k; p.setTextSize(px); p.setTextAlign(mid ? android.graphics.Paint.Align.CENTER : android.graphics.Paint.Align.RIGHT);
         int side = Math.round(px * .06f) + 1, w = (int) Math.ceil(widest(best, p)) + 2 * side, step = Math.round(px * 1.36f), ht = Math.round(px * 1.48f) + step * (best.length - 1);
         Bitmap b = Bitmap.createBitmap(Math.max(1, w), Math.max(1, ht), Bitmap.Config.ARGB_8888);
         b.setDensity(c.getResources().getDisplayMetrics().densityDpi);
         Canvas cv = new Canvas(b); cv.setDensity(Bitmap.DENSITY_NONE);
-        for (int i = 0; i < best.length; i++) cv.drawText(best[i], w - side, px * 1.02f + i * step, p);
+        for (int i = 0; i < best.length; i++) cv.drawText(best[i], mid ? w / 2f : w - side, px * 1.02f + i * step, p);
         v.setImageViewBitmap(id, b);
         v.setContentDescription(id, s);
     }

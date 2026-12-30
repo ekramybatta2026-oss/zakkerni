@@ -90,6 +90,7 @@ final class SmartWidgets {
 
     private static RemoteViews prayer(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g), fmt = g.fmt == 2 ? 2 : 1;
+        if (k == WIDE && height(g) > 0 && height(g) < 122) k = ROW;   // too low for the five times
         boolean wide = k == WIDE || k == BIG, list = wide || k == TALL;
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_pray_s : k == ROW ? R.layout.sw_pray_r : k == WIDE ? R.layout.sw_pray_w : k == BIG ? R.layout.sw_pray_x : R.layout.sw_pray_t);
         WidgetRenderer.applyBg(v, g);
@@ -253,8 +254,9 @@ final class SmartWidgets {
         int n = o.optInt("n"), to = o.optInt("to"), r = o.optInt("r"), day = o.optInt("day");
         String z = o.optJSONArray("L").optString(o.optInt("k")).replaceAll("[\\u064B-\\u0652\\u0670]", "");   // a small label is easier to read without the marks
         boolean slim = row && g.wdp > 0 && g.wdp < 230;   // no room for the button
-        float room = g.wdp <= 0 ? 0 : 1.5f * (wide ? g.wdp * .5f : row ? g.wdp - (slim ? 100 : 155) : g.wdp - 32);   // the picture shrinks a little before the text is cut
-        WText.set(c, v, R.id.b_zikr, z, main, 0, room > 0 ? Math.max(70, room) : 0, 0);
+        // the dhikr is always whole: smaller letters, then a second line
+        float room = g.wdp <= 0 ? (wide ? 150 : 120) : Math.max(60, wide ? g.wdp * .5f : row ? g.wdp - (slim ? 100 : 155) : g.wdp - 32);
+        WText.name(c, v, R.id.b_zikr, z, main, Math.abs(WText.size(v.getLayoutId(), R.id.b_zikr)), room, wide ? 3 : 2, wide ? Math.max(34, height(g) * .36f) : 32, true);
         text(c, v, R.id.b_day, WidgetRenderer.digits(c, L.t("اليوم") + " " + day + (wide && r > 0 ? "  •  " + L.t("دورات") + " " + r : "")), wide || row ? hi : sub, 0);
         v.setImageViewBitmap(R.id.b_ring, SmartTasbih.ring(c, WidgetRenderer.digits(c, String.valueOf(n)), to > 0 ? L.t("من") + " " + WidgetRenderer.digits(c, String.valueOf(to)) : "", to > 0 ? n / (float) to : 0, main, hi, sub, row));
         v.setContentDescription(R.id.b_ring, L.t("سبّح"));
@@ -273,6 +275,7 @@ final class SmartWidgets {
     /* ---------- player ---------- */
     private static RemoteViews player(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
+        if (k == WIDE && height(g) > 0 && height(g) < 124) k = ROW;   // too low for the full set of buttons
         if (k == SMALL) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_S);
         if (k == ROW) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER);
         if (k == BIG) k = height(g) >= 215 ? TALL : WIDE;

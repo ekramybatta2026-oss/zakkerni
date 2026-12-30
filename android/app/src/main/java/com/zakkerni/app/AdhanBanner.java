@@ -95,7 +95,7 @@ final class AdhanBanner {
             final FrameLayout wrap = new FrameLayout(c);
             wrap.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 18));
             wrap.setClipToPadding(false);
-            wrap.addView(card, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+            wrap.addView(card, new FrameLayout.LayoutParams(dm.widthPixels > dp(c, 540) ? dp(c, 500) : FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.CENTER_HORIZONTAL));   // on a tablet or a phone turned sideways: a card in the middle, not a strip across the screen
 
             final float[] y0 = {0};
             card.setOnTouchListener((v, e) -> {
