@@ -38,7 +38,7 @@ public class ShotActivity extends Activity {
         } catch (Exception e) { throw new RuntimeException(e); }
         FrameLayout f = new FrameLayout(this); f.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN); f.setBackgroundColor(0xFF5B6470); setContentView(f);
         int T0 = WidgetRenderer.T_SPRAY, Z = WidgetRenderer.T_SZIKR, C = WidgetRenderer.T_SCLOCK, P = WidgetRenderer.T_SPLAY, B = WidgetRenderer.T_STASB;
-        int[][] w = {{P, 356, 90, 0, 0}, {P, 290, 84, 0, 92}, {P, 235, 80, 0, 180}, {P, 172, 78, 0, 262}, {P, 172, 180, 184, 262}, {P, 150, 150, 0, 345}, {P, 356, 180, 0, 500}};
+        int[][] w = getIntent().hasExtra("p2") ? new int[][]{{T0, 356, 190, 0, 0}, {T0, 300, 150, 0, 200}, {P, 356, 90, 0, 355}, {P, 290, 84, 0, 450}, {P, 172, 180, 0, 540}} : new int[][]{{P, 356, 90, 0, 0}, {P, 290, 84, 0, 92}, {P, 235, 80, 0, 180}, {P, 172, 78, 0, 262}, {P, 172, 180, 184, 262}, {P, 150, 150, 0, 345}, {P, 356, 180, 0, 500}};
                 float d = 2.75f; android.util.DisplayMetrics dm = getResources().getDisplayMetrics(); dm.density = d; dm.densityDpi = 440; dm.scaledDensity = d;
         for (int[] x : w) {
             WidgetRenderer.Cfg g = new WidgetRenderer.Cfg(); g.style = WidgetRenderer.AUTO; g.wdp = x[1]; g.hdp = x[2]; g.hmin = x[2]; g.fmt = 0;
