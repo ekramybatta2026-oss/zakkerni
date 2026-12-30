@@ -1,0 +1,49 @@
+12-30 08:02:50.584   826   826 E HibernationPolicy: PREF_KEY_BOOT_TIME_SNAPSHOT is not initialized
+12-30 08:02:50.843  1402  3045 I FontLog : No directory on disk newer than version 0 [CONTEXT service_id=132 ]
+12-30 08:02:50.847  1402  3033 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:02:50.847  1402  3044 I FontLog : Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:02:50.847  1402  3033 I FontLog : Query [Noto Color Emoji Compat] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:50.847  1402  3044 I FontLog : Query [Google Sans] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:50.848  1402  3045 I FontLog : Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:02:50.848  1402  3045 I FontLog : Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.126  1402  3045 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=Fail fast, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:02:51.133  1402  3045 I FontLog : Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:02:51.133  1402  3045 I FontLog : Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.134  1402  3045 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.134  1402  3045 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:02:51.135  1402  3045 I FontLog : Pulling font file for id = 1, cache size = 1 [CONTEXT service_id=132 ]
+12-30 08:02:51.135  1402  3044 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.135  1402  3044 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:02:51.287  1402  1413 I FontLog : Pulling font file for id = 2, cache size = 2 [CONTEXT service_id=132 ]
+12-30 08:02:51.433  1402  1415 I FontLog : Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:02:51.434  1402  1415 I FontLog : Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.440  1402  1415 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.440  1402  1415 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:02:51.657  1402  3044 I FontLog : Pulling font file for id = 3, cache size = 3 [CONTEXT service_id=132 ]
+12-30 08:02:51.671  1402  3044 I FontLog : Received query Google Sans:700, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:02:51.671  1402  3044 I FontLog : Query [Google Sans:700] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:02:51.672  1402  3044 I FontLog : Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=Fail fast, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:02:52.459   512   545 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-30 08:02:52.459   512   545 V SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-30 08:02:53.472  1402  2276 I FontLog : Updating from directory version 0 to 25 from disk [CONTEXT service_id=132 ]
+12-30 08:02:53.567  1402  3281 I FontLog : Using directory in FlatBuffer format [CONTEXT service_id=132 ]
+12-30 08:02:57.499   512  3875 D SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle
+12-30 08:02:57.499   512  3875 V SystemServerTimingAsync: ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.graphics.fonts.FontManagerService$Lifecycle took to complete: 0ms
+12-30 08:02:57.699  1402  3033 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:02:57.706  1402  3033 I FontLog : Pulling font file for id = 4, cache size = 4 [CONTEXT service_id=132 ]
+12-30 08:02:57.739  1402  3049 I FontLog : Pulling font file for id = 4, cache size = 4 [CONTEXT service_id=132 ]
+12-30 08:02:57.783  1594  1949 D StrictMode: 	at android.graphics.fonts.Font$Builder.<init>(Font.java:167)
+12-30 08:02:57.783  1594  1949 D StrictMode: 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-30 08:02:57.783  1594  1949 D StrictMode: 	at android.graphics.fonts.Font$Builder.<init>(Font.java:168)
+12-30 08:02:57.783  1594  1949 D StrictMode: 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-30 08:02:57.783  1594  1949 D StrictMode: 	at android.graphics.fonts.Font$Builder.<init>(Font.java:168)
+12-30 08:02:57.783  1594  1949 D StrictMode: 	at android.graphics.fonts.Font$Builder.<init>(Font.java:153)
+12-30 08:03:00.621  1402  4148 I FontLog : Package com.zakkerni.app has no metadata [CONTEXT service_id=132 ]
+12-30 08:03:03.902  1042  3973 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningFontSizeController
+12-30 08:03:05.492  1402  2326 I FontLog : Received query Noto Color Emoji Compat, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-30 08:03:05.493  1402  2326 I FontLog : Query [Noto Color Emoji Compat] resolved to {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-30 08:03:05.497  1402  2326 I FontLog : Fetch {Noto Color Emoji Compat, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-30 08:03:05.510  1402  2326 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-30 08:03:05.527  1402  2326 I FontLog : Pulling font file for id = 5, cache size = 5 [CONTEXT service_id=132 ]
+12-30 08:03:25.604  1042  1065 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningFontSizeController
+12-30 08:03:26.814  1042  1384 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.accessibility.CaptioningFontSizeController
