@@ -26,6 +26,7 @@ final class ZikrReminder {
 
     static void save(Context c, String json) {
         AdhanScheduler.prefs(c).edit().putString(KEY, json).apply();
+        try { AdhanScheduler.prefs(c).edit().putString("rem_tone", new JSONObject(json).optString("tone", "")).apply(); } catch (Exception ignored) { }
         try {   // read in the app: its notification has nothing left to say
             JSONArray d = new JSONObject(json).optJSONArray("done");
             String up = AdhanScheduler.prefs(c).getString("azkar_shown", "");
@@ -74,7 +75,7 @@ final class ZikrReminder {
             AdhanScheduler.prefs(c).edit().remove("azkar_later").remove("azkar_later_k").apply();
         if (k != null && !k.isEmpty()) {
             AdhanLog.add(c, "وصل تذكير " + (isZikr(k) ? "أذكار " + word(k) : title(k)) + (late > 60_000 ? " متأخرًا " + (late / 60_000) + " دقيقة" : " في موعده"));
-            if (late < ("suhoor".equals(k) ? 15 : "third".equals(k) ? 60 : "kahf".equals(k) ? 240 : "zakat".equals(k) ? 720 : 90) * 60_000L) show(c, k);   // still worth saying an hour late, unlike an adhan
+            if (late < ("suhoor".equals(k) ? 15 : "third".equals(k) ? 60 : "kahf".equals(k) ? 240 : "zakat".equals(k) ? 720 : 90) * 60_000L) { show(c, k); arm(c); sound(c); return; }   // still worth saying an hour late, unlike an adhan
         }
         arm(c);
     }
@@ -100,11 +101,24 @@ final class ZikrReminder {
 
     private static String word(String k) { return "morning".equals(k) ? "الصباح" : "evening".equals(k) ? "المساء" : "النوم"; }
 
+    /** "" is the phone's own sound, by the channel; otherwise the channel is silent and the chosen tone is played here (not on the main thread). */
+    private static String tone(Context c) {
+        String t = AdhanScheduler.prefs(c).getString("rem_tone", "");
+        return t.startsWith("file:") && !new java.io.File(Uri.parse(t).getPath()).exists() ? "" : t;
+    }
+    static void sound(Context c) {
+        String t = tone(c);
+        if (!t.isEmpty() && !t.equals("none")) AdhanScheduler.playShort(c, t, 8000);
+    }
+
     static void show(Context c, String k) {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
-        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL, L.t("تذكير الأذكار"), NotificationManager.IMPORTANCE_HIGH);
+        final boolean own = !tone(c).isEmpty();
+        final String channel = own ? CHANNEL + "_q" : CHANNEL;
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(channel) == null) {
+            NotificationChannel ch = new NotificationChannel(channel, L.t(own ? "تذكير الأذكار بنغمتك" : "تذكير الأذكار"), NotificationManager.IMPORTANCE_HIGH);
+            if (own) ch.setSound(null, null);
             ch.setDescription(L.t("أذكار الصباح والمساء والنوم في وقتها"));
             ch.enableVibration(true);
             nm.createNotificationChannel(ch);
@@ -115,8 +129,8 @@ final class ZikrReminder {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent later = PendingIntent.getBroadcast(c, 70 + n, new Intent(c, AdhanReceiver.class).setAction(ACTION_LATER).setData(Uri.parse("zakkerni://later/" + k)).putExtra("k", k),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL)
-                : new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(Notification.DEFAULT_ALL);
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, channel)
+                : new Notification.Builder(c).setPriority(Notification.PRIORITY_HIGH).setDefaults(own ? Notification.DEFAULT_VIBRATE : Notification.DEFAULT_ALL);
         b.setSmallIcon(R.drawable.ic_stat_zal).setColor(Color.parseColor("#7137A8"))
                 .setContentTitle(L.t(title(k)))
                 .setContentText(L.t(text(k)))

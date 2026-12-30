@@ -81,7 +81,7 @@ public class PhotoPickActivity extends Activity {
     }
 
     /** Respect the camera's EXIF orientation. */
-    private static Bitmap rotate(android.content.Context c, Uri u, Bitmap bm) {
+    static Bitmap rotate(android.content.Context c, Uri u, Bitmap bm) {
         try (InputStream in = c.getContentResolver().openInputStream(u)) {
             android.media.ExifInterface ex = new android.media.ExifInterface(in);
             int o = ex.getAttributeInt(android.media.ExifInterface.TAG_ORIENTATION, 1);
