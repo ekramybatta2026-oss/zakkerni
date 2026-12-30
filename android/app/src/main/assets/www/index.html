@@ -1228,8 +1228,10 @@ body.home1 #v-home.active{justify-content:space-between}body.home1 #v-home>.tool
 #v-weather .wx-hero{background:linear-gradient(160deg,#fff,#F3EDFA)}[data-theme="dark"] #v-weather .wx-hero{background:linear-gradient(160deg,#4A3A66,#33284A)}
 @media(max-width:380px){.wx3{gap:3px 9px!important;flex-wrap:wrap}.wx3 span{font-size:11.5px!important}}
 @media(max-width:402px){#v-home .now .nb small{display:none}}html.en #v-home .now .nb small{display:none}
+/* equal gaps all the way: from the top bar to the bar below */
+body.home1 #v-home.active{padding-bottom:0}body.home1 #v-home::before,body.home1 #v-home::after{content:"";flex:none;height:0}body.home1 #v-home::before{margin-bottom:-10px!important}body.home1 #v-home::after{margin-bottom:2px!important}body.home1 #v-home.tight::before{margin-bottom:-10px!important}body.home1 #v-home.tight::after{margin-bottom:4px!important}
 /* the main card takes most of the height a tall phone has to spare, instead of wide gaps under it */
-@media(max-width:599px){body.home1 #v-home:not(.tight) .h2{--g:clamp(0px,calc((100dvh - 730px)*.62),110px);padding-top:calc(12px + var(--g)*.17);padding-bottom:calc(14px + var(--g)*.15)}
+@media(max-width:599px){body.home1 #v-home:not(.tight) .h2{--g:clamp(0px,calc((100dvh - 752px)*.6),110px);padding-top:calc(12px + var(--g)*.17);padding-bottom:calc(14px + var(--g)*.15)}
 body.home1 #v-home:not(.tight) .h2d{font-size:calc(14px + var(--g)*.018)}body.home1 #v-home:not(.tight) .h2l{font-size:calc(35px + var(--g)*.045);margin:calc(3px + var(--g)*.1) 0 calc(10px + var(--g)*.14)}
 body.home1 #v-home:not(.tight) .h2p>span{padding:calc(6px + var(--g)*.09) 0 calc(8px + var(--g)*.09)}body.home1 #v-home:not(.tight) .h2p small{font-size:calc(12.5px + var(--g)*.02)}body.home1 #v-home:not(.tight) .h2p b{font-size:calc(14.5px + var(--g)*.026)}}
 /* the logo's bricks on every showcase card, as faint as on the prayer card; rows of lists and the cards one reads from stay plain */
