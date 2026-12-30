@@ -65,6 +65,8 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
     private boolean prepared = false, wantPlay = false, foreground = false;
     private float speed = 1f;
     private long pendingSeek = 0;
+    private boolean held = false;   // stopped by a phone call: goes on after it
+    private int quiet = 0;
     long sleepAt = 0;
     boolean sleepEnd = false;
     String title = "", artist = "";
@@ -380,8 +382,6 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
     /* ---------- a phone call (or anything else that takes the sound for a while) ----------
        The file waits where it was and goes on by itself afterwards. The service stays in the foreground meanwhile, or the phone could stop it
        during a long call and would not let it start again from the background. */
-    private boolean held = false;
-    private int quiet = 0;
 
     private boolean inCall() { return am != null && am.getMode() != AudioManager.MODE_NORMAL; }
 
