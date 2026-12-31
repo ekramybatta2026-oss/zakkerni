@@ -1951,14 +1951,6 @@ function tick(type = 'tap', vib = S.settings.vib, snd = S.settings.sound) {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
     const t = actx.currentTime;
-    if (type === 'note') {   // the beads' tone: one soft wooden note for every tap
-      [[587.3, .16, .34], [1174.7, .05, .16], [2349, .018, .07]].forEach(([f, a, d]) => {
-        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
-        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02);
-      });
-      return;
-    }
     if (type === 'tap') {   // a bead touching the next one: short, low and soft
       if (!tick.b) {
         const sr = actx.sampleRate, n = Math.round(sr * .09), d = (tick.b = actx.createBuffer(1, n, sr)).getChannelData(0), w = 2 * Math.PI;
@@ -3402,7 +3394,7 @@ window.tsbPull = () => {
 };
 /* what a tap on the beads does: 1 vibrates, 2 vibrates and plays a tone; until he chooses, the settings decide */
 const tbMode = () => S.tsbM || 0, tbShown = () => tbMode() || (S.settings.sound ? 2 : S.settings.vib ? 1 : 0);
-function tbTick(full) { const m = tbMode(); if (!m) return tick(full ? 'done' : 'tap'); tick(full ? 'done' : 'note', true, m === 2); }
+function tbTick(full) { const m = tbMode(); if (!m) return tick(full ? 'done' : 'tap'); tick(full ? 'done' : 'tap', true, m === 2); }   // the same bead sound as before the choice
 function tsb() {
   const T = S.tsb = { k: 0, to: 33, n: 0, r: 0, day: 0, d: '', ...(S.tsb || {}) };
   if (T.d !== todayKey()) { T.d = todayKey(); T.day = 0; T.r = 0; T.n = 0; }
