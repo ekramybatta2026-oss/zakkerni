@@ -1279,7 +1279,7 @@ body.kb .zkh{padding:7px 14px;border-radius:18px}body.kb .zkh :is(div,em){displa
 /* the beads, round: a smaller circle with the count at its foot, two number circles, four small ones */
 .sec-head.tbh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.tbh h2{margin:0;text-align:center}
 .tba{justify-self:start;width:66px;height:66px;padding:0;border-radius:50%;flex-direction:column;justify-content:center;gap:1px;font-size:12.5px;line-height:1.35}.tba svg.i{width:24px;height:24px}
-.tbc{width:min(64vw,34dvh,300px);justify-content:flex-start;padding:9% 0 6%;box-sizing:border-box}.tbc::before{inset:-13px}
+.tbc{width:min(64vw,34dvh,300px);justify-content:flex-start;padding:9% 0 6%;box-sizing:border-box}.tbc::before{inset:-13px}.tbw .tbc{margin:12px 0}
 .tbc .tbt{margin:auto 0;font-size:24px}.tbc b{margin-top:8px}.tbo .zt{overflow-wrap:anywhere}.tbc .tbt.long{font-size:18px}.tbc b,.tbc.fit b{font-size:calc(54px*var(--nk,1));line-height:1.05}.tbc small{font-size:15px;line-height:1.4}
 .tbs{display:flex;justify-content:center;gap:44px}.tbs span{background:none;box-shadow:none;padding:0;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:92px}
 .tbs b{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;background:var(--pcard),var(--surface);box-shadow:var(--card-sh)}
@@ -1287,7 +1287,7 @@ body.kb .zkh{padding:7px 14px;border-radius:18px}body.kb .zkh :is(div,em){displa
 .tbo{max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;margin-top:6px}.tbo .on .zt{color:var(--purple)}.tbo .on{background:var(--surface-2);border-radius:14px}.tbo div{padding:0 10px}[data-theme="dark"] .tbo .on .zt{color:#E3C9FA}
 .tbn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:12px 0 4px;border-radius:999px;background:var(--purple);color:#fff;font-size:16px;font-weight:700}.tbn svg.i{width:20px;height:20px}
 @media(max-height:760px){.tbs b{width:66px;height:66px;font-size:22px}.tbs span{gap:2px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:50px;height:50px;font-size:15px}.tbg.tbo4 [data-to="0"]{font-size:12px}.tba{width:56px;height:56px;font-size:11px}.tba svg.i{width:20px;height:20px}.tbc b,.tbc.fit b{font-size:calc(42px*var(--nk,1))}.tbc .tbt{font-size:20px}.tbc .tbt.long{font-size:15.5px}.tbc small{font-size:13px}}
-@media(max-height:680px){.tbo{max-height:42dvh}.tbc{width:min(60vw,30dvh)}.tbc::before{inset:-10px}.tbc b{margin-top:3px}.tbs b{width:56px;height:56px;font-size:20px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:46px;height:46px}.tba{width:52px;height:52px}}
+@media(max-height:680px){.tbo{max-height:42dvh}.tbc{width:min(60vw,30dvh)}.tbc::before{inset:-10px}.tbw .tbc{margin:9px 0}.tbc b{margin-top:3px}.tbs b{width:56px;height:56px;font-size:20px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:46px;height:46px}.tba{width:52px;height:52px}}
 #hCd{margin-right:.3em}html.en #hCd{margin-right:0;margin-left:.12em}
 @media(max-height:837px){.now{padding:12px 14px}#v-home .q-home.qpg{padding:11px 14px}}
 #v-home.noq .dz{display:none}body:not(.home1) #v-home.active{display:flex;flex-direction:column;gap:12px}body:not(.home1) #v-home.active>*{flex:none;margin:0}#v-home.tight .qpg .ti svg.i{width:24px;height:24px}
@@ -3415,9 +3415,9 @@ function renderTasbih() {
   const v = $('#v-tasbih');
   v.innerHTML = `<div class="sec-head tbh" style="position:static"><button id="tbA" class="tba">${ico('beads')}<span>الأذكار</span></button><h2>المسبحة</h2></div>
     <div class="tbw">
-    <button class="tbc" id="tbC" aria-label="سبّح"><span class="tbt zt" id="tbT" data-ar></span><b id="tbN"></b><small id="tbO"></small></button>
     <div class="tbs"><span><b id="tbR"></b><small>دورات</small></span><span><b id="tbD"></b><small>مجموع اليوم</small></span></div>
     <div class="tbg tbo4">${[33, 100, 0].map(n => `<button data-to="${n}">${n ? nd(n) : 'بلا حد'}</button>`).join('')}<button id="tbX" aria-label="ابدأ العدّ من جديد">${ico('reset')}</button></div>
+    <button class="tbc" id="tbC" aria-label="سبّح"><span class="tbt zt" id="tbT" data-ar></span><b id="tbN"></b><small id="tbO"></small></button>
     <div class="tbg tbm">${[[1, 'vib', T2('اهتزاز فقط', 'Vibrate only')], [2, 'music', T2('اهتزاز مع نغمة', 'Vibrate + tone')]].map(([m, i, t]) => `<button data-m="${m}">${ico(i)}<span>${t}</span></button>`).join('')}</div></div>`;
   const paint = () => {
     const T = tsb(); const z = tbList()[T.k]; $('#tbT').textContent = z; $('#tbT').classList.toggle('long', z.length > 24); $('#tbN').textContent = ar(T.n); $('#tbO').textContent = T.to ? `من ${ar(T.to)}` : 'اضغط للعدّ'; $('#tbR').textContent = ar(T.r); $('#tbD').textContent = ar(T.day); fitTb();
