@@ -54,51 +54,46 @@ public class AdhanActivity extends Activity {
         applyBackground(root, theme);
 
         int or = Color.parseColor(light ? "#4A1C78" : "#F28A32"), orL = Color.parseColor(light ? "#4A1C78" : "#FFB066");
-        int frameCol = Color.parseColor(light ? "#B34A1C78" : "#B3F28A32"), frameFill = Color.parseColor(light ? "#1F4A1C78" : "#1FF28A32");
-        ImageView word = new ImageView(this);
-        word.setImageResource(light ? R.drawable.adhan_word_purple : R.drawable.adhan_word);
-        word.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        root.addView(word, new LinearLayout.LayoutParams(dp(200), dp(126)));
-
+        int[] tone = tone(theme);   // {the panel under the text, its glow}: the colour of the background itself
         TextView small = text("حان الآن موعد أذان", 19, false, orL);
-        small.setPadding(0, dp(Math.round(24 * Math.min(1f, getResources().getConfiguration().screenHeightDp / 760f))), 0, dp(6));
+        small.setPadding(0, 0, 0, dp(6));
         root.addView(small);
         String name = AdhanService.curName.isEmpty() || preview ? (preview ? "المغرب" : "الصلاة") : AdhanService.curName;
         root.addView(text(name, 52, true, or));
 
         String tm = preview ? WidgetRenderer.fmtTime(this, System.currentTimeMillis(), 1) : AdhanService.curTime;
-        // the time, the city and the weather share one circle with a glow that fades out around it
-        int hDp = Math.round(getResources().getDisplayMetrics().heightPixels / getResources().getDisplayMetrics().density);
-        float k = Math.max(.7f, Math.min(1f, hDp / 760f));
-        int glow = dp(Math.round(42 * k)), box = dp(Math.round(200 * k)) + glow * 2;
-        LinearLayout disc = new LinearLayout(this);
-        disc.setOrientation(LinearLayout.VERTICAL);
-        disc.setGravity(Gravity.CENTER);
-        disc.setBackground(new Disc(glow, light ? 0x4A1C78 : 0xF28A32, light));
+        // one circle: the clock large in the middle, the city above it, the weather below
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float k = Math.max(.7f, Math.min(1f, dm.heightPixels / dm.density / 760f));
+        int size = Math.min(dp(Math.round(256 * k)), dm.widthPixels - dp(84)), glow = dp(Math.round(42 * k)), box = size + glow * 2;
+        android.widget.FrameLayout disc = new android.widget.FrameLayout(this);
+        disc.setBackground(new Disc(glow, tone[0], tone[1]));
         TextView time = text(tm, 38, true, orL);
-        time.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 38 * k);
         time.setMaxLines(1);
-        disc.addView(time);
+        android.text.SpannableString ts = new android.text.SpannableString(time.getText());
+        int e = ts.length(); while (e > 0 && !Character.isDigit(ts.charAt(e - 1))) e--;
+        if (e > 0 && e < ts.length()) ts.setSpan(new android.text.style.RelativeSizeSpan(.46f), e, ts.length(), 0);   // am or pm stays small beside the digits
+        time.setText(ts);
+        time.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * .34f);
+        float w0 = android.text.Layout.getDesiredWidth(ts, time.getPaint()), room = size * .84f;
+        if (w0 > room) time.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * .34f * room / w0);
+        disc.addView(time, mid(0));
         String city = AdhanScheduler.prefs(this).getString(AdhanScheduler.KEY_CITY, "");
         if (!city.isEmpty()) {
             TextView c = text(city, 18, true, orL);
-            c.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18 * k);
+            c.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * .092f);
             c.setMaxLines(1);
             c.setEllipsize(android.text.TextUtils.TruncateAt.END);
-            c.setMaxWidth(dp(Math.round(160 * k)));
+            c.setMaxWidth(Math.round(size * .62f));
             c.setGravity(Gravity.CENTER_VERTICAL);
             android.graphics.drawable.Drawable pin = getDrawable(R.drawable.ic_pin_m);
             if (pin != null) { pin = pin.mutate(); pin.setTint(orL); c.setCompoundDrawablesRelativeWithIntrinsicBounds(pin, null, null, null); c.setCompoundDrawablePadding(dp(4)); }
-            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            cl.topMargin = dp(Math.round(10 * k));
-            disc.addView(c, cl);
+            disc.addView(c, mid(-Math.round(size * .29f)));
             String wx = Weather.text(this);
             if (!wx.isEmpty()) {
                 TextView w = text(wx, 21, true, orL);
-                w.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 21 * k);
-                LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                wl.topMargin = dp(Math.round(8 * k));
-                disc.addView(w, wl);
+                w.setTextSize(TypedValue.COMPLEX_UNIT_PX, size * .105f);
+                disc.addView(w, mid(Math.round(size * .29f)));
             }
         }
         root.addView(disc, new LinearLayout.LayoutParams(box, box));
@@ -109,14 +104,14 @@ public class AdhanActivity extends Activity {
         stop.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         stop.setTypeface(font(true));
         stop.setTextColor(orL);
-        stop.setBackground(frame(dp(30), frameFill, 0));   // same soft panel as the time, no border
+        stop.setBackground(frame(dp(30), tone[0], 0));   // same panel as the time, no border
         stop.setStateListAnimator(null);
         // while the adhan plays the button beats, and a copy of its shape spreads and fades behind it
         android.widget.FrameLayout stopBox = new android.widget.FrameLayout(this);
         stopBox.setClipChildren(false);
         root.setClipChildren(false);
         android.view.View ring = new android.view.View(this);
-        ring.setBackground(frame(dp(30), Color.parseColor(light ? "#FFF1DC" : "#F28A32"), 0));
+        ring.setBackground(frame(dp(30), 0xFF000000 | tone[1], 0));
         ring.setAlpha(0f);
         stopBox.addView(ring, new android.widget.FrameLayout.LayoutParams(dp(240), dp(60), Gravity.CENTER));
         stopBox.addView(stop, new android.widget.FrameLayout.LayoutParams(dp(240), dp(60), Gravity.CENTER));
@@ -154,11 +149,38 @@ public class AdhanActivity extends Activity {
         return set;
     }
 
-    /** A soft filled circle with a glow that fades to nothing at the edge of the view. */
+    /** Centred in the circle, moved down (or up) by dy. */
+    private static android.widget.FrameLayout.LayoutParams mid(int dy) {
+        android.widget.FrameLayout.LayoutParams l = new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
+        if (dy > 0) l.topMargin = dy * 2; else l.bottomMargin = -dy * 2;
+        return l;
+    }
+
+    /** {panel, glow} that belong to the background: a deeper shade of it, and a lighter one around the edge. */
+    private int[] tone(String theme) {
+        switch (theme) {
+            case "orange": return new int[]{0x66FFE2BA, 0xFFE9CC};
+            case "purple": return new int[]{0xFF3A1660, 0xB88BEA};
+            case "green": return new int[]{0xFF0C2C22, 0x63C09B};
+            case "custom":
+                try {   // the average colour of his own picture
+                    android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options(); o.inSampleSize = 8;
+                    android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(new java.io.File(getFilesDir(), "adhan_bg.jpg").getAbsolutePath(), o);
+                    long r = 0, g = 0, l = 0, n = 0;
+                    for (int y = 0; y < b.getHeight(); y += 4) for (int x = 0; x < b.getWidth(); x += 4) { int c = b.getPixel(x, y); r += Color.red(c); g += Color.green(c); l += Color.blue(c); n++; }
+                    float[] h = new float[3]; Color.RGBToHSV((int) (r / n), (int) (g / n), (int) (l / n), h);
+                    float s = h[1] < .06f ? h[1] : Math.max(.35f, Math.min(.7f, h[1] * 1.4f));
+                    return new int[]{Color.HSVToColor(new float[]{h[0], s, .24f}), Color.HSVToColor(new float[]{h[0], s * .7f, .85f}) & 0xFFFFFF};
+                } catch (Exception e) { return new int[]{0xFF241C30, 0x9C86BD}; }
+            default: return new int[]{0xFF32274A, 0x9A7FCB};
+        }
+    }
+
+    /** A filled circle with a glow that fades to nothing at the edge of the view. */
     static class Disc extends android.graphics.drawable.Drawable {
-        private final int glow, rgb; private final boolean light;
+        private final int glow, fill, rgb;
         private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        Disc(int glow, int rgb, boolean light) { this.glow = glow; this.rgb = rgb; this.light = light; }
+        Disc(int glow, int fill, int rgb) { this.glow = glow; this.fill = fill; this.rgb = rgb; }
         private int a(int alpha) { return (alpha << 24) | rgb; }
         @Override public void draw(android.graphics.Canvas c) {
             android.graphics.Rect b = getBounds();
@@ -167,9 +189,8 @@ public class AdhanActivity extends Activity {
                     new float[]{0f, q - .004f, q, q + d * .35f, q + d * .7f, 1f}, android.graphics.Shader.TileMode.CLAMP));
             c.drawCircle(cx, cy, out, p);
             p.setShader(null);
-            p.setColor(light ? 0x59FFE2BA : 0xFF2B1F33);   // the panel under the text
+            p.setColor(fill);   // the panel under the text
             c.drawCircle(cx, cy, in, p);
-            if (!light) { p.setColor(a(34)); c.drawCircle(cx, cy, in, p); }
         }
         @Override public void setAlpha(int x) { }
         @Override public void setColorFilter(android.graphics.ColorFilter f) { }

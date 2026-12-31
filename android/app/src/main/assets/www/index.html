@@ -1279,15 +1279,16 @@ body.kb .zkh{padding:7px 14px;border-radius:18px}body.kb .zkh :is(div,em){displa
 /* the beads, round: a smaller circle with the count at its foot, two number circles, four small ones */
 .sec-head.tbh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.tbh h2{margin:0;text-align:center}
 .tba{justify-self:start;width:66px;height:66px;padding:0;border-radius:50%;flex-direction:column;justify-content:center;gap:1px;font-size:12.5px;line-height:1.35}.tba svg.i{width:24px;height:24px}
-.tbc{width:min(64vw,34dvh,300px);justify-content:flex-start;padding:9% 0 6%;box-sizing:border-box}.tbc::before{inset:-13px}
+.tbc{width:min(64vw,34dvh,300px);justify-content:flex-start;padding:9% 0 6%;box-sizing:border-box}.tbc::before{inset:-13px}.tbw .tbc{margin:12px 0}
 .tbc .tbt{margin:auto 0;font-size:24px}.tbc b{margin-top:8px}.tbo .zt{overflow-wrap:anywhere}.tbc .tbt.long{font-size:18px}.tbc b,.tbc.fit b{font-size:calc(54px*var(--nk,1));line-height:1.05}.tbc small{font-size:15px;line-height:1.4}
 .tbs{display:flex;justify-content:center;gap:44px}.tbs span{background:none;box-shadow:none;padding:0;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:92px}
 .tbs b{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;background:var(--pcard),var(--surface);box-shadow:var(--card-sh)}
 .tbo4{justify-content:center;gap:16px}.tbg.tbo4 button,.tbg.tbo4 #tbX{flex:none;width:60px;height:60px;padding:0;border-radius:50%;font-size:17px;line-height:1.2}.tbg.tbo4 [data-to="0"]{font-size:14px}
 .tbo{max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;margin-top:6px}.tbo .on .zt{color:var(--purple)}.tbo .on{background:var(--surface-2);border-radius:14px}.tbo div{padding:0 10px}[data-theme="dark"] .tbo .on .zt{color:#E3C9FA}
-.tbn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:12px 0 4px;border-radius:999px;background:var(--purple);color:#fff;font-size:16px;font-weight:700}.tbn svg.i{width:20px;height:20px}
+.tbn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:12px 0 4px;border-radius:999px;background:var(--purple);color:#fff;font-size:16px;font-weight:700}.tbn svg.i{width:20px;height:20px}.tbo .tbf{margin:0;padding:8px 2px}.tbo .tbf .q-in{flex:1;min-width:0}.tbo .pfav svg.i{width:18px;height:18px}
+.tbr{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:9px;font-size:14px;font-weight:700;color:var(--soft)}.tbr svg.i{width:16px;height:16px}
 @media(max-height:760px){.tbs b{width:66px;height:66px;font-size:22px}.tbs span{gap:2px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:50px;height:50px;font-size:15px}.tbg.tbo4 [data-to="0"]{font-size:12px}.tba{width:56px;height:56px;font-size:11px}.tba svg.i{width:20px;height:20px}.tbc b,.tbc.fit b{font-size:calc(42px*var(--nk,1))}.tbc .tbt{font-size:20px}.tbc .tbt.long{font-size:15.5px}.tbc small{font-size:13px}}
-@media(max-height:680px){.tbo{max-height:42dvh}.tbc{width:min(60vw,30dvh)}.tbc::before{inset:-10px}.tbc b{margin-top:3px}.tbs b{width:56px;height:56px;font-size:20px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:46px;height:46px}.tba{width:52px;height:52px}}
+@media(max-height:680px){.tbo{max-height:42dvh}.tbc{width:min(60vw,30dvh)}.tbc::before{inset:-10px}.tbw .tbc{margin:9px 0}.tbc b{margin-top:3px}.tbs b{width:56px;height:56px;font-size:20px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:46px;height:46px}.tba{width:52px;height:52px}}
 #hCd{margin-right:.3em}html.en #hCd{margin-right:0;margin-left:.12em}
 @media(max-height:837px){.now{padding:12px 14px}#v-home .q-home.qpg{padding:11px 14px}}
 #v-home.noq .dz{display:none}body:not(.home1) #v-home.active{display:flex;flex-direction:column;gap:12px}body:not(.home1) #v-home.active>*{flex:none;margin:0}#v-home.tight .qpg .ti svg.i{width:24px;height:24px}
@@ -2926,7 +2927,7 @@ function renderSection(key) {
   if (firstIdx > 0) setTimeout(() => toast('نكمل من حيث توقفت'), 400);
 }
 /* ---------- Backup: one file the user keeps where he likes; refreshed once a day after the first save ---------- */
-const BK_KEYS = ['tsb', 'tsbx', 'zak', 'qda', 'events', 'date', 'counts', 'celebrated', 'favs', 'settings', 'prayer', 'rem', 'ramAdj', 'ramAdjY', 'ramSuhoor', 'pfavs', 'khatma', 'khatmaN', 'qpage', 'kRet', 'kahf', 'qmarks', 'qdark', 'qkeepon', 'qspeed', 'qtafsir', 'qtajweed', 'qtheme', 'wclocks', 'afterKey', 'swipeHint', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'];
+const BK_KEYS = ['tsb', 'tsbx', 'tsbl', 'zak', 'qda', 'events', 'date', 'counts', 'celebrated', 'favs', 'settings', 'prayer', 'rem', 'ramAdj', 'ramAdjY', 'ramSuhoor', 'pfavs', 'khatma', 'khatmaN', 'qpage', 'kRet', 'kahf', 'qmarks', 'qdark', 'qkeepon', 'qspeed', 'qtafsir', 'qtajweed', 'qtheme', 'wclocks', 'afterKey', 'swipeHint', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'];
 const bkLib = () => { try { return AndroidBridge.hasAudioPermission() ? JSON.parse(AndroidBridge.getLibrary() || '[]') : []; } catch (e) { return []; } };
 function bkMake() {
   const s = {}; BK_KEYS.forEach(k => { if (S[k] !== undefined) s[k] = S[k]; });
@@ -2939,7 +2940,7 @@ function bkMake() {
 const bkClean = (x, n = 0) => typeof x === 'string' ? x.replace(/[<>"`]/g, '').slice(0, 2000) : Array.isArray(x) ? (n > 6 ? [] : x.slice(0, 5000).map(y => bkClean(y, n + 1)))
   : x && typeof x === 'object' ? (n > 6 ? {} : Object.fromEntries(Object.entries(x).filter(([k]) => /^[\w:.\/+-]{1,60}$/.test(k) && k !== '__proto__').map(([k, y]) => [k, bkClean(y, n + 1)]))) : typeof x === 'number' && !isFinite(x) ? 0 : x;
 const bkKind = (x) => x === null ? 'null' : Array.isArray(x) ? 'array' : typeof x;
-const BK_KIND = { tsb: 'object', tsbx: 'array', zak: 'object', qda: 'object', kRet: 'number', kahf: 'object', ramAdj: 'number', ramAdjY: 'number', ramSuhoor: 'number', counts: 'object', celebrated: 'object', favs: 'array', settings: 'object', prayer: 'object', rem: 'object', pfavs: 'array', khatma: 'object', qmarks: 'array', wclocks: 'array', date: 'string' };
+const BK_KIND = { tsb: 'object', tsbx: 'array', tsbl: 'array', zak: 'object', qda: 'object', kRet: 'number', kahf: 'object', ramAdj: 'number', ramAdjY: 'number', ramSuhoor: 'number', counts: 'object', celebrated: 'object', favs: 'array', settings: 'object', prayer: 'object', rem: 'object', pfavs: 'array', khatma: 'object', qmarks: 'array', wclocks: 'array', date: 'string' };
 function bkRestore(o) {
   const s = bkClean(o.s), d = defaults(), sub = (a, b) => { Object.keys(b).forEach(k => { if (k in a && a[k] !== null && b[k] !== null && bkKind(a[k]) !== bkKind(b[k])) delete b[k]; }); };
   BK_KEYS.forEach(k => { if (s[k] === undefined) return; if (BK_KIND[k] && bkKind(s[k]) !== BK_KIND[k] && !(k === 'khatma' && s[k] === null)) delete s[k]; });
@@ -3353,7 +3354,9 @@ function wirdLine() {
 }
 /* ---------- The beads ---------- */
 const TSB = ['سُبْحَانَ اللَّهِ', 'الْحَمْدُ لِلَّهِ', 'اللَّهُ أَكْبَرُ', 'لَا إِلَهَ إِلَّا اللَّهُ', 'أَسْتَغْفِرُ اللَّهَ', 'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ', 'سُبْحَانَ اللَّهِ الْعَظِيمِ', 'لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ', 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ'];
-const tbList = () => [...TSB, ...(S.tsbx || [])];
+const tbOwn = () => Array.isArray(S.tsbl) ? S.tsbl.filter(t => t && typeof t === 'string') : [];   // the list once he has changed it
+const tbList = () => tbOwn().length ? tbOwn() : [...TSB, ...(S.tsbx || [])];
+const tbEdit = (f) => { const L = tbList().slice(); f(L); S.tsbl = L; };
 /* the widget keeps the same count (SmartTasbih.java): written on every change, read back when the app opens */
 let tsbWas = '', tsbIn = false;
 function tsbPush() {
@@ -3415,9 +3418,9 @@ function renderTasbih() {
   const v = $('#v-tasbih');
   v.innerHTML = `<div class="sec-head tbh" style="position:static"><button id="tbA" class="tba">${ico('beads')}<span>الأذكار</span></button><h2>المسبحة</h2></div>
     <div class="tbw">
-    <button class="tbc" id="tbC" aria-label="سبّح"><span class="tbt zt" id="tbT" data-ar></span><b id="tbN"></b><small id="tbO"></small></button>
     <div class="tbs"><span><b id="tbR"></b><small>دورات</small></span><span><b id="tbD"></b><small>مجموع اليوم</small></span></div>
     <div class="tbg tbo4">${[33, 100, 0].map(n => `<button data-to="${n}">${n ? nd(n) : 'بلا حد'}</button>`).join('')}<button id="tbX" aria-label="ابدأ العدّ من جديد">${ico('reset')}</button></div>
+    <button class="tbc" id="tbC" aria-label="سبّح"><span class="tbt zt" id="tbT" data-ar></span><b id="tbN"></b><small id="tbO"></small></button>
     <div class="tbg tbm">${[[1, 'vib', T2('اهتزاز فقط', 'Vibrate only')], [2, 'music', T2('اهتزاز مع نغمة', 'Vibrate + tone')]].map(([m, i, t]) => `<button data-m="${m}">${ico(i)}<span>${t}</span></button>`).join('')}</div></div>`;
   const paint = () => {
     const T = tsb(); const z = tbList()[T.k]; $('#tbT').textContent = z; $('#tbT').classList.toggle('long', z.length > 24); $('#tbN').textContent = ar(T.n); $('#tbO').textContent = T.to ? `من ${ar(T.to)}` : 'اضغط للعدّ'; $('#tbR').textContent = ar(T.r); $('#tbD').textContent = ar(T.day); fitTb();
@@ -3436,19 +3439,27 @@ function renderTasbih() {
   paint();
 }
 function tbSheet() {
-  const sh = bottomSheet(''), card = sh.firstElementChild, n0 = TSB.length; let adding = false;
+  const sh = bottomSheet(''), card = sh.firstElementChild; let adding = false, ed = -1;
+  const clean = (q) => card.querySelector(q).value.replace(/\s+/g, ' ').trim();
   const paint = () => {
-    const T = tsb();
+    const T = tsb(), L = tbList(), gone = TSB.some(t => !L.includes(t));
     card.innerHTML = `<div class="tr-h"><b>الأذكار</b></div>
-      <div class="tbo">${tbList().map((t, i) => `<div class="${i === T.k ? 'on' : ''}"><button data-u="${i}" class="zt" data-ar>${esc(t)}</button>${i >= n0 ? `<button class="pfav" data-x="${i - n0}" aria-label="حذف">${ico('trash')}</button>` : ''}</div>`).join('')}</div>
-      ${adding ? `<div class="tbf"><input id="tbI" class="q-in" maxlength="120" placeholder="اكتب الذكر" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="tbP">إضافة</button></div>` : `<button class="tbn" id="tbNew">${ico('plus')}<span>ذكر خاص</span></button>`}`;
-    const add = () => { const t = card.querySelector('#tbI').value.replace(/\s+/g, ' ').trim(); if (!t) return; if (tbList().includes(t)) return toast('هذا الذكر موجود في القائمة'); (S.tsbx = S.tsbx || []).push(t); use(tbList().length - 1); };
-    if (adding) { card.querySelector('#tbP').onclick = add; card.querySelector('#tbI').onkeydown = (e) => { if (e.key === 'Enter') add(); }; }
-    else card.querySelector('#tbNew').onclick = () => { adding = true; keep(); card.querySelector('#tbI').focus(); };
+      <div class="tbo">${L.map((t, i) => i === ed ? `<div class="tbf"><input id="tbE" class="q-in" maxlength="120" value="${esc(t)}" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="tbS">حفظ</button></div>`
+        : `<div class="${i === T.k ? 'on' : ''}"><button data-u="${i}" class="zt" data-ar>${esc(t)}</button><button class="pfav" data-e="${i}" aria-label="${T2('تعديل', 'Edit')}">${ico('edit')}</button><button class="pfav" data-x="${i}" aria-label="حذف">${ico('trash')}</button></div>`).join('')}</div>
+      ${adding ? `<div class="tbf"><input id="tbI" class="q-in" maxlength="120" placeholder="اكتب الذكر" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="tbP">إضافة</button></div>` : `<button class="tbn" id="tbNew">${ico('plus')}<span>ذكر خاص</span></button>`}
+      ${gone ? `<button class="tbr" id="tbR0">${ico('reset')}<span>${T2('إرجاع الأذكار الأصلية', 'Bring back the original adhkar')}</span></button>` : ''}`;
+    const on = (q, f) => { const e = card.querySelector(q); if (e) e.onclick = f; }, key = (q, f) => { const e = card.querySelector(q); if (e) e.onkeydown = (v) => { if (v.key === 'Enter') f(); }; };
+    const add = () => { const t = clean('#tbI'); if (!t) return; if (tbList().includes(t)) return toast('هذا الذكر موجود في القائمة'); tbEdit(L => L.push(t)); use(tbList().length - 1); };
+    const put = () => { const t = clean('#tbE'), i = ed; if (!t) return; if (tbList().some((x, n) => x === t && n !== i)) return toast('هذا الذكر موجود في القائمة'); if (t !== tbList()[i]) tbEdit(L => { L[i] = t; }); ed = -1; done(); };   // the count stays: only the words changed
+    on('#tbP', add); key('#tbI', add); on('#tbS', put); key('#tbE', put);
+    on('#tbNew', () => { adding = true; ed = -1; keep(); card.querySelector('#tbI').focus(); });
+    on('#tbR0', () => { const cur = tbList()[tsb().k]; tbEdit(L => { const own = L.filter(t => !TSB.includes(t)); L.splice(0, L.length, ...TSB, ...own); }); tsb().k = Math.max(0, tbList().indexOf(cur)); ed = -1; done(); });
     card.querySelectorAll('[data-u]').forEach(b => b.onclick = () => use(+b.dataset.u));
-    card.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x, T = tsb(); S.tsbx.splice(i, 1); if (T.k === n0 + i) Object.assign(T, { k: 0, n: 0, r: 0 }); else if (T.k > n0 + i) T.k--; save(); tsbPush(); renderTasbih(); keep(); });
+    card.querySelectorAll('[data-e]').forEach(b => b.onclick = () => { ed = +b.dataset.e; adding = false; keep(); const e = card.querySelector('#tbE'); e.focus(); e.setSelectionRange(e.value.length, e.value.length); });
+    card.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x, T = tsb(); if (tbList().length < 2) return toast(T2('لا بد من ذكر واحد على الأقل', 'Keep at least one dhikr')); tbEdit(L => L.splice(i, 1)); if (T.k === i) Object.assign(T, { k: 0, n: 0, r: 0 }); else if (T.k > i) T.k--; ed = -1; done(); });
   };
   const keep = () => { const y = card.querySelector('.tbo').scrollTop; paint(); card.querySelector('.tbo').scrollTop = y; };   // the list stays where it was
+  const done = () => { save(); tsbPush(); renderTasbih(); keep(); };
   const use = (k) => { const T = tsb(); if (T.k !== k) Object.assign(T, { k, n: 0, r: 0 }); save(); tsbPush(); sh.classList.remove('show'); document.activeElement && document.activeElement.blur(); renderTasbih(); };
   paint(); const on = card.querySelector('.tbo .on'), box = card.querySelector('.tbo'); if (on) box.scrollTop = on.offsetTop - box.offsetTop - (box.clientHeight - on.offsetHeight) / 2;
 }

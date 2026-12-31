@@ -24,6 +24,13 @@ public class ShotActivity extends Activity {
             hh.post(new Runnable() { public void run() { PlayerService q = PlayerService.inst; android.util.Log.i("SHOT", "mode " + am.getMode() + " playing " + (q != null && q.isPlaying()) + " at " + (q == null ? -1 : q.positionMs())); hh.postDelayed(this, 1000); } });
             return;
         }
+        if (getIntent().hasExtra("abg")) {
+            String[] q = getIntent().getStringExtra("abg").split(","); boolean en = q.length > 2;
+            AdhanScheduler.prefs(this).edit().putString("adhan_bg", q[0]).putString("lang", en ? "en" : "ar").putString("dig", en ? "en" : q[1]).putString(AdhanScheduler.KEY_CITY, en ? "Khamis Mushait, Asir Province" : "الرياض").commit();
+            getSharedPreferences(Weather.PREFS, 0).edit().putLong("ts", System.currentTimeMillis()).putFloat("temp", 16).putInt("code", 3).putBoolean("day", true).commit();
+            if (q[0].equals("custom")) { android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(640, 1280, android.graphics.Bitmap.Config.ARGB_8888); new android.graphics.Canvas(bm).drawColor(0xFF4A90B8); try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(getFilesDir(), "adhan_bg.jpg"))) { bm.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, o); } }
+            startActivity(new android.content.Intent(this, AdhanActivity.class).putExtra("preview", true)); finish(); return;
+        }
         if (getIntent().hasExtra("shr")) {
             Bridge br = new Bridge(this); br.shareReset(); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-545.jpg"); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-546.jpg");
             for (String q : new String[]{"orig/Quran-545.jpg", "a.png"}) { android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".files", new java.io.File(getCacheDir(), "share/" + q)); android.util.Log.i("SHOT", u + " " + getContentResolver().getType(u)); }
