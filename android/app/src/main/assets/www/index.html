@@ -172,7 +172,7 @@ body.sec .shbar{flex:none;position:relative;top:0}
 .zcard .ttl{display:inline-block;font-size:12.5px;font-weight:800;color:var(--purple);background:var(--lav);padding:3px 10px;border-radius:999px;margin-bottom:8px}
 [data-theme="dark"] .zcard .ttl{background:#3F3052;color:#D9B8F5}
 .zcard .txt{font-family:'Cairo',sans-serif;font-weight:700;font-size:var(--zfont);line-height:1.95;white-space:pre-line;margin:0}
-.zcard .txt.instr{font-family:'Cairo',sans-serif;font-weight:400;font-size:calc(var(--zfont) * .8)}
+.zcard .txt.instr{font-family:'Cairo',sans-serif;font-weight:400;font-size:max(11px,calc(var(--zfont) * .8))}
 .zcard .note{display:inline-flex;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--purple);background:var(--soft-or);padding:4px 10px;border-radius:10px}
 [data-theme="dark"] .zcard .note{background:rgba(242,138,50,.14);color:var(--orange-l)}
 .zfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 14px;border-top:1px dashed var(--line)}
@@ -1276,6 +1276,18 @@ body.kb .zkh{padding:7px 14px;border-radius:18px}body.kb .zkh :is(div,em){displa
 .tbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tbs span{background:var(--pcard),var(--surface);border-radius:20px;box-shadow:var(--card-sh);text-align:center;padding:8px}.tbs b{display:block;font-size:22px;font-weight:800;color:var(--purple);line-height:1.4}[data-theme="dark"] .tbs b{color:#E3C9FA}.tbs small{font-size:13.5px;font-weight:600;color:var(--soft)}
 .tbg{display:flex;gap:9px;width:100%}.tbg button{flex:1;height:46px;border-radius:16px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;box-shadow:var(--card-sh)}.tbg #tbX{flex:none;width:52px;display:grid;place-items:center;color:var(--purple)}[data-theme="dark"] .tbg #tbX{color:#E3C9FA}.tbg #tbX svg.i{width:22px;height:22px}.tbg .on{color:#fff}.tbm button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;white-space:nowrap}.tbm svg.i{width:19px;height:19px}
 @media(max-height:680px){.tbw{gap:8px!important}.tbc{width:min(66vw,29dvh)}.tbc::before{inset:-11px}.tbc b{font-size:50px}.tbt{font-size:18px;padding:0 12px;line-height:1.5}.tbt.long{font-size:15px}.sec-head.tbh{padding-bottom:4px!important}.tba{padding:6px 13px}.tbs span{padding:4px}.tbk button{padding:5px 13px}.tbg button{height:40px}}
+/* the beads, round: a smaller circle with the count at its foot, two number circles, four small ones */
+.sec-head.tbh{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.tbh h2{margin:0;text-align:center}
+.tba{justify-self:start;width:66px;height:66px;padding:0;border-radius:50%;flex-direction:column;justify-content:center;gap:1px;font-size:12.5px;line-height:1.35}.tba svg.i{width:24px;height:24px}
+.tbc{width:min(64vw,34dvh,300px);justify-content:flex-start;padding:9% 0 6%;box-sizing:border-box}.tbc::before{inset:-13px}
+.tbc .tbt{margin:auto 0;font-size:24px}.tbc b{margin-top:8px}.tbo .zt{overflow-wrap:anywhere}.tbc .tbt.long{font-size:18px}.tbc b,.tbc.fit b{font-size:calc(54px*var(--nk,1));line-height:1.05}.tbc small{font-size:15px;line-height:1.4}
+.tbs{display:flex;justify-content:center;gap:44px}.tbs span{background:none;box-shadow:none;padding:0;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:92px}
+.tbs b{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font-size:27px;line-height:1;background:var(--pcard),var(--surface);box-shadow:var(--card-sh)}
+.tbo4{justify-content:center;gap:16px}.tbg.tbo4 button,.tbg.tbo4 #tbX{flex:none;width:60px;height:60px;padding:0;border-radius:50%;font-size:17px;line-height:1.2}.tbg.tbo4 [data-to="0"]{font-size:14px}
+.tbo{max-height:52dvh;overflow-y:auto;overscroll-behavior:contain;margin-top:6px}.tbo .on .zt{color:var(--purple)}.tbo .on{background:var(--surface-2);border-radius:14px}.tbo div{padding:0 10px}[data-theme="dark"] .tbo .on .zt{color:#E3C9FA}
+.tbn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin:12px 0 4px;border-radius:999px;background:var(--purple);color:#fff;font-size:16px;font-weight:700}.tbn svg.i{width:20px;height:20px}
+@media(max-height:760px){.tbs b{width:66px;height:66px;font-size:22px}.tbs span{gap:2px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:50px;height:50px;font-size:15px}.tbg.tbo4 [data-to="0"]{font-size:12px}.tba{width:56px;height:56px;font-size:11px}.tba svg.i{width:20px;height:20px}.tbc b,.tbc.fit b{font-size:calc(42px*var(--nk,1))}.tbc .tbt{font-size:20px}.tbc .tbt.long{font-size:15.5px}.tbc small{font-size:13px}}
+@media(max-height:680px){.tbo{max-height:42dvh}.tbc{width:min(60vw,30dvh)}.tbc::before{inset:-10px}.tbc b{margin-top:3px}.tbs b{width:56px;height:56px;font-size:20px}.tbg.tbo4 button,.tbg.tbo4 #tbX{width:46px;height:46px}.tba{width:52px;height:52px}}
 #hCd{margin-right:.3em}html.en #hCd{margin-right:0;margin-left:.12em}
 @media(max-height:837px){.now{padding:12px 14px}#v-home .q-home.qpg{padding:11px 14px}}
 #v-home.noq .dz{display:none}body:not(.home1) #v-home.active{display:flex;flex-direction:column;gap:12px}body:not(.home1) #v-home.active>*{flex:none;margin:0}#v-home.tight .qpg .ti svg.i{width:24px;height:24px}
@@ -2032,10 +2044,6 @@ function qSteps(steps) {
   qTrans = () => { clearTimeout(t); qTrans = null; while (i < steps.length) steps[i++][1](); };
   next();
 }
-function mushafCard() {   // centre of the mushaf card when the home screen shows it
-  const c = document.querySelector('#v-home.active .q-home'), r = c && c.getBoundingClientRect();
-  return r && r.height && r.top < innerHeight && r.bottom > 0 ? [r.left + r.width / 2, r.top + r.height / 2] : null;
-}
 function goZoom(view) {   // in: the mushaf fades in; out: it fades out
   const isQ = view === 'quran', dark = effTheme() === 'dark';
   if (window.AndroidBridge && AndroidBridge.zoomStart) return goZoomApp(view, isQ);
@@ -2072,7 +2080,7 @@ document.addEventListener('pointerdown', (e) => {
 let zSnapOk = -1; window.zSnap = (ok) => { zSnapOk = ok; };
 function goZoomApp(view, isQ) {
   let sized = false, t0 = 0, drawn = false; const rs = () => { sized = true; };
-    zSnapOk = -1; document.body.classList.add('q-nofade', 'q-zoom');
+  zSnapOk = -1; document.body.classList.add('q-nofade', 'q-zoom');
   const swap = () => { document.querySelectorAll('.view').forEach(e => e.classList.remove('active')); goRender(view); fitCards(); window.scrollTo({ top: 0 }); };
   const frames = (n, f) => requestAnimationFrame(() => n > 1 ? frames(n - 1, f) : f());
   AndroidBridge.zoomStart(isQ, .5, .5);
@@ -3020,7 +3028,7 @@ function renderSettings() {
       ${NATIVE && !QAPP && AndroidBridge.setWidgetOpacity ? `<div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('palette')}</div><div class="lbl"><b>شفافية الويدجت <span class="vpct" id="wOpL"></span></b><small>لكل ويدجت التطبيق على الشاشة الرئيسية</small></div>
         <input type="range" id="wOp" min="0" max="100" step="5"></div>` : ''}
       <div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('font')}</div><div class="lbl"><b>حجم خط الأذكار <span class="vpct" id="fsz">${fPct()}</span></b></div>
-        <input type="range" id="fRange" min="14" max="30" step="1" value="${s.font}"></div>
+        <input type="range" id="fRange" min="8.5" max="29.75" step="0.85" value="${s.font}"></div>
       <div class="preview">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
     </div>
     <div class="set-group">
@@ -3405,43 +3413,44 @@ addEventListener('resize', () => { if (current === 'tasbih') fitTb(); });
 try { document.fonts.ready.then(() => { if (current === 'tasbih') fitTb(); }); } catch (e) {}
 function renderTasbih() {
   const v = $('#v-tasbih');
-  v.innerHTML = `<div class="sec-head tbh" style="position:static"><h2>المسبحة</h2><button id="tbA" class="tba">${ico('plus')} ذكر خاص</button></div>
-    <div class="tbw"><div class="tbk">${tbList().map((t, i) => `<button data-k="${i}" class="zt" data-ar>${esc(t)}</button>`).join('')}</div>
+  v.innerHTML = `<div class="sec-head tbh" style="position:static"><button id="tbA" class="tba">${ico('beads')}<span>الأذكار</span></button><h2>المسبحة</h2></div>
+    <div class="tbw">
     <button class="tbc" id="tbC" aria-label="سبّح"><span class="tbt zt" id="tbT" data-ar></span><b id="tbN"></b><small id="tbO"></small></button>
     <div class="tbs"><span><b id="tbR"></b><small>دورات</small></span><span><b id="tbD"></b><small>مجموع اليوم</small></span></div>
-    <div class="tbg">${[33, 100, 0].map(n => `<button data-to="${n}">${n ? nd(n) : 'بلا حد'}</button>`).join('')}<button id="tbX" aria-label="ابدأ العدّ من جديد">${ico('reset')}</button></div>
+    <div class="tbg tbo4">${[33, 100, 0].map(n => `<button data-to="${n}">${n ? nd(n) : 'بلا حد'}</button>`).join('')}<button id="tbX" aria-label="ابدأ العدّ من جديد">${ico('reset')}</button></div>
     <div class="tbg tbm">${[[1, 'vib', T2('اهتزاز فقط', 'Vibrate only')], [2, 'music', T2('اهتزاز مع نغمة', 'Vibrate + tone')]].map(([m, i, t]) => `<button data-m="${m}">${ico(i)}<span>${t}</span></button>`).join('')}</div></div>`;
   const paint = () => {
     const T = tsb(); const z = tbList()[T.k]; $('#tbT').textContent = z; $('#tbT').classList.toggle('long', z.length > 24); $('#tbN').textContent = ar(T.n); $('#tbO').textContent = T.to ? `من ${ar(T.to)}` : 'اضغط للعدّ'; $('#tbR').textContent = ar(T.r); $('#tbD').textContent = ar(T.day); fitTb();
     $('#tbC').style.setProperty('--p', (T.to ? T.n / T.to * 100 : 0) + '%');
-    v.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', +b.dataset.k === T.k)); v.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', +b.dataset.to === T.to)); v.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === tbShown()));
+    v.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', +b.dataset.to === T.to)); v.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === tbShown()));
   };
   $('#tbC').onclick = () => {
     const T = tsb(); if (T.to && T.n >= T.to) T.n = 0;   // the next round starts with the tap after a full one
     T.n++; T.day++; const full = T.to && T.n === T.to; if (full) T.r++;
     tbTick(full); save(); tsbPush(); paint();
   };
-  v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const T = tsb(); if (T.k === +b.dataset.k) return; T.k = +b.dataset.k; T.n = 0; T.r = 0; save(); tsbPush(); paint(); });
   v.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const T = tsb(); T.to = +b.dataset.to; T.n = 0; T.r = 0; save(); tsbPush(); paint(); });
   v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.tsbM = +b.dataset.m; save(); tsbPush(); paint(); tbTick(); });   // the tap lets him feel and hear the choice
   $('#tbA').onclick = tbSheet;
   $('#tbX').onclick = () => { const T = tsb(); T.n = 0; T.r = 0; save(); tsbPush(); paint(); };
   paint();
-  const on = v.querySelector('[data-k].on'), box = v.querySelector('.tbk'); if (on) requestAnimationFrame(() => { box.scrollLeft += on.getBoundingClientRect().left - box.getBoundingClientRect().left - (box.clientWidth - on.offsetWidth) / 2; });
 }
 function tbSheet() {
-  const sh = bottomSheet(''), card = sh.firstElementChild, n0 = TSB.length;
+  const sh = bottomSheet(''), card = sh.firstElementChild, n0 = TSB.length; let adding = false;
   const paint = () => {
-    const X = S.tsbx || [];
-    card.innerHTML = `<div class="tr-h"><b>ذكر خاص بك</b></div><div class="tbf"><input id="tbI" class="q-in" maxlength="120" placeholder="اكتب الذكر" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="tbP">إضافة</button></div>
-      ${X.length ? `<div class="tbo">${X.map((t, i) => `<div><button data-u="${i}" class="zt" data-ar>${esc(t)}</button><button class="pfav" data-x="${i}" aria-label="حذف">${ico('trash')}</button></div>`).join('')}</div>` : ''}`;
+    const T = tsb();
+    card.innerHTML = `<div class="tr-h"><b>الأذكار</b></div>
+      <div class="tbo">${tbList().map((t, i) => `<div class="${i === T.k ? 'on' : ''}"><button data-u="${i}" class="zt" data-ar>${esc(t)}</button>${i >= n0 ? `<button class="pfav" data-x="${i - n0}" aria-label="حذف">${ico('trash')}</button>` : ''}</div>`).join('')}</div>
+      ${adding ? `<div class="tbf"><input id="tbI" class="q-in" maxlength="120" placeholder="اكتب الذكر" autocomplete="off" enterkeyhint="done"><button class="btn primary" id="tbP">إضافة</button></div>` : `<button class="tbn" id="tbNew">${ico('plus')}<span>ذكر خاص</span></button>`}`;
     const add = () => { const t = card.querySelector('#tbI').value.replace(/\s+/g, ' ').trim(); if (!t) return; if (tbList().includes(t)) return toast('هذا الذكر موجود في القائمة'); (S.tsbx = S.tsbx || []).push(t); use(tbList().length - 1); };
-    card.querySelector('#tbP').onclick = add; card.querySelector('#tbI').onkeydown = (e) => { if (e.key === 'Enter') add(); };
-    card.querySelectorAll('[data-u]').forEach(b => b.onclick = () => use(n0 + +b.dataset.u));
-    card.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x, T = tsb(); S.tsbx.splice(i, 1); if (T.k === n0 + i) Object.assign(T, { k: 0, n: 0, r: 0 }); else if (T.k > n0 + i) T.k--; save(); tsbPush(); renderTasbih(); paint(); });
+    if (adding) { card.querySelector('#tbP').onclick = add; card.querySelector('#tbI').onkeydown = (e) => { if (e.key === 'Enter') add(); }; }
+    else card.querySelector('#tbNew').onclick = () => { adding = true; keep(); card.querySelector('#tbI').focus(); };
+    card.querySelectorAll('[data-u]').forEach(b => b.onclick = () => use(+b.dataset.u));
+    card.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const i = +b.dataset.x, T = tsb(); S.tsbx.splice(i, 1); if (T.k === n0 + i) Object.assign(T, { k: 0, n: 0, r: 0 }); else if (T.k > n0 + i) T.k--; save(); tsbPush(); renderTasbih(); keep(); });
   };
+  const keep = () => { const y = card.querySelector('.tbo').scrollTop; paint(); card.querySelector('.tbo').scrollTop = y; };   // the list stays where it was
   const use = (k) => { const T = tsb(); if (T.k !== k) Object.assign(T, { k, n: 0, r: 0 }); save(); tsbPush(); sh.classList.remove('show'); document.activeElement && document.activeElement.blur(); renderTasbih(); };
-  paint(); if (!(S.tsbx || []).length) setTimeout(() => { const i = document.getElementById('tbI'); if (i) i.focus(); }, 350);
+  paint(); const on = card.querySelector('.tbo .on'), box = card.querySelector('.tbo'); if (on) box.scrollTop = on.offsetTop - box.offsetTop - (box.clientHeight - on.offsetHeight) / 2;
 }
 function friHome() {
   const f = friday(); if (!f || QAPP) return '';
@@ -5136,16 +5145,16 @@ async function qShareFiles(list, text) {   // list: [name, a function that draws
   try {
     if (window.AndroidBridge && AndroidBridge.shareAddFile) {
       AndroidBridge.shareReset();
-      for (const [name, draw] of list) { const cv = await draw(); AndroidBridge.shareAddFile(cv.toDataURL('image/png'), name); cv.width = cv.height = 0; }
+      for (const [name, draw] of list) { const cv = await draw(); AndroidBridge.shareAddFile(cv.toDataURL('image/jpeg', 1), name); cv.width = cv.height = 0; }
       if (AndroidBridge.shareFlushFiles(text)) return;
     }
-    for (const [name, draw] of list) { const cv = await draw(), bl = await new Promise(r => cv.toBlob(r, 'image/png')), u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
+    for (const [name, draw] of list) { const cv = await draw(), bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 1)), u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
   } catch (e) { toast('تعذّر تجهيز الصور'); }
 }
 async function qShareMany(a, b) {
   const pages = Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const text = qShText(pages);
-  if (qOrig()) return qShareFiles(pages.map(p => [`Quran-${p}.png`, () => qPageCanvas(p, QSHW, true)]), text);
+  if (qOrig()) return qShareFiles(pages.map(p => [`Quran-${p}.jpg`, () => qPageCanvas(p, QSHW, true)]), text);
   toast(`جارٍ تجهيز ${nd(pages.length)} صور…`);
   try {
     if (window.AndroidBridge && AndroidBridge.shareAddImage) {
@@ -5200,7 +5209,7 @@ const qFmtOn = (again) => $('#qSheet').querySelectorAll('[data-f]').forEach(b =>
 const qWait = (ms) => new Promise(r => setTimeout(r, ms));
 const qFrames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function qSharePages(n, count) {
-  if (qOrig()) return qShareFiles([[`Quran-${n}${count > 1 && n < 604 ? '-' + (n + 1) : ''}.png`, async () => { const c = []; for (let i = 0; i < count && n + i <= 604; i++) c.push(await qPageCanvas(n + i, QSHW, count === 1)); return qJoin(c); }]], '');
+  if (qOrig()) return qShareFiles([[`Quran-${n}${count > 1 && n < 604 ? '-' + (n + 1) : ''}.jpg`, async () => { const c = []; for (let i = 0; i < count && n + i <= 604; i++) c.push(await qPageCanvas(n + i, QSHW, count === 1)); return qJoin(c); }]], '');
   try { const cvs = []; for (let i = 0; i < count && n + i <= 604; i++) cvs.push(await qPageCanvas(n + i, QSHW, count === 1)); await qShareCanvas(qJoin(cvs), ''); }
   catch (e) { toast('تعذّر تجهيز الصورة'); }
 }

@@ -25,8 +25,8 @@ public class ShotActivity extends Activity {
             return;
         }
         if (getIntent().hasExtra("shr")) {
-            Bridge br = new Bridge(this); br.shareReset(); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-545.png"); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-546.png");
-            for (String q : new String[]{"orig/Quran-545.png", "a.png"}) { android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".files", new java.io.File(getCacheDir(), "share/" + q)); android.util.Log.i("SHOT", u + " " + getContentResolver().getType(u)); }
+            Bridge br = new Bridge(this); br.shareReset(); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-545.jpg"); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-546.jpg");
+            for (String q : new String[]{"orig/Quran-545.jpg", "a.png"}) { android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".files", new java.io.File(getCacheDir(), "share/" + q)); android.util.Log.i("SHOT", u + " " + getContentResolver().getType(u)); }
             android.util.Log.i("SHOT", "sent " + br.shareFlushFiles("test")); return;
         }
         if (getIntent().hasExtra("ban")) { AdhanScheduler.prefs(this).edit().putString("lang", getIntent().hasExtra("eng") ? "en" : "ar").commit(); android.util.Log.i("SHOT", "banner " + AdhanBanner.show(this, getIntent().hasExtra("eng") ? "المغرب" : "العشاء", "6:45")); finish(); return; }

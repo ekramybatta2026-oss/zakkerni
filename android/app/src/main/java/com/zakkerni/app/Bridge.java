@@ -438,7 +438,7 @@ public class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    /** A picture that must arrive in its full size: it is shared as a file (see ShareProvider). Ended with shareFlushFiles. */
+    /** A full-size picture. Every app gets it as a picture; Telegram gets it as a file (see ShareProvider). Ended with shareFlushFiles. */
     @JavascriptInterface
     public boolean shareAddFile(String dataUrl, String name) {
         try {
@@ -452,7 +452,24 @@ public class Bridge {
     }
 
     @JavascriptInterface
-    public boolean shareFlushFiles(String text) { return flush(text, "application/octet-stream"); }
+    public boolean shareFlushFiles(String text) { return flush(text, "*/*"); }
+
+    private static final String[] TELEGRAM = {"org.telegram.messenger", "org.telegram.messenger.web", "org.telegram.messenger.beta", "org.telegram.plus", "org.thunderdog.challegram"};
+
+    /** Telegram's own version of the shared list: the same files, announced as files so they are not shrunk. */
+    private void rawForTelegram(Intent chooser) {
+        java.util.ArrayList<android.net.Uri> raw = new java.util.ArrayList<>();
+        for (android.net.Uri u : multi) raw.add(u.buildUpon().appendQueryParameter("raw", "1").build());
+        android.os.Bundle all = new android.os.Bundle();
+        for (String p : TELEGRAM) {
+            try {
+                ctx.getPackageManager().getPackageInfo(p, 0);
+                for (android.net.Uri u : raw) ctx.grantUriPermission(p, u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                android.os.Bundle b = new android.os.Bundle(); b.putParcelableArrayList(Intent.EXTRA_STREAM, raw); all.putBundle(p, b);
+            } catch (Exception e) { /* not installed */ }
+        }
+        if (!all.isEmpty()) chooser.putExtra(Intent.EXTRA_REPLACEMENT_EXTRAS, all);
+    }
 
     /** Share all added pictures at once (each page separate), with a caption listing the pages. */
     @JavascriptInterface
@@ -469,7 +486,9 @@ public class Bridge {
             for (int i = 1; i < multi.size(); i++) cd.addItem(new android.content.ClipData.Item(multi.get(i)));
             s.setClipData(cd);
             Context a = MainActivity.current != null ? MainActivity.current : ctx;
-            a.startActivity(Intent.createChooser(s, "مشاركة").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            Intent ch = Intent.createChooser(s, "مشاركة").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (type.equals("*/*")) rawForTelegram(ch);
+            a.startActivity(ch);
             return true;
         } catch (Exception e) { AdhanLog.add(ctx, "مشاركة: " + e.getClass().getSimpleName()); return false; }
     }
