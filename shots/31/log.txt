@@ -1,8 +1,0 @@
-12-31 08:02:01.153 D/AndroidRuntime(  326): >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
-12-31 08:02:01.156 I/AndroidRuntime(  326): Using default boot image
-12-31 08:02:01.156 I/AndroidRuntime(  326): Leaving lock profiling enabled
-12-31 08:02:19.036 I/AndroidRuntime(  864): VM exiting with result code 0, cleanup skipped.
-12-31 08:02:44.516 I/AndroidRuntime( 3671): VM exiting with result code 0, cleanup skipped.
-12-31 08:02:45.885 I/SHOT    ( 3781): content://com.zakkerni.app.files/share/orig/Quran-545.png application/octet-stream
-12-31 08:02:45.943 I/SHOT    ( 3781): content://com.zakkerni.app.files/share/a.png image/png
-12-31 08:02:45.952 I/SHOT    ( 3781): sent true
