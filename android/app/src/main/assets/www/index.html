@@ -498,7 +498,7 @@ body.qfull .topbar,body.qfull .nav{display:none}
 [data-theme="dark"] .q-hd{color:#B8A07E}
 .q-page{flex:1;min-height:0;position:relative;overflow:hidden}
 .q-ft{display:flex;justify-content:flex-start;padding:2px 14px}.q-ft.left{justify-content:flex-end}
-.q-no{position:relative;width:62px;height:23px;border-radius:7px;overflow:hidden;display:grid;place-items:center;color:var(--qnum)}
+.q-no{will-change:transform;position:relative;width:62px;height:23px;border-radius:7px;overflow:hidden;display:grid;place-items:center;color:var(--qnum)}
 .q-no::before{content:"";position:absolute;inset:0;background:url("data:image/jpeg;base64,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") center/100% 100% no-repeat;filter:var(--qfilter)}
 [data-theme="dark"] .q-no::before{filter:var(--qfilter) brightness(.85)}
 .q-no2{display:none}
@@ -513,7 +513,6 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .qm{position:absolute;left:-3px;top:0;bottom:0;width:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .qm b{writing-mode:vertical-rl;font-size:9px;line-height:1;font-weight:800;white-space:nowrap}
 .qm-q{color:#C2580C}.qm-s{color:#7137A8}[data-theme="dark"] .qm-s{color:#D9B8F5}[data-theme="dark"] .qm-q{color:#FFB066}
-.qr.qrh{height:calc(var(--lh,36px)*.86)}.qr.qrb{height:calc(var(--lh,36px)*1.14)}.qrb .ql{height:auto;align-self:stretch;padding-bottom:calc(var(--lh,36px)*.2)}
 .ql{flex:1;min-width:0;display:flex;justify-content:space-between;align-items:center;white-space:nowrap;height:100%}
 .ql i{font-style:normal;border-radius:6px;transition:background .15s}
 .ql{position:relative}.ql i{position:relative;z-index:1}.qhb{position:absolute;top:6%;bottom:6%;border-radius:7px;background:rgba(156,122,74,.3);background:color-mix(in srgb,var(--qm) 30%,transparent);z-index:0;pointer-events:none}
@@ -607,6 +606,9 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-frame.q-even .q-stack{right:auto;left:13px;border-radius:26px 0 0 26px;box-shadow:-1.5px 0 2.6px var(--ps),-1.5px 0 0 var(--pl),-5.5px 0 0 var(--pb),-7px 0 2.6px var(--ps),-7px 0 0 var(--pl)}
 .q-frame.q-even .q-spine{left:auto;right:0;background:linear-gradient(to left,rgba(70,50,25,.24),rgba(70,50,25,.09) 40%,rgba(70,50,25,0))}
 .q-frame{padding-right:22px}.q-frame.q-even{padding-right:8px;padding-left:22px}
+/* an upright phone page: a little air above the header and under the number, as in the shared picture; the page edges and the binding shadow stay */
+@media(orientation:portrait){.q-frame:not(.q-spread) .q-hd{font-size:13px}}
+@media(orientation:portrait) and (min-height:760px){.q-frame:not(.q-spread){padding-top:10px;padding-bottom:16px}}
 [data-theme="dark"] .q-stack{--pl:rgba(230,210,255,.22);--ps:rgba(0,0,0,.6);--pb:#1B1524}
 [data-theme="dark"] .q-spine{background:linear-gradient(to right,rgba(0,0,0,.45),transparent)}[data-theme="dark"] .q-frame.q-even .q-spine{background:linear-gradient(to left,rgba(0,0,0,.45),transparent)}
 .q-sp{position:absolute;inset:0;background:var(--qbg)}
@@ -1226,7 +1228,7 @@ body.home1 #v-home.active{justify-content:space-between}body.home1 #v-home>.tool
 #v-home .dz{padding:8px 14px 9px}#v-home:not(.tight) .tools.rz .ti{width:58px;height:58px}#v-home.tight .hc{padding:7px 3px 6px;gap:3px;border-radius:18px}#v-home.tight .hc .bx{min-width:32px;height:32px;border-radius:11px;font-size:16px}#v-home.tight .hc .bx svg.i{width:20px;height:20px}#v-home.tight .ht b{font-size:14px;line-height:1.3}#v-home.tight .ht small{font-size:12px;line-height:1.5}#v-home.tight .qpg .np{margin-top:3px;height:5px}
 @media(min-width:600px) and (min-height:900px){.hc{padding:18px 10px;gap:10px}.hc .bx{min-width:66px;height:66px;font-size:27px;border-radius:21px}.ht b{font-size:25px}.ht small{font-size:18px}}
 /* the beads */
-.sec-head.tbh{display:flex;align-items:center;justify-content:space-between}.tba{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:14px;font-size:15px;font-weight:700;color:var(--purple);background:#EFE7F8}[data-theme="dark"] .tba{color:#E3C9FA;background:#3B2C55}.tba svg.i{width:18px;height:18px}.tbt.xl{font-size:14.5px;line-height:1.6;max-height:4.9em;overflow:hidden}
+.sec-head.tbh{display:flex;align-items:center;justify-content:space-between}.tba{display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:14px;font-size:15px;font-weight:700;color:var(--purple);background:#EFE7F8}[data-theme="dark"] .tba{color:#E3C9FA;background:#3B2C55}.tba svg.i{width:18px;height:18px}.tbt{text-wrap:balance}.tbt.fit{line-height:1.6;padding:0}.tbc.fit b{font-size:calc(76px*var(--nk,1));line-height:1.1}@media(max-height:680px){.tbc.fit b{font-size:calc(50px*var(--nk,1))}}
 .tbf{display:flex;gap:8px;margin:10px 0}.tbf .btn{flex:none;padding:0 20px;margin:0}.tbo div{display:flex;align-items:center;gap:6px}.tbo .zt{flex:1;min-width:0;text-align:start;padding:10px 4px;font-size:16px;font-weight:700;line-height:1.6;color:var(--text)}.tbo div+div{border-top:1px solid var(--line)}
 /* the daily wird's sheet */
 .wrdb{padding-top:8px}.wrdb :is(.qk-card,.qk-days button){box-shadow:none;background:var(--surface-2)}.wrdb .qk-days{grid-template-columns:repeat(2,1fr)}.wrdb .row-btns{display:flex;flex-direction:column;gap:8px}.wrdb .row-btns .btn{width:100%;margin:0}.wrdb .qk-ring{border-color:var(--purple)}.wrdb .ck-add{margin-top:8px;box-shadow:none;background:none;color:var(--soft)}.wrdb .btn:not(.primary):not(.ck-add){background:var(--surface-2)}[data-theme="dark"] .wrdb .qk-days b{color:#E3C9FA}
@@ -1272,8 +1274,8 @@ body.kb .zkh{padding:7px 14px;border-radius:18px}body.kb .zkh :is(div,em){displa
 .tbc::before{content:"";position:absolute;inset:-15px;border-radius:50%;background:conic-gradient(var(--purple) var(--p,0%),var(--surface-2) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px));mask:radial-gradient(closest-side,transparent calc(100% - 8px),#000 calc(100% - 7px))}[data-theme="dark"] .tbc::before{background:conic-gradient(#C79BF0 var(--p,0%),var(--surface-2) 0)}
 .tbt{font-size:22px;font-weight:700;line-height:1.7;padding:0 26px;text-align:center}.tbt.long{font-size:17.5px}.tbc b{font-size:76px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.tbc small{font-size:16px;font-weight:600}
 .tbs{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.tbs span{background:var(--pcard),var(--surface);border-radius:20px;box-shadow:var(--card-sh);text-align:center;padding:8px}.tbs b{display:block;font-size:22px;font-weight:800;color:var(--purple);line-height:1.4}[data-theme="dark"] .tbs b{color:#E3C9FA}.tbs small{font-size:13.5px;font-weight:600;color:var(--soft)}
-.tbg{display:flex;gap:9px;width:100%}.tbg button{flex:1;height:46px;border-radius:16px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;box-shadow:var(--card-sh)}.tbg #tbX{flex:none;width:52px;display:grid;place-items:center;color:var(--purple)}[data-theme="dark"] .tbg #tbX{color:#E3C9FA}.tbg #tbX svg.i{width:22px;height:22px}.tbg .on{color:#fff}
-@media(max-height:680px){.tbw{gap:8px!important}.tbc{width:min(66vw,34dvh)}.tbc::before{inset:-11px}.tbc b{font-size:50px}.tbt{font-size:18px;padding:0 12px;line-height:1.5}.tbt.long{font-size:15px}.sec-head.tbh{padding-bottom:4px!important}.tba{padding:6px 13px}.tbs span{padding:4px}.tbk button{padding:5px 13px}.tbg button{height:40px}}
+.tbg{display:flex;gap:9px;width:100%}.tbg button{flex:1;height:46px;border-radius:16px;background:var(--surface);color:var(--text);font-size:16px;font-weight:700;box-shadow:var(--card-sh)}.tbg #tbX{flex:none;width:52px;display:grid;place-items:center;color:var(--purple)}[data-theme="dark"] .tbg #tbX{color:#E3C9FA}.tbg #tbX svg.i{width:22px;height:22px}.tbg .on{color:#fff}.tbm button{display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;white-space:nowrap}.tbm svg.i{width:19px;height:19px}
+@media(max-height:680px){.tbw{gap:8px!important}.tbc{width:min(66vw,29dvh)}.tbc::before{inset:-11px}.tbc b{font-size:50px}.tbt{font-size:18px;padding:0 12px;line-height:1.5}.tbt.long{font-size:15px}.sec-head.tbh{padding-bottom:4px!important}.tba{padding:6px 13px}.tbs span{padding:4px}.tbk button{padding:5px 13px}.tbg button{height:40px}}
 #hCd{margin-right:.3em}html.en #hCd{margin-right:0;margin-left:.12em}
 @media(max-height:837px){.now{padding:12px 14px}#v-home .q-home.qpg{padding:11px 14px}}
 #v-home.noq .dz{display:none}body:not(.home1) #v-home.active{display:flex;flex-direction:column;gap:12px}body:not(.home1) #v-home.active>*{flex:none;margin:0}#v-home.tight .qpg .ti svg.i{width:24px;height:24px}
@@ -1913,17 +1915,26 @@ function secStats(key) {
 
 /* ---------- Feedback ---------- */
 let actx;
-function tick(type = 'tap') {
-  if (S.settings.vib) {
+function tick(type = 'tap', vib = S.settings.vib, snd = S.settings.sound) {
+  if (vib) {
     try {
       if (window.AndroidBridge && AndroidBridge.vibrate) AndroidBridge.vibrate(type === 'done' ? 60 : 18);
       else if (navigator.vibrate) navigator.vibrate(type === 'done' ? [30, 40, 60] : 15);
     } catch (e) {}
   }
-  if (!S.settings.sound) return;
+  if (!snd) return;
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
     const t = actx.currentTime;
+    if (type === 'note') {   // the beads' tone: one soft wooden note for every tap
+      [[587.3, .16, .34], [1174.7, .05, .16], [2349, .018, .07]].forEach(([f, a, d]) => {
+        const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(a, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02);
+      });
+      return;
+    }
     if (type === 'tap') {   // a bead touching the next one: short, low and soft
       if (!tick.b) {
         const sr = actx.sampleRate, n = Math.round(sr * .09), d = (tick.b = actx.createBuffer(1, n, sr)).getChannelData(0), w = 2 * Math.PI;
@@ -2025,23 +2036,26 @@ function mushafCard() {   // centre of the mushaf card when the home screen show
   const c = document.querySelector('#v-home.active .q-home'), r = c && c.getBoundingClientRect();
   return r && r.height && r.top < innerHeight && r.bottom > 0 ? [r.left + r.width / 2, r.top + r.height / 2] : null;
 }
-function goZoom(view) {   // in: the mushaf rises from below, like the menu inside it; out: it goes back down
-  const isQ = view === 'quran', dark = effTheme() === 'dark', H = innerHeight;
+let zFrom = null;   // where the mushaf grew from; it goes back into the same place
+function goZoom(view) {   // in: the mushaf grows out of its card (zoom in); out: it shrinks back into it (zoom out)
+  const isQ = view === 'quran', dark = effTheme() === 'dark';
+  if (isQ) zFrom = mushafCard(); const [zx, zy] = zFrom || [innerWidth / 2, innerHeight / 2];
   if (window.AndroidBridge && AndroidBridge.zoomStart) return goZoomApp(view, isQ);
   const swap = () => { goChrome(view); document.querySelectorAll('.view').forEach(x => x.classList.remove('active')); goRender(view); fitCards(); window.scrollTo({ top: 0 }); };
   document.querySelectorAll('.q-veil').forEach(x => x.remove());
   document.body.classList.add('q-nofade', 'q-zoom');
   const veil = document.createElement('div'); veil.className = 'q-veil'; veil.style.background = dark && S.qdark ? '#1B1524' : qBg();
   const end = () => { veil.remove(); document.body.classList.remove('q-zoom'); };
-  const rise = [{ transform: `translateY(${H}px)` }, { transform: 'none' }];
+  veil.style.transformOrigin = `${zx}px ${zy}px`; veil.style.borderRadius = '30px';
+  const rise = [{ transform: 'scale(.5)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }];
   if (isQ) {   // a sheet of the page's colour rises first; the page is drawn under it
     veil.style.opacity = 1; document.body.appendChild(veil);
-    veil.animate(rise, { duration: 380, fill: 'both', easing: 'cubic-bezier(.22,1,.36,1)' });
-    qSteps([[390, swap], [qReady, () => { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); }], [170, end]]);
+    veil.animate(rise, { duration: 460, fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)' });
+    qSteps([[470, swap], [qReady, () => { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); }], [170, end]]);
   } else {
     swap(); veil.style.opacity = 1; document.body.appendChild(veil);
-    veil.animate([...rise].reverse(), { duration: 320, fill: 'both', easing: 'cubic-bezier(.4,0,.7,.75)' });
-    qSteps([[330, end]]);
+    veil.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .3 }, { transform: 'scale(.5)', opacity: 0 }], { duration: 400, fill: 'both', easing: 'cubic-bezier(.4,0,.2,1)' });
+    qSteps([[410, end]]);
   }
 }
 /* The mushaf's data (2.6 MB) and its page font are read while the home screen is idle. Reading them during the zoom is what made it stutter */
@@ -2060,7 +2074,7 @@ document.addEventListener('pointerdown', (e) => {
 let zSnapOk = -1; window.zSnap = (ok) => { zSnapOk = ok; };
 function goZoomApp(view, isQ) {
   let sized = false, t0 = 0, drawn = false; const rs = () => { sized = true; };
-  const [x, y] = (isQ && mushafCard()) || [innerWidth / 2, isQ ? innerHeight / 2 : innerHeight * .37];
+  const [x, y] = zFrom || [innerWidth / 2, innerHeight / 2];
   zSnapOk = -1; document.body.classList.add('q-nofade', 'q-zoom');
   const swap = () => { document.querySelectorAll('.view').forEach(e => e.classList.remove('active')); goRender(view); fitCards(); window.scrollTo({ top: 0 }); };
   const frames = (n, f) => requestAnimationFrame(() => n > 1 ? frames(n - 1, f) : f());
@@ -2071,7 +2085,7 @@ function goZoomApp(view, isQ) {
     [() => drawn, () => { removeEventListener('resize', rs); drawn = false; swap(); }],
     [isQ ? qReady : 0, () => frames(2, () => { drawn = true; })],
     [() => drawn, () => AndroidBridge.zoomGo()],
-    [isQ ? 450 : 340, () => document.body.classList.remove('q-zoom')]
+    [isQ ? 520 : 440, () => document.body.classList.remove('q-zoom')]
   ];
   qSteps(st);
   const all = qTrans; qTrans = () => { all(); AndroidBridge.zoomClear(); };   // asked for something else in the middle: no movement, straight there
@@ -3340,7 +3354,7 @@ let tsbWas = '', tsbIn = false;
 function tsbPush() {
   if (!tsbIn) { tsbIn = true; window.tsbPull(); }   // what the widget counted comes first
   if (QAPP || !NATIVE || !AndroidBridge.setTasbih) return;
-  const T = tsb(), j = JSON.stringify({ web: 1, L: tbList(), k: T.k, to: T.to, n: T.n, r: T.r, day: T.day, d: T.d, v: S.settings.vib ? 1 : 0 });
+  const T = tsb(), j = JSON.stringify({ web: 1, L: tbList(), k: T.k, to: T.to, n: T.n, r: T.r, day: T.day, d: T.d, v: tbMode() || S.settings.vib ? 1 : 0 });
   if (j !== tsbWas) { tsbWas = j; try { AndroidBridge.setTasbih(j); } catch (e) {} }
 }
 window.tsbPull = () => {
@@ -3353,31 +3367,66 @@ window.tsbPull = () => {
     if (current === 'tasbih') renderTasbih(); else if (current === 'home') renderHome();
   } catch (e) {}
 };
+/* what a tap on the beads does: 1 vibrates, 2 vibrates and plays a tone; until he chooses, the settings decide */
+const tbMode = () => S.tsbM || 0, tbShown = () => tbMode() || (S.settings.sound ? 2 : S.settings.vib ? 1 : 0);
+function tbTick(full) { const m = tbMode(); if (!m) return tick(full ? 'done' : 'tap'); tick(full ? 'done' : 'note', true, m === 2); }
 function tsb() {
   const T = S.tsb = { k: 0, to: 33, n: 0, r: 0, day: 0, d: '', ...(S.tsb || {}) };
   if (T.d !== todayKey()) { T.d = todayKey(); T.day = 0; T.r = 0; T.n = 0; }
   if (!tbList()[T.k]) T.k = 0;
   return T;
 }
+/* The dhikr always stands whole inside the circle: its letters shrink, then the number gives up some room, until every line ends before the edge at its own height */
+let tbFor = '';
+function fitTb(again) {
+  const c = $('#tbC'), t = $('#tbT'); if (!c || !t) return;
+  const D = c.offsetWidth; if (!D) { if (!again) requestAnimationFrame(() => fitTb(1)); return; }
+  const key = t.textContent + '|' + D + '|' + document.fonts.status + '|' + t.dataset.ok; if (tbFor === key && t.dataset.ok) return;
+  const b = c.querySelector('b'), sm = c.querySelector('small'), rg = document.createRange();
+  c.classList.remove('fit'); t.classList.remove('fit'); t.style.cssText = ''; c.style.removeProperty('--nk'); rg.selectNodeContents(t);
+  const inside = (fs) => {
+    const o = c.getBoundingClientRect(), k = o.width / D, cx = o.left + o.width / 2, cy = o.top + o.height / 2, R = o.width / 2 - 13 * k;
+    const ok = (l, r, y0, y1) => [l, r].every(x => [y0, y1].every(y => Math.hypot(x - cx, y - cy) <= R));
+    const q = sm.getBoundingClientRect(); if (!ok(q.left, q.right, q.top + q.height * .25, q.bottom - q.height * .25)) return false;
+    return [...rg.getClientRects()].every(q => { const m = (q.top + q.bottom) / 2, h = fs * .68 * k; return ok(q.left, q.right, m - h, m + h); });
+  };
+  const s0 = parseFloat(getComputedStyle(t).fontSize);
+  const run = () => {
+    if (inside(s0)) return;
+    c.classList.add('fit'); t.classList.add('fit');
+    for (const any of [0, 1]) {   // a word longer than the circle is broken only when nothing else fits
+      if (any) t.style.overflowWrap = 'anywhere';
+      for (let s = s0; s >= 9; s -= .5) for (const nk of s >= 15 ? [1] : [1, .8, .62]) for (const w of [.9, .82, .74, .66]) {
+        t.style.fontSize = s + 'px'; t.style.width = D * w + 'px'; c.style.setProperty('--nk', nk);
+        if (inside(s)) return;
+      }
+    }
+  };
+  run(); t.dataset.ok = 1; tbFor = t.textContent + '|' + D + '|' + document.fonts.status + '|1';
+}
+addEventListener('resize', () => { if (current === 'tasbih') fitTb(); });
+try { document.fonts.ready.then(() => { if (current === 'tasbih') fitTb(); }); } catch (e) {}
 function renderTasbih() {
   const v = $('#v-tasbih');
   v.innerHTML = `<div class="sec-head tbh" style="position:static"><h2>المسبحة</h2><button id="tbA" class="tba">${ico('plus')} ذكر خاص</button></div>
     <div class="tbw"><div class="tbk">${tbList().map((t, i) => `<button data-k="${i}" class="zt" data-ar>${esc(t)}</button>`).join('')}</div>
     <button class="tbc" id="tbC" aria-label="سبّح"><span class="tbt zt" id="tbT" data-ar></span><b id="tbN"></b><small id="tbO"></small></button>
     <div class="tbs"><span><b id="tbR"></b><small>دورات</small></span><span><b id="tbD"></b><small>مجموع اليوم</small></span></div>
-    <div class="tbg">${[33, 100, 0].map(n => `<button data-to="${n}">${n ? nd(n) : 'بلا حد'}</button>`).join('')}<button id="tbX" aria-label="ابدأ العدّ من جديد">${ico('reset')}</button></div></div>`;
+    <div class="tbg">${[33, 100, 0].map(n => `<button data-to="${n}">${n ? nd(n) : 'بلا حد'}</button>`).join('')}<button id="tbX" aria-label="ابدأ العدّ من جديد">${ico('reset')}</button></div>
+    <div class="tbg tbm">${[[1, 'vib', T2('اهتزاز فقط', 'Vibrate only')], [2, 'music', T2('اهتزاز مع نغمة', 'Vibrate + tone')]].map(([m, i, t]) => `<button data-m="${m}">${ico(i)}<span>${t}</span></button>`).join('')}</div></div>`;
   const paint = () => {
-    const T = tsb(); const z = tbList()[T.k]; $('#tbT').textContent = z; $('#tbT').classList.toggle('long', z.length > 24); $('#tbT').classList.toggle('xl', z.length > 60); $('#tbN').textContent = ar(T.n); $('#tbO').textContent = T.to ? `من ${ar(T.to)}` : 'اضغط للعدّ'; $('#tbR').textContent = ar(T.r); $('#tbD').textContent = ar(T.day);
+    const T = tsb(); const z = tbList()[T.k]; $('#tbT').textContent = z; $('#tbT').classList.toggle('long', z.length > 24); $('#tbN').textContent = ar(T.n); $('#tbO').textContent = T.to ? `من ${ar(T.to)}` : 'اضغط للعدّ'; $('#tbR').textContent = ar(T.r); $('#tbD').textContent = ar(T.day); fitTb();
     $('#tbC').style.setProperty('--p', (T.to ? T.n / T.to * 100 : 0) + '%');
-    v.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', +b.dataset.k === T.k)); v.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', +b.dataset.to === T.to));
+    v.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', +b.dataset.k === T.k)); v.querySelectorAll('[data-to]').forEach(b => b.classList.toggle('on', +b.dataset.to === T.to)); v.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', +b.dataset.m === tbShown()));
   };
   $('#tbC').onclick = () => {
     const T = tsb(); if (T.to && T.n >= T.to) T.n = 0;   // the next round starts with the tap after a full one
     T.n++; T.day++; const full = T.to && T.n === T.to; if (full) T.r++;
-    tick(full ? 'done' : 'tap'); save(); tsbPush(); paint();
+    tbTick(full); save(); tsbPush(); paint();
   };
   v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const T = tsb(); if (T.k === +b.dataset.k) return; T.k = +b.dataset.k; T.n = 0; T.r = 0; save(); tsbPush(); paint(); });
   v.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const T = tsb(); T.to = +b.dataset.to; T.n = 0; T.r = 0; save(); tsbPush(); paint(); });
+  v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { S.tsbM = +b.dataset.m; save(); tsbPush(); paint(); tbTick(); });   // the tap lets him feel and hear the choice
   $('#tbA').onclick = tbSheet;
   $('#tbX').onclick = () => { const T = tsb(); T.n = 0; T.r = 0; save(); tsbPush(); paint(); };
   paint();
@@ -4487,7 +4536,7 @@ function renderQuran() {
     $('#qBar').classList.toggle('show');
   });
   let qNb = null;
-  fr.addEventListener('touchstart', (e) => { const t = e.touches[0]; qTouch = [t.clientX, t.clientY, null]; }, { passive: true });
+  fr.addEventListener('touchstart', (e) => { const t = e.touches[0]; qTouch = [t.clientX, t.clientY, null]; qNoT = 0; }, { passive: true });
   fr.addEventListener('touchmove', (e) => {
     if (!qTouch || !qCur) return; const t = e.touches[0], dx = t.clientX - qTouch[0], dy = t.clientY - qTouch[1];
     if (qTouch[2] === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) qTouch[2] = Math.abs(dx) > Math.abs(dy);
@@ -4500,6 +4549,7 @@ function renderQuran() {
     qNb = edge ? null : nb;
     qCur.style.transition = 'none'; qCur.style.transform = `translateX(${qDragX}px)`;
     if (qNb) { qNb.style.transition = 'none'; qNb.style.transform = `translateX(${qDragX - Math.sign(dx) * (W + QGAP)}px)`; }
+    qNoDrag(edge ? 0 : dx, W);
   }, { passive: true });
   fr.addEventListener('touchend', (e) => {
     if (!qTouch) return; const horiz = qTouch[2]; qTouch = null;
@@ -4509,7 +4559,7 @@ function renderQuran() {
     if (qSpreadOn() && true) { qSpreadEnd(); return; }
     const dx = qDragX, p = S.qpage || 1, dir = dx > 0 ? 1 : -1, np = p + dir * qStep(), W = $('#qPage').clientWidth;
     if (qNb && Math.abs(dx) > W * 0.18) { qNb = null; qShow(np, -1, dir); return; }
-    qDragX = 0;
+    qDragX = 0; qNoBack();
     if (qCur) qSlide(qCur, 0);
     if (qNb) { qSlide(qNb, -dir * (W + QGAP)); qNb = null; }
   });
@@ -4602,10 +4652,12 @@ async function qShow(n, hv = -1, dir = 0) {
   save();
   const el = $('#qPage'); if (!el) return;
   const [fi, lines] = Q.pg[n - 1], fam = QF(fi);
+  const noMove = qNoGrab(n, spread);
   $('#qNum').textContent = String(n); { const b2 = $('#qNum2'); if (b2) b2.textContent = spread ? String(n + 1) : ''; }   // page numbers are always Western digits
   { const sk = $('#qSeek'); if (sk && !sk.dataset.drag) { sk.value = n; sk.style.setProperty('--p', ((n - 1) / 6.03) + '%'); } }
   const ft = document.querySelector('.q-ft'); if (ft) ft.classList.toggle('left', !spread && n % 2 === 0);
   const fr = $('#qFrame'); if (fr) { fr.classList.toggle('q-even', !spread && n % 2 === 0); fr.classList.toggle('q-spread', spread); }   // odd = right-hand page, even = left-hand page
+  noMove();
   const firstRun = (lines.find(l => l[0] === 2) || [0, '', [[-1]]])[2].find(r => r[0] >= 0);
   const firstV = firstRun ? firstRun[0] : -1;
   const sura = firstV >= 0 ? vKey(firstV)[0] : (lines.find(l => l[0] === 0) || [0, 1])[1];
@@ -4642,6 +4694,27 @@ async function qShow(n, hv = -1, dir = 0) {
     [n + st, n - st].forEach(k => { if (k >= 1 && k <= 604) qBuild(k).catch(() => {}); });
   }, Math.max(380, qNoPrebuild - Date.now()));
 }
+/* the page number crosses to the other side with the page: it follows the finger, then glides on to its place with the motion of the bottom menu */
+let qNoAn = null, qNoT = 0, qNoP = 0;
+function qNoGo(from, ms) {   // from: how far it stands from its place now
+  const no = $('.q-no'); if (!no || !no.animate || Math.abs(from) < 1) return;
+  qNoAn = no.animate([{ transform: `translate3d(${from}px,0,0)` }, { transform: 'none' }], { duration: ms, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  const a = qNoAn; a.onfinish = a.oncancel = () => { if (qNoAn === a) qNoAn = null; };
+}
+const qNoLeft = () => { const no = $('.q-no'); return no ? no.getBoundingClientRect().left : 0; };
+function qNoRest() { const no = $('.q-no'); if (qNoAn) qNoAn.cancel(); if (no) no.style.transform = ''; }
+function qNoGrab(n, spread) {   // called before the page's side changes; what it returns, after
+  const was = qNoP, still = spread || !was || was === n || document.body.classList.contains('q-zoom') || (typeof flying === 'function' && flying());
+  qNoP = n; if (still) { return () => { qNoRest(); }; }
+  const x = qNoLeft();
+  return () => { qNoRest(); const y = qNoLeft(); if (y || x) { qNoGo(x - y, 650); const b = $('#qNum'); if (b.animate && Math.abs(x - y) > 1) b.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); } };
+}
+function qNoDrag(dx, W) {   // the same share of its way as the page has gone of its own
+  const no = $('.q-no'); if (!no) return;
+  if (!qNoT) { const now = qNoLeft(); if (qNoAn) qNoAn.cancel(); no.style.transform = ''; const o = no.getBoundingClientRect(), f = no.parentElement.getBoundingClientRect(), l = no.parentElement.classList.contains('left'); qNoT = (l ? 1 : -1) * Math.max(0, f.width - o.width - 2 * (l ? o.left - f.left : f.right - o.right)); }
+  no.style.transform = `translate3d(${qNoT * Math.min(1, Math.abs(dx) / W)}px,0,0)`;
+}
+function qNoBack() { const no = $('.q-no'); if (!no || !no.style.transform) return; const x = qNoLeft(); qNoRest(); qNoGo(x - qNoLeft(), 500); }
 const QGAP = 56;   // empty space between two pages while swiping
 function qSlide(box, x) {
   box.style.transition = 'transform .3s cubic-bezier(.22,.8,.25,1)';
@@ -4773,12 +4846,7 @@ async function qBuild(n) {
   qCache.set(n, box);
   return box;
 }
-const QROOM = .95;   // the text is a little narrower than its line, so that the words and the lines breathe
-/* a basmala under its surah's banner: the banner gives up some of its height, and the room goes between the basmala and the first verse (the page keeps its 15 lines) */
-function qBasmGap(box) {
-  const R = [...box.querySelectorAll('.qr')];
-  R.forEach((r, i) => { if (i && r.querySelector('.qbs') && R[i - 1].querySelector('.qh')) { r.classList.add('qrb'); R[i - 1].classList.add('qrh'); } });
-}
+const QLINE = .1383;   // the most a line may take of its own width
 function qFit(el, box, count, force) {
   const open = box.classList.contains('q-open');
   const land = !force && el.clientWidth > el.clientHeight * 1.15;   // phone turned sideways: fit by width, scroll vertically
@@ -4791,21 +4859,20 @@ function qFit(el, box, count, force) {
   box.querySelectorAll('.ql:not(.qh)').forEach(l => { const w = l.getBoundingClientRect().width; ws.push([l, w]); max = Math.max(max, w); });
   box.classList.remove('measure');
   // short lines (end of a surah, a sajdah line…) are centred like the printed mushaf instead of stretched
-  const centre = (fs) => ws.forEach(([l, w]) => l.classList.toggle('qc', !open && w * fs / 20 < (W - 2) * 0.8 * QROOM));
-  const byW = max ? 20 * (W - 2) / max * QROOM : 20;
-  qBasmGap(box);
+  const centre = (fs) => ws.forEach(([l, w]) => l.classList.toggle('qc', !open && w * fs / 20 < (W - 2) * 0.8));
+  const byW = max ? 20 * (W - 2) / max : 20;
   if (land) {
     const fs = Math.min(byW, open ? 34 : 48);
-    box.style.setProperty('--lh', (fs * 2) + 'px');
+    box.style.setProperty('--lh', (fs / 0.6) + 'px');
     box.style.fontSize = fs + 'px'; centre(fs);
     return;
   }
   if (open) {   // opening pages: large, compact lines centred in the frame (printed-mushaf style)
-    const avail = el.clientHeight - 70, fs = Math.min(byW, 40, avail / (count * 1.9));
-    box.style.setProperty('--lh', Math.min(fs * 2.6, avail / count) + 'px'); box.style.fontSize = fs + 'px'; return;
+    const avail = el.clientHeight - 70, fs = Math.min(byW, 40, avail / (count * 1.7));
+    box.style.setProperty('--lh', Math.min(fs * 2.2, avail / count) + 'px'); box.style.fontSize = fs + 'px'; return;
   }
   const H = el.clientHeight, rows = 15;
-  const lh = Math.max(18, H / rows);
+  const lh = Math.max(18, force ? H / rows : Math.min(H / rows, W * QLINE));   // a tall phone does not pull the lines apart: what is left stays above and below the page
   box.style.setProperty('--lh', lh + 'px');
   const fs = Math.min(byW, lh * (force ? 0.54 : 0.72), open ? 34 : 44);
   box.style.fontSize = fs + 'px'; centre(fs);

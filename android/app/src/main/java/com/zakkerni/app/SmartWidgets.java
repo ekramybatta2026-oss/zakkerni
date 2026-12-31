@@ -90,6 +90,7 @@ final class SmartWidgets {
 
     private static RemoteViews prayer(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g), fmt = g.fmt == 2 ? 2 : 1;
+        if (k == WIDE && height(g) > 0 && height(g) < 122) k = ROW;   // too low for the five times
         boolean wide = k == WIDE || k == BIG, list = wide || k == TALL;
         RemoteViews v = new RemoteViews(c.getPackageName(), k == SMALL ? R.layout.sw_pray_s : k == ROW ? R.layout.sw_pray_r : k == WIDE ? R.layout.sw_pray_w : k == BIG ? R.layout.sw_pray_x : R.layout.sw_pray_t);
         WidgetRenderer.applyBg(v, g);
