@@ -458,8 +458,8 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* ---------- Entering / leaving the mushaf ----------
        A picture of the screen covers the window while the page behind it changes: the bars hide, the window takes its new size and the new
-       screen is drawn in full. Going in, the finished mushaf then grows out of its card over that picture (zoom in); going out, the picture is
-       the mushaf itself and it shrinks back into the card (zoom out). Android moves them, so nothing the page is doing can stop the movement. */
+       screen is drawn in full. Going in, the finished mushaf then fades in over that picture; going out, the picture is the mushaf itself and it
+       fades out. Android moves them, so nothing the page is doing can stop the movement. */
     private android.widget.ImageView zShot;
     private int zTok = 0;
     private boolean zIn, zGone;
@@ -467,7 +467,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     void zoomStart(boolean in, float fx, float fy) {
         zoomClear();
         final int tok = ++zTok;
-        zIn = in; zGone = false; zFx = fx; zFy = fy;
+        zIn = in; zGone = false;
         final View d = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT < 26 || web == null || d.getWidth() < 1 || d.getHeight() < 1) { js("zSnap(0)"); return; }
         try {
@@ -499,34 +499,19 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (iv == null || zGone || web == null) return;
         zGone = true; iv.setClickable(false);
         final ViewGroup d = (ViewGroup) getWindow().getDecorView();
-        final float px = zFx * d.getWidth(), py = zFy * d.getHeight();
-        final View back = zIn ? iv : root, page = zIn ? root : iv;   // the home screen, and the mushaf that grows out of its card or shrinks back into it
+        final View page = zIn ? root : iv;   // the mushaf: it appears over the home screen, or disappears from over it
         if (zIn) { d.removeView(iv); d.addView(iv, 0, new ViewGroup.LayoutParams(-1, -1)); }   // the old screen, now behind the page
-        final float r = 30 * getResources().getDisplayMetrics().density;
-        page.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r); } });
-        page.setClipToOutline(true);
-        final View shade = new View(this); shade.setBackgroundColor(0xFF140A1E); shade.setAlpha(0f); zShade = shade;
-        d.addView(shade, zIn ? 1 : d.indexOfChild(iv), new ViewGroup.LayoutParams(-1, -1));   // between the two
-        root.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // the finished page is one ready picture while it moves; it is not drawn again for every step
-        for (View v : new View[]{back, page}) { v.setPivotX(px); v.setPivotY(py); }
-        final android.view.animation.PathInterpolator ease = new android.view.animation.PathInterpolator(.4f, .02f, .16f, 1f);
+        root.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // the finished page is one ready picture while it fades; it is not drawn again for every step
+        final android.view.animation.PathInterpolator ease = new android.view.animation.PathInterpolator(.4f, 0f, .3f, 1f);
         final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(640); a.setInterpolator(null);
+        a.setDuration(450); a.setInterpolator(null);
         final boolean in = zIn;
-        final android.animation.ValueAnimator.AnimatorUpdateListener step = x -> {
-            float x1 = (float) x.getAnimatedValue(), t = in ? x1 : 1 - x1, g = ease.getInterpolation(t);   // g: how far the mushaf is open; going out is the very same movement played backwards
-            page.setScaleX(.5f + .5f * g); page.setScaleY(.5f + .5f * g);
-            float o = Math.min(1f, t / .4f); page.setAlpha(o * o * (3 - 2 * o));
-            back.setScaleX(1f + .08f * g); back.setScaleY(1f + .08f * g);
-            shade.setAlpha(.38f * g);
-        };
+        final android.animation.ValueAnimator.AnimatorUpdateListener step = x -> { float t = (float) x.getAnimatedValue(); page.setAlpha(ease.getInterpolation(in ? t : 1 - t)); };   // going out is the same fade played backwards
         a.addUpdateListener(step);
         a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { if (zMove == a) { zMove = null; dropShot(iv); } } });
         zMove = a; a.start(); step.onAnimationUpdate(a);
     }
-    private float zFx = .5f, zFy = .5f;
     private android.animation.ValueAnimator zMove;
-    private View zShade;
 
     private void dropShot(android.widget.ImageView iv) {
         ((ViewGroup) getWindow().getDecorView()).removeView(iv); iv.setImageDrawable(null);
@@ -542,10 +527,8 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     private void zoomFlat() {   // the page in its own place again, whatever was moving
-        if (zShade != null) { ((ViewGroup) getWindow().getDecorView()).removeView(zShade); zShade = null; }
         if (root == null) return;
-        root.setScaleX(1f); root.setScaleY(1f); root.setAlpha(1f); root.setTranslationY(0f); root.setLayerType(View.LAYER_TYPE_NONE, null);
-        root.setClipToOutline(false); root.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+        root.setAlpha(1f); root.setLayerType(View.LAYER_TYPE_NONE, null);
     }
 
     void applyBars(boolean dark) {
