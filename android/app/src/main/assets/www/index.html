@@ -5145,16 +5145,16 @@ async function qShareFiles(list, text) {   // list: [name, a function that draws
   try {
     if (window.AndroidBridge && AndroidBridge.shareAddFile) {
       AndroidBridge.shareReset();
-      for (const [name, draw] of list) { const cv = await draw(); AndroidBridge.shareAddFile(cv.toDataURL('image/png'), name); cv.width = cv.height = 0; }
+      for (const [name, draw] of list) { const cv = await draw(); AndroidBridge.shareAddFile(cv.toDataURL('image/jpeg', 1), name); cv.width = cv.height = 0; }
       if (AndroidBridge.shareFlushFiles(text)) return;
     }
-    for (const [name, draw] of list) { const cv = await draw(), bl = await new Promise(r => cv.toBlob(r, 'image/png')), u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
+    for (const [name, draw] of list) { const cv = await draw(), bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 1)), u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
   } catch (e) { toast('تعذّر تجهيز الصور'); }
 }
 async function qShareMany(a, b) {
   const pages = Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const text = qShText(pages);
-  if (qOrig()) return qShareFiles(pages.map(p => [`Quran-${p}.png`, () => qPageCanvas(p, QSHW, true)]), text);
+  if (qOrig()) return qShareFiles(pages.map(p => [`Quran-${p}.jpg`, () => qPageCanvas(p, QSHW, true)]), text);
   toast(`جارٍ تجهيز ${nd(pages.length)} صور…`);
   try {
     if (window.AndroidBridge && AndroidBridge.shareAddImage) {
@@ -5209,7 +5209,7 @@ const qFmtOn = (again) => $('#qSheet').querySelectorAll('[data-f]').forEach(b =>
 const qWait = (ms) => new Promise(r => setTimeout(r, ms));
 const qFrames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function qSharePages(n, count) {
-  if (qOrig()) return qShareFiles([[`Quran-${n}${count > 1 && n < 604 ? '-' + (n + 1) : ''}.png`, async () => { const c = []; for (let i = 0; i < count && n + i <= 604; i++) c.push(await qPageCanvas(n + i, QSHW, count === 1)); return qJoin(c); }]], '');
+  if (qOrig()) return qShareFiles([[`Quran-${n}${count > 1 && n < 604 ? '-' + (n + 1) : ''}.jpg`, async () => { const c = []; for (let i = 0; i < count && n + i <= 604; i++) c.push(await qPageCanvas(n + i, QSHW, count === 1)); return qJoin(c); }]], '');
   try { const cvs = []; for (let i = 0; i < count && n + i <= 604; i++) cvs.push(await qPageCanvas(n + i, QSHW, count === 1)); await qShareCanvas(qJoin(cvs), ''); }
   catch (e) { toast('تعذّر تجهيز الصورة'); }
 }
