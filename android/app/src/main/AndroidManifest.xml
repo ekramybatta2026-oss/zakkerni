@@ -20,8 +20,10 @@
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 
-    <!-- seen only to know whether Telegram is there, so that full-size pages reach it as files -->
+    <!-- seen only to know which chat apps are there, so that full-size pages reach each one the way it needs -->
     <queries>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
         <package android:name="org.telegram.messenger" />
         <package android:name="org.telegram.messenger.web" />
         <package android:name="org.telegram.messenger.beta" />

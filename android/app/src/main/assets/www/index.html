@@ -3280,20 +3280,18 @@ function ramSheet() {
   on('rmA', 'ramAdj', () => { renderRamadan(); scheduleNative(); }); on('rmU', 'ramSuhoor', () => scheduleReminders());
 }
 /* the whole month as one picture: the app's purple over its Kufic pattern, a card for each seven days */
-const RAM_F = 'data:font/woff2;base64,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';   // the title only
 async function ramCanvas() {
-  const r = ramadan(), R = ramRows(), K = 1.5, W = 1440, HR = 54, GAP = 14, T0 = 520, groups = Math.ceil(R.length / 7), end = T0 + R.length * HR + groups * (GAP + 16), H = end + 190;
+  const r = ramadan(), R = ramRows(), K = 1.5, W = 1440, HR = 54, GAP = 14, T0 = 520, groups = Math.ceil(R.length / 7), end = T0 + R.length * HR + groups * (GAP + 16), H = end + 236;
   const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
   const x = cv.getContext('2d'), rtl = !EN, CR = '#FFF4E6', OR = '#FFB066'; x.scale(K, K); x.textBaseline = 'middle'; x.textAlign = 'center'; x.direction = rtl ? 'rtl' : 'ltr';
   const load = (u) => new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = u; });
-  let title = 'Cairo'; try { const f = new FontFace('RamT', `url(${RAM_F})`); await f.load(); document.fonts.add(f); title = 'RamT'; } catch (e) {}
   try { await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 28px Cairo`, 'رمضان 12'))); } catch (e) {}
   const box = (a, b, w, h, q, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, q); x.fill(); };
-  const say = (s, a, b, z, c, wt = 700, fam = 'Cairo, Roboto, Arial, sans-serif') => { x.font = `${wt} ${z}px ${fam}`; x.fillStyle = c; x.fillText(s, a, b); };
+  const say = (s, a, b, z, c, wt = 700) => { x.font = `${wt} ${z}px Cairo, Roboto, Arial, sans-serif`; x.fillStyle = c; x.fillText(s, a, b); };
   { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7137A8'); g.addColorStop(.45, '#55288A'); g.addColorStop(1, '#3A1660'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   const pat = await load((getComputedStyle(document.documentElement).getPropertyValue('--kufi').match(/url\("([^"]+)"\)/) || [])[1] || '');
   if (pat) { const pw = 720, ph = pw * 258 / 343; x.globalAlpha = .9; for (let b = 0; b < H; b += ph) for (let a = 0; a < W; a += pw) x.drawImage(pat, a, b, pw, ph); x.globalAlpha = 1; }
-  if (EN) say('Ramadan Times', W / 2, 130, 104, CR, 800); else say('إمساكية رمضان', W / 2, 130, 132, CR, 'normal', title);
+  if (EN) say('Ramadan Times', W / 2, 130, 104, CR, 800); else say('إمساكية رمضان', W / 2, 128, 116, CR, 800);
   const name = tr(city().name); let z = 52; x.font = `800 ${z}px Cairo`; let w = x.measureText(name).width; if (w > 900) { z *= 900 / w; w = 900; }
   box(W / 2 - Math.max(280, w + 110) / 2, 232, Math.max(280, w + 110), 88, 44, '#F28A32'); say(name, W / 2, 279, z, '#3A1660', 800);
   const gy = new Date(r.start).getUTCFullYear(); say(EN ? `${nd(r.y)} AH  •  ${nd(gy)}` : `${nd(r.y)} هـ  •  ${nd(gy)} م`, W / 2, 372, 34, CR, 700);
@@ -3311,9 +3309,9 @@ async function ramCanvas() {
     });
     y += h + GAP;
   }
-  say(EN ? 'The fast begins at Fajr  •  and ends at Maghrib' : 'الفجر موعد الإمساك  •  المغرب موعد الإفطار', W / 2, y + 34, 31, OR, 700);
+  say(EN ? 'Please allow for time differences between places' : 'يجب مراعاة فروق التوقيت', W / 2, y + 32, 32, OR, 700); say(EN ? 'Remember us in your prayers' : 'ولا تنسونا من صالح دعائكم', W / 2, y + 84, 32, CR, 700);
   const lg = await load(document.querySelector('#splash img, .brand img, header img') ? document.querySelector('#splash img, .brand img, header img').src : '');
-  x.font = '800 40px Cairo'; const bn = EN ? 'Zakkironi' : 'ذَكِّروني', bw = x.measureText(bn).width, tw = bw + (lg ? 78 : 0), y1 = y + 104;
+  x.font = '800 40px Cairo'; const bn = EN ? 'Zakkironi' : 'ذَكِّروني', bw = x.measureText(bn).width, tw = bw + (lg ? 78 : 0), y1 = y + 156;
   if (lg) { const lx = rtl ? W / 2 + tw / 2 - 60 : W / 2 - tw / 2; x.save(); x.beginPath(); x.roundRect(lx, y1 - 30, 60, 60, 16); x.clip(); x.drawImage(lg, lx, y1 - 30, 60, 60); x.restore(); }
   say(bn, rtl ? W / 2 - tw / 2 + bw / 2 : W / 2 + tw / 2 - bw / 2, y1 + 1, 40, CR, 800);
   return cv;
@@ -5165,23 +5163,40 @@ function qMultiPick(p) {
   };
   draw();
 }
-/* pictures in their full size: they go as files, which chat apps do not shrink */
+/* pictures in their full size. WhatsApp shrinks any picture whose long side passes 4096, even in HD, so its pages are drawn to fit that; Telegram gets files */
 const qOrig = () => !!S.qorig && !S.qpdf;
-async function qShareFiles(list, text) {   // list: [name, a function that draws it]
-  toast('جارٍ تجهيز الصور…');
-  try {
-    if (window.AndroidBridge && AndroidBridge.shareAddFile) {
-      AndroidBridge.shareReset();
-      for (const [name, draw] of list) { const cv = await draw(); AndroidBridge.shareAddFile(cv.toDataURL('image/jpeg', 1), name); cv.width = cv.height = 0; }
-      if (AndroidBridge.shareFlushFiles(text)) return;
-    }
-    for (const [name, draw] of list) { const cv = await draw(), bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 1)), u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
-  } catch (e) { toast('تعذّر تجهيز الصور'); }
+const qRatio = () => Math.max(1.6, Math.min(2.4, (screen.height || innerHeight) / (screen.width || innerWidth)));   // as in qPageCanvas
+const qWaW = (two) => Math.min(QSHW, Math.floor(two ? 2030 : 4080 / qRatio()));
+async function qShareFiles(list, text, two) {   // list: [name, a function that draws it in a given width]
+  const NB = window.AndroidBridge && AndroidBridge.shareFilesTo && AndroidBridge.shareAddFile;
+  const go = async (to) => {
+    toast('جارٍ تجهيز الصور…'); await qWait(60);
+    const W = /^w[ab]$/.test(to) ? qWaW(two) : QSHW;
+    try {
+      if (NB) {
+        AndroidBridge.shareReset();
+        for (const [name, draw] of list) { const cv = await draw(W); AndroidBridge.shareAddFile(cv.toDataURL('image/jpeg', 1), name); cv.width = cv.height = 0; }
+        if (!AndroidBridge.shareFilesTo(to, text)) toast('تعذّر تجهيز الصور');
+        return;
+      }
+      for (const [name, draw] of list) { const cv = await draw(W), bl = await new Promise(r => cv.toBlob(r, 'image/jpeg', 1)), u = URL.createObjectURL(bl), x = document.createElement('a'); x.href = u; x.download = name; document.body.appendChild(x); x.click(); x.remove(); }
+    } catch (e) { toast('تعذّر تجهيز الصور'); }
+  };
+  const A = NB ? AndroidBridge.shareApps().trim().split(' ').filter(Boolean) : []; if (!A.length) return go('');
+  const rows = [];
+  for (const [k, n] of [['wa', T2('واتساب', 'WhatsApp')], ['wb', T2('واتساب أعمال', 'WhatsApp Business')]]) if (A.includes(k)) rows.push([k, 'share', n, T2('صورة: اضغط HD أعلى الشاشة قبل الإرسال', 'Picture: tap HD at the top before sending')], [k + 'f', 'folder', T2(n + ' — بدون ضغط', n + ' — uncompressed'), T2('كملف بالدقة الكاملة', 'As a file in full size')]);
+  if (A.includes('tg')) rows.push(['tg', 'nav', T2('تليجرام', 'Telegram'), T2('بالدقة الكاملة', 'In full size')]);
+  rows.push(['', 'tools', T2('تطبيق آخر', 'Another app'), T2('من قائمة الجوال', "From the phone's list")]);
+  const sh = $('#qSheet');
+  sh.innerHTML = `<div class="qs-card qs-app"><div class="qs-h"><b>${T2('أين ترسلها؟', 'Send to')}</b><button class="pb sm" id="qsX">${ico('x')}</button></div>
+    <div class="qset">${rows.map(([k, i, n, s]) => `<button data-to="${k}">${ico(i)}<span><b>${n}</b><small>${s}</small></span></button>`).join('')}</div></div>`;
+  sh.classList.add('show'); $('#qsX').onclick = () => sh.classList.remove('show');
+  sh.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { sh.classList.remove('show'); go(b.dataset.to); });
 }
 async function qShareMany(a, b) {
   const pages = Array.from({ length: b - a + 1 }, (_, i) => a + i);
   const text = qShText(pages);
-  if (qOrig()) return qShareFiles(pages.map(p => [`Quran-${p}.jpg`, () => qPageCanvas(p, QSHW, true)]), text);
+  if (qOrig()) return qShareFiles(pages.map(p => [`Quran-${p}.jpg`, (W) => qPageCanvas(p, W, true)]), text);
   toast(`جارٍ تجهيز ${nd(pages.length)} صور…`);
   try {
     if (window.AndroidBridge && AndroidBridge.shareAddImage) {
@@ -5231,12 +5246,12 @@ async function qSharePdf(a, b) {
   } catch (e) { toast('تعذّر تجهيز الملف'); }
 }
 window.zPdf = async (a, b) => { const bl = await qPdf(Array.from({ length: b }, (_, i) => a + i)); return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(bl); }); };
-const qFmt = () => { const f = S.qpdf ? 1 : S.qorig ? 2 : 0; return `<div class="qs-fmt">${[[0, T2('صورة', 'Picture')], [2, T2('صورة أصلية', 'Full size')], [1, 'PDF']].map(([k, l]) => `<button data-f="${k}" class="${k === f ? 'on' : ''}">${l}</button>`).join('')}</div><p class="qs-fnote">${[T2('تفتح مباشرة، لكن تليجرام وواتساب يقلّلان دقتها', 'Opens right away, but Telegram and WhatsApp make it smaller'), T2('ملف واحد بجودة كاملة لا يُضغط', 'One file in full quality, never compressed'), T2('بدقتها الكاملة: تُرسل كملف فلا يضغطها تليجرام', 'In its full size: sent as a file, so Telegram leaves it untouched')][f]}</p>`; };
+const qFmt = () => { const f = S.qpdf ? 1 : S.qorig ? 2 : 0; return `<div class="qs-fmt">${[[0, T2('صورة', 'Picture')], [2, T2('صورة أصلية', 'Full size')], [1, 'PDF']].map(([k, l]) => `<button data-f="${k}" class="${k === f ? 'on' : ''}">${l}</button>`).join('')}</div><p class="qs-fnote">${[T2('تفتح مباشرة، لكن تليجرام وواتساب يقلّلان دقتها', 'Opens right away, but Telegram and WhatsApp make it smaller'), T2('ملف واحد بجودة كاملة لا يُضغط', 'One file in full quality, never compressed'), T2('أعلى دقة، وتختار التطبيق في الخطوة التالية', 'The highest quality; you pick the app next')][f]}</p>`; };
 const qFmtOn = (again) => $('#qSheet').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.qpdf = b.dataset.f === '1'; S.qorig = b.dataset.f === '2'; save(); again(); });
 const qWait = (ms) => new Promise(r => setTimeout(r, ms));
 const qFrames = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
 async function qSharePages(n, count) {
-  if (qOrig()) return qShareFiles([[`Quran-${n}${count > 1 && n < 604 ? '-' + (n + 1) : ''}.jpg`, async () => { const c = []; for (let i = 0; i < count && n + i <= 604; i++) c.push(await qPageCanvas(n + i, QSHW, count === 1)); return qJoin(c); }]], '');
+  if (qOrig()) return qShareFiles([[`Quran-${n}${count > 1 && n < 604 ? '-' + (n + 1) : ''}.jpg`, async (W) => { const c = []; for (let i = 0; i < count && n + i <= 604; i++) c.push(await qPageCanvas(n + i, W, count === 1)); return qJoin(c); }]], '', count > 1);
   try { const cvs = []; for (let i = 0; i < count && n + i <= 604; i++) cvs.push(await qPageCanvas(n + i, QSHW, count === 1)); await qShareCanvas(qJoin(cvs), ''); }
   catch (e) { toast('تعذّر تجهيز الصورة'); }
 }
