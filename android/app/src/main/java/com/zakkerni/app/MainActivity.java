@@ -458,16 +458,17 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* ---------- Entering / leaving the mushaf ----------
        A picture of the screen covers the window while the page behind it changes: the bars hide, the window takes its new size and the new
-       screen is drawn in full. Going in, the finished mushaf then fades in over that picture; going out, the picture is the mushaf itself and it
-       fades out. Android moves them, so nothing the page is doing can stop the movement. */
+       screen is drawn in full. Then the two move as every other screen does (navTo in the page): the mushaf comes in from the side over the home
+       screen, which steps a little aside, and leaves by the same side. Android moves them, so nothing the page is doing can stop the movement. */
     private android.widget.ImageView zShot;
     private int zTok = 0;
     private boolean zIn, zGone;
+    private int zSide = 1;   // 1: from the left (Arabic), -1: from the right
 
     void zoomStart(boolean in, float fx, float fy) {
         zoomClear();
         final int tok = ++zTok;
-        zIn = in; zGone = false;
+        zIn = in; zGone = false; zSide = fx < 0 ? -1 : 1;
         final View d = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT < 26 || web == null || d.getWidth() < 1 || d.getHeight() < 1) { js("zSnap(0)"); return; }
         try {
@@ -499,14 +500,17 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (iv == null || zGone || web == null) return;
         zGone = true; iv.setClickable(false);
         final ViewGroup d = (ViewGroup) getWindow().getDecorView();
-        final View page = zIn ? root : iv;   // the mushaf: it appears over the home screen, or disappears from over it
+        final View top = zIn ? root : iv, under = zIn ? iv : root;   // the mushaf is always the one on top
         if (zIn) { d.removeView(iv); d.addView(iv, 0, new ViewGroup.LayoutParams(-1, -1)); }   // the old screen, now behind the page
-        root.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // the finished page is one ready picture while it fades; it is not drawn again for every step
-        final android.view.animation.PathInterpolator ease = new android.view.animation.PathInterpolator(.4f, 0f, .3f, 1f);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.parseColor(darkUi ? "#1D1726" : "#FAF6FD")));   // seen through the one that dims
+        root.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // the finished page is one ready picture while it moves; it is not drawn again for every step
         final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(450); a.setInterpolator(null);
-        final boolean in = zIn;
-        final android.animation.ValueAnimator.AnimatorUpdateListener step = x -> { float t = (float) x.getAnimatedValue(); page.setAlpha(ease.getInterpolation(in ? t : 1 - t)); };   // going out is the same fade played backwards
+        a.setDuration(400); a.setInterpolator(new android.view.animation.PathInterpolator(.22f, .9f, .24f, 1f));
+        final boolean in = zIn; final float w = d.getWidth() * zSide;
+        final android.animation.ValueAnimator.AnimatorUpdateListener step = x -> {
+            float t = (float) x.getAnimatedValue(), k = in ? t : 1 - t;   // k: how far in the mushaf is
+            top.setTranslationX(-w * (1 - k)); under.setTranslationX(w * .28f * k); under.setAlpha(1 - .45f * k);
+        };
         a.addUpdateListener(step);
         a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { if (zMove == a) { zMove = null; dropShot(iv); } } });
         zMove = a; a.start(); step.onAnimationUpdate(a);
@@ -528,7 +532,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     private void zoomFlat() {   // the page in its own place again, whatever was moving
         if (root == null) return;
-        root.setAlpha(1f); root.setLayerType(View.LAYER_TYPE_NONE, null);
+        root.setAlpha(1f); root.setTranslationX(0f); root.setLayerType(View.LAYER_TYPE_NONE, null);
     }
 
     void applyBars(boolean dark) {

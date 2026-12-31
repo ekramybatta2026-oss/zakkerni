@@ -546,7 +546,7 @@ public class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    /** The movement into and out of the mushaf, see MainActivity.zoomStart. x and y: the point it grows from, as parts of the page's width and height. */
+    /** The movement into and out of the mushaf, see MainActivity.zoomStart. x: the side it comes from, 1 left, -1 right; y is not used. */
     @JavascriptInterface
     public void zoomStart(boolean in, float x, float y) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.zoomStart(in, x, y)); }
     @JavascriptInterface
