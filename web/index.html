@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="boot">
 <head>
 <meta charset="UTF-8">
+<style>/* while the opening screen is up, the page behind it has the same colour: the window grows at that moment and shows a strip of it */
+html.boot{background:#E47223!important}html.boot.qb{background:#0B4F33!important}html.boot body{background:none!important;transition:none!important}</style>
+<script>try { if (window.AndroidBridge && AndroidBridge.isQuranApp && AndroidBridge.isQuranApp()) document.documentElement.classList.add('qb'); } catch (e) {}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <meta name="theme-color" content="#7137A8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5656,7 +5659,7 @@ const flySpring = Array.from({ length: 46 }, (_, i) => {   // how far it still h
 /* Smoothness: each piece becomes a picture of its own at its real size while the splash still covers it. Made only when the animation starts, the
    phone would draw it at its largest size (nine times the pixels) and again on landing. For the same reason nothing on the page changes meanwhile */
 const flyParts = () => [$('.topbar'), ...[...$('#v-home').children].flatMap(e => e.matches('.tools') ? [...e.children] : [e])].filter(Boolean);
-const splashOff = () => { try { window.AndroidBridge && AndroidBridge.splashDone && AndroidBridge.splashDone(); } catch (e) {} };   // the bars take the app's colour
+const splashOff = () => { document.documentElement.classList.remove('boot'); try { window.AndroidBridge && AndroidBridge.splashDone && AndroidBridge.splashDone(); } catch (e) {} };   // the bars take the app's colour
 function flyPrep() {
   if (current !== 'home' || icCalm() || !document.body.animate) return;
   document.documentElement.classList.add('fly');   // pieces outside the screen must not widen the page
