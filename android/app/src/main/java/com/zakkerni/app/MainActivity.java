@@ -458,8 +458,8 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     /* ---------- Entering / leaving the mushaf ----------
        A picture of the screen covers the window while the page behind it changes: the bars hide, the window takes its new size and the new
-       screen is drawn in full. Going in, the finished mushaf then rises from below over that picture, like the menu inside it; going out, the
-       picture is the mushaf itself and it goes back down. Android moves them, so nothing the page is doing can stop the movement. */
+       screen is drawn in full. Going in, the finished mushaf then grows out of its card over that picture (zoom in); going out, the picture is
+       the mushaf itself and it shrinks back into the card (zoom out). Android moves them, so nothing the page is doing can stop the movement. */
     private android.widget.ImageView zShot;
     private int zTok = 0;
     private boolean zIn, zGone;
@@ -467,7 +467,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     void zoomStart(boolean in, float fx, float fy) {
         zoomClear();
         final int tok = ++zTok;
-        zIn = in; zGone = false;
+        zIn = in; zGone = false; zFx = fx; zFy = fy;
         final View d = getWindow().getDecorView();
         if (Build.VERSION.SDK_INT < 26 || web == null || d.getWidth() < 1 || d.getHeight() < 1) { js("zSnap(0)"); return; }
         try {
@@ -499,35 +499,51 @@ public class MainActivity extends Activity implements SensorEventListener {
         if (iv == null || zGone || web == null) return;
         zGone = true; iv.setClickable(false);
         final ViewGroup d = (ViewGroup) getWindow().getDecorView();
-        final float h = d.getHeight();
+        final float px = zFx * d.getWidth(), py = zFy * d.getHeight();
         zShade = new android.graphics.drawable.ColorDrawable(0xFF140A1E);
-        final android.view.animation.PathInterpolator up = new android.view.animation.PathInterpolator(.22f, 1f, .36f, 1f), down = new android.view.animation.PathInterpolator(.4f, 0f, .7f, .75f);
-        android.animation.ObjectAnimator dim;
-        if (zIn) {
-            root.setTranslationY(h);
-            d.removeView(iv); d.addView(iv, 0, new ViewGroup.LayoutParams(-1, -1));   // the old screen, now behind the page
-            iv.setForeground(zShade); zShade.setAlpha(0);
-            root.animate().translationY(0f).setDuration(430).setInterpolator(up).withEndAction(() -> dropShot(iv));
-            dim = android.animation.ObjectAnimator.ofInt(zShade, "alpha", 0, 97);
-        } else {
-            root.setForeground(zShade); zShade.setAlpha(97);
-            iv.animate().translationY(h).setDuration(320).setInterpolator(down).withEndAction(() -> dropShot(iv));
-            dim = android.animation.ObjectAnimator.ofInt(zShade, "alpha", 97, 0);
-        }
-        dim.setDuration(zIn ? 380 : 320); dim.start();
+        final View back = zIn ? iv : root, page = zIn ? root : iv;   // the home screen, and the mushaf that grows out of its card or shrinks back into it
+        if (zIn) { d.removeView(iv); d.addView(iv, 0, new ViewGroup.LayoutParams(-1, -1)); }   // the old screen, now behind the page
+        final float r = 30 * getResources().getDisplayMetrics().density;
+        page.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r); } });
+        page.setClipToOutline(true);
+        back.setForeground(zShade);
+        for (View v : new View[]{back, page}) { v.setPivotX(px); v.setPivotY(py); }
+        final android.view.animation.PathInterpolator ease = zIn ? new android.view.animation.PathInterpolator(.3f, .3f, .1f, 1f) : new android.view.animation.PathInterpolator(.4f, 0f, .2f, 1f);
+        final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        a.setDuration(zIn ? 540 : 420); a.setInterpolator(null);
+        final boolean in = zIn;
+        final android.animation.ValueAnimator.AnimatorUpdateListener step = x -> {
+            float t = (float) x.getAnimatedValue(), e = ease.getInterpolation(t), g = in ? e : 1 - e;   // g: how far the mushaf is open
+            page.setScaleX(.5f + .5f * g); page.setScaleY(.5f + .5f * g);
+            page.setAlpha(in ? Math.min(1f, t / .3f) : Math.min(1f, g / .55f));
+            back.setScaleX(1f + .08f * g); back.setScaleY(1f + .08f * g);
+            zShade.setAlpha(Math.round(97 * g));
+        };
+        a.addUpdateListener(step);
+        a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { if (zMove == a) { zMove = null; dropShot(iv); } } });
+        zMove = a; a.start(); step.onAnimationUpdate(a);
     }
+    private float zFx = .5f, zFy = .5f;
+    private android.animation.ValueAnimator zMove;
     private android.graphics.drawable.ColorDrawable zShade;
 
     private void dropShot(android.widget.ImageView iv) {
-        iv.animate().cancel(); ((ViewGroup) getWindow().getDecorView()).removeView(iv); iv.setImageDrawable(null); iv.setForeground(null);
-        if (root != null) { root.setTranslationY(0f); root.setForeground(null); }
+        ((ViewGroup) getWindow().getDecorView()).removeView(iv); iv.setImageDrawable(null); iv.setForeground(null);
+        zoomFlat();
         if (zShot == iv) zShot = null;
     }
 
     void zoomClear() {
         zTok++;
+        android.animation.ValueAnimator a = zMove; zMove = null; if (a != null) a.cancel();
         if (zShot != null) dropShot(zShot);
-        if (root != null) { root.animate().setListener(null).cancel(); root.setTranslationY(0f); root.setForeground(null); }
+        zoomFlat();
+    }
+
+    private void zoomFlat() {   // the page in its own place again, whatever was moving
+        if (root == null) return;
+        root.setScaleX(1f); root.setScaleY(1f); root.setAlpha(1f); root.setTranslationY(0f); root.setForeground(null);
+        root.setClipToOutline(false); root.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
     }
 
     void applyBars(boolean dark) {
