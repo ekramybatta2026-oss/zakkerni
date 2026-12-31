@@ -3248,7 +3248,7 @@ const RAM_C = [['fajr', 'الفجر'], ['sunrise', 'الشروق'], ['dhuhr', '�
 const bareTime = (dt) => nd(new Intl.DateTimeFormat('en-US', { timeZone: city().tz, hour: 'numeric', minute: '2-digit' }).format(dt).replace(/\s?[AP]M/i, ''));
 function ramRows() {
   const r = ramadan(), w = new Intl.DateTimeFormat(EN ? 'en-GB' : 'ar-EG', { timeZone: 'UTC', weekday: EN ? 'short' : 'long' }), g = new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'numeric' });
-  return Array.from({ length: r.n }, (_, i) => { const t = r.start + i * 864e5; return { i: r.from + i, d: i + 1, w: w.format(t).replace('الاثنين', 'الإثنين'), g: nd(g.format(t).replace(/^0?(\d+)\/0?(\d+)$/, '$1/$2')), t: Object.fromEntries(dayTimes(r.from + i).map(p => [p.k, bareTime(p.at)])) }; });
+  return Array.from({ length: r.n }, (_, i) => { const t = r.start + i * 864e5; return { i: r.from + i, d: i + 1, w: w.format(t).replace('الإثنين', 'الاثنين'), g: nd(g.format(t).replace(/^0?(\d+)\/0?(\d+)$/, '$1/$2')), t: Object.fromEntries(dayTimes(r.from + i).map(p => [p.k, bareTime(p.at)])) }; });
 }
 const ramSpan = (r) => { const f = new Intl.DateTimeFormat(EN ? 'en-GB' : 'ar-EG', { timeZone: 'UTC', day: 'numeric', month: 'long' }); return nd(`${f.format(r.start)} – ${f.format(r.start + (r.n - 1) * 864e5)}`); };
 let rmOpen = -1;   // the day whose times are all shown
@@ -3266,7 +3266,7 @@ function renderRamadan() {
       <div class="rmzf"><span><small>${on ? 'إمساك اليوم' : 'إمساك أول يوم'}</small><b>${cur.t.fajr}</b></span><span><small>${on ? 'إفطار اليوم' : 'إفطار أول يوم'}</small><b>${cur.t.maghrib}</b></span></div></div>
     <div class="rmzl">${T3.map(([n, a]) => `<div class="rmzg">${n}</div>${R.slice(a, a === 20 ? 40 : a + 10).map((x, k) => day(x, a + k)).join('')}`).join('')}</div>
     <div class="bk2 rmb"><button class="btn primary" id="rmS">${ico('share')} مشاركة صورة</button><button class="btn ghost" id="rmG">${ico('gear')} ضبط</button></div>`;
-  $('#rmS').onclick = () => qShareCanvas(ramCanvas(), `إمساكية رمضان ${r.y} — ${city().name}`);
+  $('#rmS').onclick = async () => qShareCanvas(await ramCanvas(), `إمساكية رمضان ${r.y} — ${city().name}`);
   $('#rmG').onclick = () => { rmOpen = -1; ramSheet(); };
   v.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { const k = +b.dataset.d, was = rmOpen === k; v.querySelectorAll('.rmzd.open').forEach(x => x.classList.remove('open')); rmOpen = was ? 99 : k; b.classList.toggle('open', !was); });
   if (on) requestAnimationFrame(() => { const b = v.querySelector('.rmzl'), n = v.querySelector('.rmzd.now'); if (n) b.scrollTop = n.offsetTop - b.offsetTop - b.clientHeight / 3; });
@@ -3279,27 +3279,43 @@ function ramSheet() {
   const on = (id, key, fn) => sh.querySelectorAll(`#${id} button`).forEach(b => b.onclick = () => { if (key === 'ramAdj') S.ramAdjY = ramadan().y; S[key] = +b.dataset.v; save(); sh.querySelectorAll(`#${id} button`).forEach(x => x.classList.toggle('on', x === b)); tick('tap'); fn(); });
   on('rmA', 'ramAdj', () => { renderRamadan(); scheduleNative(); }); on('rmU', 'ramSuhoor', () => scheduleReminders());
 }
-/* the whole month as one picture */
-function ramCanvas() {
-  const r = ramadan(), R = ramRows(), W = 1080, H0 = 250, HR = 46, HT = 62, F = 74, H = H0 + HT + R.length * HR + F + 24, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const x = cv.getContext('2d'), rtl = !EN; x.textBaseline = 'middle'; x.textAlign = 'center'; x.direction = rtl ? 'rtl' : 'ltr';
+/* the whole month as one picture: the app's purple over its Kufic pattern, a card for each seven days */
+const RAM_F = 'data:font/woff2;base64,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';   // the title only
+async function ramCanvas() {
+  const r = ramadan(), R = ramRows(), K = 1.5, W = 1440, HR = 54, GAP = 14, T0 = 520, groups = Math.ceil(R.length / 7), end = T0 + R.length * HR + groups * (GAP + 16), H = end + 190;
+  const cv = document.createElement('canvas'); cv.width = W * K; cv.height = H * K;
+  const x = cv.getContext('2d'), rtl = !EN, CR = '#FFF4E6', OR = '#FFB066'; x.scale(K, K); x.textBaseline = 'middle'; x.textAlign = 'center'; x.direction = rtl ? 'rtl' : 'ltr';
+  const load = (u) => new Promise(ok => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = u; });
+  let title = 'Cairo'; try { const f = new FontFace('RamT', `url(${RAM_F})`); await f.load(); document.fonts.add(f); title = 'RamT'; } catch (e) {}
+  try { await Promise.all([600, 700, 800].map(w => document.fonts.load(`${w} 28px Cairo`, 'رمضان 12'))); } catch (e) {}
   const box = (a, b, w, h, q, c) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, w, h, q); x.fill(); };
-  const say = (s, a, b, z, c, wt = 700) => { x.font = `${wt} ${z}px Cairo`; x.fillStyle = c; x.fillText(s, a, b); };
-  x.fillStyle = '#F8F6FC'; x.fillRect(0, 0, W, H);
-  { const g = x.createLinearGradient(0, 30, W, H0); g.addColorStop(0, '#5A2690'); g.addColorStop(1, '#8A4BC4'); box(30, 30, W - 60, H0 - 56, 40, g); }
-  say(tr(`إمساكية رمضان ${nd(r.y)}`), W / 2, 105, 60, '#FFFFFF', 800); say(`${ramSpan(r)} · ${tr(city().name)}`, W / 2, 178, 32, '#EADCF8');
-  const cols = [92, 188, ...RAM_C.map(() => 0)], rest = (W - 60 - 280) / 6; for (let i = 2; i < 8; i++) cols[i] = rest;
-  const mid = []; let a = 30; cols.forEach(w => { mid.push(rtl ? W - a - w / 2 : a + w / 2); a += w; });
-  box(30, H0, W - 60, HT + R.length * HR + 14, 30, '#FFFFFF');
-  box(30, H0, W - 60, HT, 30, '#EFE7F8');
-  [EN ? 'Day' : 'رمضان', EN ? 'Date' : 'اليوم', ...RAM_C.map(c => tr(c[1]))].forEach((s, i) => say(s, mid[i], H0 + HT / 2, 27, '#5A2690', 800));
-  [2, 6].forEach(i => { x.fillStyle = 'rgba(113,55,168,.09)'; x.fillRect(mid[i] - rest / 2, H0 + HT, rest, R.length * HR); });
-  R.forEach((o, k) => {
-    const y = H0 + HT + k * HR + HR / 2; if (k % 2) { x.fillStyle = 'rgba(90,38,144,.05)'; x.fillRect(30, y - HR / 2, W - 60, HR); }
-    say(nd(o.d), mid[0], y, 28, '#5A2690', 800); say(`${o.w} ${o.g}`, mid[1], y, 23, '#6A6474');
-    RAM_C.forEach(([c], i) => say(o.t[c], mid[i + 2], y, 27, c === 'fajr' || c === 'maghrib' ? '#5A2690' : '#2B2036', c === 'fajr' || c === 'maghrib' ? 800 : 600));
-  });
-  say(tr('ذَكِّروني'), W / 2, H - F / 2 - 4, 34, '#7137A8', 800);
+  const say = (s, a, b, z, c, wt = 700, fam = 'Cairo, Roboto, Arial, sans-serif') => { x.font = `${wt} ${z}px ${fam}`; x.fillStyle = c; x.fillText(s, a, b); };
+  { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#7137A8'); g.addColorStop(.45, '#55288A'); g.addColorStop(1, '#3A1660'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  const pat = await load((getComputedStyle(document.documentElement).getPropertyValue('--kufi').match(/url\("([^"]+)"\)/) || [])[1] || '');
+  if (pat) { const pw = 720, ph = pw * 258 / 343; x.globalAlpha = .9; for (let b = 0; b < H; b += ph) for (let a = 0; a < W; a += pw) x.drawImage(pat, a, b, pw, ph); x.globalAlpha = 1; }
+  if (EN) say('Ramadan Times', W / 2, 130, 104, CR, 800); else say('إمساكية رمضان', W / 2, 130, 132, CR, 'normal', title);
+  const name = tr(city().name); let z = 52; x.font = `800 ${z}px Cairo`; let w = x.measureText(name).width; if (w > 900) { z *= 900 / w; w = 900; }
+  box(W / 2 - Math.max(280, w + 110) / 2, 232, Math.max(280, w + 110), 88, 44, '#F28A32'); say(name, W / 2, 279, z, '#3A1660', 800);
+  const gy = new Date(r.start).getUTCFullYear(); say(EN ? `${nd(r.y)} AH  •  ${nd(gy)}` : `${nd(r.y)} هـ  •  ${nd(gy)} م`, W / 2, 372, 34, CR, 700);
+  const L = 60, IW = W - 2 * L, cols = [180, 120, 120], rest = (IW - 40 - 420) / 6; for (let i = 0; i < 6; i++) cols.push(rest);
+  const mid = []; let a = L + 20; cols.forEach(c => { mid.push(rtl ? W - a - c / 2 : a + c / 2); a += c; });
+  (EN ? ['Day', 'Ram.', 'Date'] : ['اليوم', 'رمضان', 'ميلادي']).concat(RAM_C.map(c => tr(c[1]))).forEach((s, i) => say(s, mid[i], 452, 30, OR, 800));
+  x.fillStyle = OR; x.fillRect(L + 20, 492, IW - 40, 2.5);
+  let y = T0;
+  for (let g = 0; g < groups; g++) {
+    const D = R.slice(g * 7, g * 7 + 7), h = D.length * HR + 16; box(L, y, IW, h, 26, 'rgba(38,12,68,.62)');
+    D.forEach((o, k) => {
+      const m = y + 8 + k * HR + HR / 2;
+      say(o.w, mid[0], m + 1, 28, CR, 600); x.fillStyle = '#F28A32'; x.beginPath(); x.arc(mid[1], m, 22, 0, 7); x.fill(); say(nd(o.d), mid[1], m + 2, 25, '#3A1660', 800); say(o.g, mid[2], m + 1, 27, CR, 600);
+      RAM_C.forEach(([c], i) => { const b = c === 'fajr' || c === 'maghrib'; say(o.t[c], mid[i + 3], m + 1, b ? 31 : 29, b ? OR : CR, b ? 800 : 600); });
+    });
+    y += h + GAP;
+  }
+  say(EN ? 'The fast begins at Fajr  •  and ends at Maghrib' : 'الفجر موعد الإمساك  •  المغرب موعد الإفطار', W / 2, y + 34, 31, OR, 700);
+  const lg = await load(document.querySelector('#splash img, .brand img, header img') ? document.querySelector('#splash img, .brand img, header img').src : '');
+  x.font = '800 40px Cairo'; const bn = EN ? 'Zakkironi' : 'ذَكِّروني', bw = x.measureText(bn).width, tw = bw + (lg ? 78 : 0), y1 = y + 104;
+  if (lg) { const lx = rtl ? W / 2 + tw / 2 - 60 : W / 2 - tw / 2; x.save(); x.beginPath(); x.roundRect(lx, y1 - 30, 60, 60, 16); x.clip(); x.drawImage(lg, lx, y1 - 30, 60, 60); x.restore(); }
+  say(bn, rtl ? W / 2 - tw / 2 + bw / 2 : W / 2 + tw / 2 - bw / 2, y1 + 1, 40, CR, 800);
   return cv;
 }
 function dayTimes(addDays = 0) {
