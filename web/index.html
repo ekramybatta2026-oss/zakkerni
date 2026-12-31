@@ -606,9 +606,9 @@ body.qfull .topbar,body.qfull .nav{display:none}
 .q-frame.q-even .q-stack{right:auto;left:13px;border-radius:26px 0 0 26px;box-shadow:-1.5px 0 2.6px var(--ps),-1.5px 0 0 var(--pl),-5.5px 0 0 var(--pb),-7px 0 2.6px var(--ps),-7px 0 0 var(--pl)}
 .q-frame.q-even .q-spine{left:auto;right:0;background:linear-gradient(to left,rgba(70,50,25,.24),rgba(70,50,25,.09) 40%,rgba(70,50,25,0))}
 .q-frame{padding-right:22px}.q-frame.q-even{padding-right:8px;padding-left:22px}
-/* a single upright page is the page of the shared picture: plain paper, the same margins on both sides, nothing at its edges */
-@media(orientation:portrait){.q-frame:not(.q-spread) .q-edge{display:none}.q-frame:not(.q-spread),.q-frame.q-even:not(.q-spread){padding:4px calc(4.5vw - 2px)}.q-frame:not(.q-spread) .q-hd{padding:6px 2px 4px;font-size:13px}.q-frame:not(.q-spread) .q-ft{padding:2px}}
-@media(orientation:portrait) and (min-height:760px){.q-frame:not(.q-spread),.q-frame.q-even:not(.q-spread){padding-top:10px;padding-bottom:16px}}
+/* an upright phone page: a little air above the header and under the number, as in the shared picture; the page edges and the binding shadow stay */
+@media(orientation:portrait){.q-frame:not(.q-spread) .q-hd{font-size:13px}}
+@media(orientation:portrait) and (min-height:760px){.q-frame:not(.q-spread){padding-top:10px;padding-bottom:16px}}
 [data-theme="dark"] .q-stack{--pl:rgba(230,210,255,.22);--ps:rgba(0,0,0,.6);--pb:#1B1524}
 [data-theme="dark"] .q-spine{background:linear-gradient(to right,rgba(0,0,0,.45),transparent)}[data-theme="dark"] .q-frame.q-even .q-spine{background:linear-gradient(to left,rgba(0,0,0,.45),transparent)}
 .q-sp{position:absolute;inset:0;background:var(--qbg)}
@@ -4819,7 +4819,7 @@ async function qBuild(n) {
   qCache.set(n, box);
   return box;
 }
-const QLINE = .1395;   // the most a line may take of its own width
+const QLINE = .1383;   // the most a line may take of its own width
 function qFit(el, box, count, force) {
   const open = box.classList.contains('q-open');
   const land = !force && el.clientWidth > el.clientHeight * 1.15;   // phone turned sideways: fit by width, scroll vertically
