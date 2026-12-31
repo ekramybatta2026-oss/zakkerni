@@ -152,7 +152,7 @@ public class AdhanActivity extends Activity {
     /** Centred in the circle, moved down (or up) by dy. */
     private static android.widget.FrameLayout.LayoutParams mid(int dy) {
         android.widget.FrameLayout.LayoutParams l = new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER);
-        if (dy > 0) l.topMargin = dy * 2; else l.bottomMargin = -dy * 2;
+        if (dy > 0) l.topMargin = dy; else l.bottomMargin = -dy;
         return l;
     }
 
