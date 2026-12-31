@@ -172,7 +172,7 @@ body.sec .shbar{flex:none;position:relative;top:0}
 .zcard .ttl{display:inline-block;font-size:12.5px;font-weight:800;color:var(--purple);background:var(--lav);padding:3px 10px;border-radius:999px;margin-bottom:8px}
 [data-theme="dark"] .zcard .ttl{background:#3F3052;color:#D9B8F5}
 .zcard .txt{font-family:'Cairo',sans-serif;font-weight:700;font-size:var(--zfont);line-height:1.95;white-space:pre-line;margin:0}
-.zcard .txt.instr{font-family:'Cairo',sans-serif;font-weight:400;font-size:calc(var(--zfont) * .8)}
+.zcard .txt.instr{font-family:'Cairo',sans-serif;font-weight:400;font-size:max(11px,calc(var(--zfont) * .8))}
 .zcard .note{display:inline-flex;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--purple);background:var(--soft-or);padding:4px 10px;border-radius:10px}
 [data-theme="dark"] .zcard .note{background:rgba(242,138,50,.14);color:var(--orange-l)}
 .zfoot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px 14px;border-top:1px dashed var(--line)}
@@ -3016,7 +3016,7 @@ function renderSettings() {
       ${NATIVE && !QAPP && AndroidBridge.setWidgetOpacity ? `<div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('palette')}</div><div class="lbl"><b>شفافية الويدجت <span class="vpct" id="wOpL"></span></b><small>لكل ويدجت التطبيق على الشاشة الرئيسية</small></div>
         <input type="range" id="wOp" min="0" max="100" step="5"></div>` : ''}
       <div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('font')}</div><div class="lbl"><b>حجم خط الأذكار <span class="vpct" id="fsz">${fPct()}</span></b></div>
-        <input type="range" id="fRange" min="14" max="30" step="1" value="${s.font}"></div>
+        <input type="range" id="fRange" min="8.5" max="29.75" step="0.85" value="${s.font}"></div>
       <div class="preview">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</div>
     </div>
     <div class="set-group">
