@@ -421,6 +421,7 @@ public class Bridge {
     @JavascriptInterface
     public void shareReset() {
         multi.clear();
+        java.io.File[] was = new java.io.File(ctx.getCacheDir(), "share/orig").listFiles(); if (was != null) for (java.io.File o : was) o.delete();
         java.io.File dir = new java.io.File(ctx.getCacheDir(), "share"); dir.mkdirs();
         java.io.File[] old = dir.listFiles(); if (old != null) for (java.io.File o : old) o.delete();
     }
@@ -437,12 +438,30 @@ public class Bridge {
         } catch (Exception e) { return false; }
     }
 
+    /** A picture that must arrive in its full size: it is shared as a file (see ShareProvider). Ended with shareFlushFiles. */
+    @JavascriptInterface
+    public boolean shareAddFile(String dataUrl, String name) {
+        try {
+            byte[] bytes = android.util.Base64.decode(dataUrl.substring(dataUrl.indexOf(',') + 1), android.util.Base64.DEFAULT);
+            java.io.File dir = new java.io.File(ctx.getCacheDir(), "share/orig"); dir.mkdirs();
+            java.io.File f = new java.io.File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+            try (java.io.FileOutputStream os = new java.io.FileOutputStream(f)) { os.write(bytes); }
+            multi.add(androidx.core.content.FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".files", f));
+            return true;
+        } catch (Exception e) { return false; }
+    }
+
+    @JavascriptInterface
+    public boolean shareFlushFiles(String text) { return flush(text, "application/octet-stream"); }
+
     /** Share all added pictures at once (each page separate), with a caption listing the pages. */
     @JavascriptInterface
-    public boolean shareFlush(String text) {
+    public boolean shareFlush(String text) { return flush(text, "image/png"); }
+
+    private boolean flush(String text, String type) {
         if (multi.isEmpty()) return false;
         try {
-            Intent s = new Intent(Intent.ACTION_SEND_MULTIPLE).setType("image/png")
+            Intent s = new Intent(Intent.ACTION_SEND_MULTIPLE).setType(type)
                     .putParcelableArrayListExtra(Intent.EXTRA_STREAM, new java.util.ArrayList<>(multi))
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (text != null && !text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
