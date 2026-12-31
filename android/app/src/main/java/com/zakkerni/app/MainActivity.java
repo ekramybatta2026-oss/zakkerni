@@ -500,24 +500,25 @@ public class MainActivity extends Activity implements SensorEventListener {
         zGone = true; iv.setClickable(false);
         final ViewGroup d = (ViewGroup) getWindow().getDecorView();
         final float px = zFx * d.getWidth(), py = zFy * d.getHeight();
-        zShade = new android.graphics.drawable.ColorDrawable(0xFF140A1E);
         final View back = zIn ? iv : root, page = zIn ? root : iv;   // the home screen, and the mushaf that grows out of its card or shrinks back into it
         if (zIn) { d.removeView(iv); d.addView(iv, 0, new ViewGroup.LayoutParams(-1, -1)); }   // the old screen, now behind the page
         final float r = 30 * getResources().getDisplayMetrics().density;
         page.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r); } });
         page.setClipToOutline(true);
-        back.setForeground(zShade);
+        final View shade = new View(this); shade.setBackgroundColor(0xFF140A1E); shade.setAlpha(0f); zShade = shade;
+        d.addView(shade, zIn ? 1 : d.indexOfChild(iv), new ViewGroup.LayoutParams(-1, -1));   // between the two
+        root.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // the finished page is one ready picture while it moves; it is not drawn again for every step
         for (View v : new View[]{back, page}) { v.setPivotX(px); v.setPivotY(py); }
-        final android.view.animation.PathInterpolator ease = zIn ? new android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f) : new android.view.animation.PathInterpolator(.4f, 0f, .2f, 1f);
+        final android.view.animation.PathInterpolator ease = new android.view.animation.PathInterpolator(.4f, .02f, .16f, 1f);
         final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        a.setDuration(zIn ? 480 : 400); a.setInterpolator(null);
+        a.setDuration(640); a.setInterpolator(null);
         final boolean in = zIn;
         final android.animation.ValueAnimator.AnimatorUpdateListener step = x -> {
-            float t = (float) x.getAnimatedValue(), e = ease.getInterpolation(t), g = in ? e : 1 - e;   // g: how far the mushaf is open
+            float x1 = (float) x.getAnimatedValue(), t = in ? x1 : 1 - x1, g = ease.getInterpolation(t);   // g: how far the mushaf is open; going out is the very same movement played backwards
             page.setScaleX(.5f + .5f * g); page.setScaleY(.5f + .5f * g);
-            page.setAlpha(in ? Math.min(1f, t / .3f) : Math.min(1f, g / .55f));
+            float o = Math.min(1f, t / .4f); page.setAlpha(o * o * (3 - 2 * o));
             back.setScaleX(1f + .08f * g); back.setScaleY(1f + .08f * g);
-            zShade.setAlpha(Math.round(97 * g));
+            shade.setAlpha(.38f * g);
         };
         a.addUpdateListener(step);
         a.addListener(new android.animation.AnimatorListenerAdapter() { @Override public void onAnimationEnd(android.animation.Animator x) { if (zMove == a) { zMove = null; dropShot(iv); } } });
@@ -525,10 +526,10 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
     private float zFx = .5f, zFy = .5f;
     private android.animation.ValueAnimator zMove;
-    private android.graphics.drawable.ColorDrawable zShade;
+    private View zShade;
 
     private void dropShot(android.widget.ImageView iv) {
-        ((ViewGroup) getWindow().getDecorView()).removeView(iv); iv.setImageDrawable(null); iv.setForeground(null);
+        ((ViewGroup) getWindow().getDecorView()).removeView(iv); iv.setImageDrawable(null);
         zoomFlat();
         if (zShot == iv) zShot = null;
     }
@@ -541,8 +542,9 @@ public class MainActivity extends Activity implements SensorEventListener {
     }
 
     private void zoomFlat() {   // the page in its own place again, whatever was moving
+        if (zShade != null) { ((ViewGroup) getWindow().getDecorView()).removeView(zShade); zShade = null; }
         if (root == null) return;
-        root.setScaleX(1f); root.setScaleY(1f); root.setAlpha(1f); root.setTranslationY(0f); root.setForeground(null);
+        root.setScaleX(1f); root.setScaleY(1f); root.setAlpha(1f); root.setTranslationY(0f); root.setLayerType(View.LAYER_TYPE_NONE, null);
         root.setClipToOutline(false); root.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
     }
 

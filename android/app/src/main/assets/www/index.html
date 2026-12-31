@@ -2050,12 +2050,12 @@ function goZoom(view) {   // in: the mushaf grows out of its card (zoom in); out
   const rise = [{ transform: 'scale(.5)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }];
   if (isQ) {   // a sheet of the page's colour rises first; the page is drawn under it
     veil.style.opacity = 1; document.body.appendChild(veil);
-    veil.animate(rise, { duration: 460, fill: 'both', easing: 'cubic-bezier(.2,.8,.2,1)' });
-    qSteps([[470, swap], [qReady, () => { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); }], [170, end]]);
+    veil.animate(rise, { duration: 640, fill: 'both', easing: 'cubic-bezier(.4,.02,.16,1)' });
+    qSteps([[650, swap], [qReady, () => { veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }); }], [170, end]]);
   } else {
     swap(); veil.style.opacity = 1; document.body.appendChild(veil);
-    veil.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .3 }, { transform: 'scale(.5)', opacity: 0 }], { duration: 400, fill: 'both', easing: 'cubic-bezier(.4,0,.2,1)' });
-    qSteps([[410, end]]);
+    veil.animate(rise, { duration: 640, fill: 'both', easing: 'cubic-bezier(.4,.02,.16,1)', direction: 'reverse' });   // the same movement, backwards
+    qSteps([[650, end]]);
   }
 }
 /* The mushaf's data (2.6 MB) and its page font are read while the home screen is idle. Reading them during the zoom is what made it stutter */
@@ -2085,7 +2085,7 @@ function goZoomApp(view, isQ) {
     [() => drawn, () => { removeEventListener('resize', rs); drawn = false; swap(); }],
     [isQ ? qReady : 0, () => frames(2, () => { drawn = true; })],
     [() => drawn, () => AndroidBridge.zoomGo()],
-    [isQ ? 520 : 440, () => document.body.classList.remove('q-zoom')]
+    [680, () => document.body.classList.remove('q-zoom')]
   ];
   qSteps(st);
   const all = qTrans; qTrans = () => { all(); AndroidBridge.zoomClear(); };   // asked for something else in the middle: no movement, straight there
