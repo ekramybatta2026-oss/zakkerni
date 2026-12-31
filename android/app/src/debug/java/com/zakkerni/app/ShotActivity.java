@@ -34,7 +34,8 @@ public class ShotActivity extends Activity {
         if (getIntent().hasExtra("shr")) {
             Bridge br = new Bridge(this); br.shareReset(); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-545.jpg"); br.shareAddFile("data:image/png;base64,iVBORw0KGgo=", "Quran-546.jpg");
             for (String q : new String[]{"orig/Quran-545.jpg", "a.png"}) { android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".files", new java.io.File(getCacheDir(), "share/" + q)); android.util.Log.i("SHOT", u + " " + getContentResolver().getType(u)); }
-            android.util.Log.i("SHOT", "sent " + br.shareFlushFiles("test")); return;
+            android.util.Log.i("SHOT", "apps " + br.shareApps());
+            final String[] to = {"wa", "waf", "tg"}; for (int i = 0; i < 3; i++) { final String t = to[i]; new android.os.Handler().postDelayed(() -> android.util.Log.i("SHOT", t + " sent " + br.shareFilesTo(t, "test")), 1000 + i * 3000); } return;
         }
         if (getIntent().hasExtra("ban")) { AdhanScheduler.prefs(this).edit().putString("lang", getIntent().hasExtra("eng") ? "en" : "ar").commit(); android.util.Log.i("SHOT", "banner " + AdhanBanner.show(this, getIntent().hasExtra("eng") ? "المغرب" : "العشاء", "6:45")); finish(); return; }
         if (getIntent().hasExtra("host")) {   // the way a real home screen does it: a bound widget, updated through the system

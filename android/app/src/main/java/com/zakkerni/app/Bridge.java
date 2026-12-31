@@ -438,7 +438,7 @@ public class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    /** A full-size picture. Every app gets it as a picture; Telegram gets it as a file (see ShareProvider). Ended with shareFlushFiles. */
+    /** A full-size picture. Ended with shareFilesTo. */
     @JavascriptInterface
     public boolean shareAddFile(String dataUrl, String name) {
         try {
@@ -451,24 +451,35 @@ public class Bridge {
         } catch (Exception e) { return false; }
     }
 
-    @JavascriptInterface
-    public boolean shareFlushFiles(String text) { return flush(text, "*/*"); }
-
     private static final String[] TELEGRAM = {"org.telegram.messenger", "org.telegram.messenger.web", "org.telegram.messenger.beta", "org.telegram.plus", "org.thunderdog.challegram"};
 
-    /** Telegram's own version of the shared list: the same files, announced as files so they are not shrunk. */
-    private void rawForTelegram(Intent chooser) {
-        java.util.ArrayList<android.net.Uri> raw = new java.util.ArrayList<>();
-        for (android.net.Uri u : multi) raw.add(u.buildUpon().appendQueryParameter("raw", "1").build());
-        android.os.Bundle all = new android.os.Bundle();
-        for (String p : TELEGRAM) {
-            try {
-                ctx.getPackageManager().getPackageInfo(p, 0);
-                for (android.net.Uri u : raw) ctx.grantUriPermission(p, u, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                android.os.Bundle b = new android.os.Bundle(); b.putParcelableArrayList(Intent.EXTRA_STREAM, raw); all.putBundle(p, b);
-            } catch (Exception e) { /* not installed */ }
-        }
-        if (!all.isEmpty()) chooser.putExtra(Intent.EXTRA_REPLACEMENT_EXTRAS, all);
+    private boolean has(String p) { try { ctx.getPackageManager().getPackageInfo(p, 0); return true; } catch (Exception e) { return false; } }
+    private String telegram() { for (String p : TELEGRAM) if (has(p)) return p; return ""; }
+
+    /** Which chat apps are here, for the sheet that follows «full size»: wa, wb (business), tg. */
+    @JavascriptInterface
+    public String shareApps() { return (has("com.whatsapp") ? "wa " : "") + (has("com.whatsapp.w4b") ? "wb " : "") + (telegram().isEmpty() ? "" : "tg"); }
+
+    /** Sends the added files to one app, each the way it understands them.
+     *  wa, wb: pictures. waf, wbf: the same pictures offered as documents. tg: files (never shrunk). "": the system's list, as pictures.
+     *  No caption for WhatsApp: beside a mixed type it keeps the words and drops the pictures. */
+    @JavascriptInterface
+    public boolean shareFilesTo(String to, String text) {
+        if (multi.isEmpty()) return false;
+        boolean tg = to.equals("tg"), doc = to.endsWith("f"); String pkg = tg ? telegram() : to.startsWith("wa") ? "com.whatsapp" : to.startsWith("wb") ? "com.whatsapp.w4b" : "";
+        if (pkg.isEmpty()) return flush("", "image/jpeg");
+        java.util.ArrayList<android.net.Uri> l = new java.util.ArrayList<>();
+        for (android.net.Uri u : multi) l.add(tg ? u.buildUpon().appendQueryParameter("raw", "1").build() : u);
+        try {
+            Intent s = new Intent(Intent.ACTION_SEND_MULTIPLE).setPackage(pkg).setType(tg ? "*/*" : doc ? "application/octet-stream" : "image/jpeg")
+                    .putParcelableArrayListExtra(Intent.EXTRA_STREAM, l).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            if (tg && text != null && !text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
+            android.content.ClipData cd = android.content.ClipData.newRawUri("", l.get(0));
+            for (int i = 1; i < l.size(); i++) cd.addItem(new android.content.ClipData.Item(l.get(i)));
+            s.setClipData(cd);
+            (MainActivity.current != null ? MainActivity.current : ctx).startActivity(s);
+            return true;
+        } catch (Exception e) { AdhanLog.add(ctx, "مشاركة: " + e.getClass().getSimpleName()); return flush("", "image/jpeg"); }
     }
 
     /** Share all added pictures at once (each page separate), with a caption listing the pages. */
@@ -487,7 +498,6 @@ public class Bridge {
             s.setClipData(cd);
             Context a = MainActivity.current != null ? MainActivity.current : ctx;
             Intent ch = Intent.createChooser(s, "مشاركة").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            if (type.equals("*/*")) rawForTelegram(ch);
             a.startActivity(ch);
             return true;
         } catch (Exception e) { AdhanLog.add(ctx, "مشاركة: " + e.getClass().getSimpleName()); return false; }
