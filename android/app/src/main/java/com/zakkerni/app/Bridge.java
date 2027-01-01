@@ -461,12 +461,12 @@ public class Bridge {
     public String shareApps() { return (has("com.whatsapp") ? "wa " : "") + (has("com.whatsapp.w4b") ? "wb " : "") + (telegram().isEmpty() ? "" : "tg"); }
 
     /** Sends the added files to one app, each the way it understands them.
-     *  wa, wb: pictures. waf, wbf: the same pictures offered as documents. tg: files (never shrunk). "": the system's list, as pictures.
+     *  wa, wb: pictures. waf, wbf: the same pictures offered as documents. tg: pictures, so they arrive as an album. tgf: files (never shrunk). "": the system's list, as pictures.
      *  No caption for WhatsApp: beside a mixed type it keeps the words and drops the pictures. */
     @JavascriptInterface
     public boolean shareFilesTo(String to, String text) {
         if (multi.isEmpty()) return false;
-        boolean tg = to.equals("tg"), doc = to.endsWith("f"); String pkg = tg ? telegram() : to.startsWith("wa") ? "com.whatsapp" : to.startsWith("wb") ? "com.whatsapp.w4b" : "";
+        boolean tg = to.equals("tgf"), doc = to.endsWith("f"); String pkg = to.startsWith("tg") ? telegram() : to.startsWith("wa") ? "com.whatsapp" : to.startsWith("wb") ? "com.whatsapp.w4b" : "";
         if (pkg.isEmpty()) return flush("", "image/jpeg");
         java.util.ArrayList<android.net.Uri> l = new java.util.ArrayList<>();
         for (android.net.Uri u : multi) l.add(tg ? u.buildUpon().appendQueryParameter("raw", "1").build() : u);

@@ -5220,11 +5220,12 @@ function qMultiPick(p) {
 const qOrig = () => !!S.qorig && !S.qpdf;
 const qRatio = () => Math.max(1.6, Math.min(2.4, (screen.height || innerHeight) / (screen.width || innerWidth)));   // as in qPageCanvas
 const qWaW = (two) => Math.min(QSHW, Math.floor(two ? 2030 : 4080 / qRatio()));
+const qTgW = (two) => Math.floor(two ? 1276 : 2556 / qRatio());   // Telegram keeps 2560 in HD and 1280 otherwise: exactly this size or half of it stays sharp
 async function qShareFiles(list, text, two) {   // list: [name, a function that draws it in a given width]
   const NB = window.AndroidBridge && AndroidBridge.shareFilesTo && AndroidBridge.shareAddFile;
   const go = async (to) => {
     toast('جارٍ تجهيز الصور…'); await qWait(60);
-    const W = /^w[ab]$/.test(to) ? qWaW(two) : QSHW;
+    const W = /^w[ab]$/.test(to) ? qWaW(two) : to === 'tg' ? qTgW(two) : QSHW;
     try {
       if (NB) {
         AndroidBridge.shareReset();
@@ -5238,7 +5239,7 @@ async function qShareFiles(list, text, two) {   // list: [name, a function that 
   const A = NB ? AndroidBridge.shareApps().trim().split(' ').filter(Boolean) : []; if (!A.length) return go('');
   const rows = [];
   for (const [k, n] of [['wa', T2('واتساب', 'WhatsApp')], ['wb', T2('واتساب أعمال', 'WhatsApp Business')]]) if (A.includes(k)) rows.push([k, 'share', n, T2('صورة: اضغط HD أعلى الشاشة قبل الإرسال', 'Picture: tap HD at the top before sending')], [k + 'f', 'folder', T2(n + ' — بدون ضغط', n + ' — uncompressed'), T2('كملف بالدقة الكاملة', 'As a file in full size')]);
-  if (A.includes('tg')) rows.push(['tg', 'nav', T2('تليجرام', 'Telegram'), T2('بالدقة الكاملة', 'In full size')]);
+  if (A.includes('tg')) rows.push(['tg', 'nav', T2('تليجرام', 'Telegram'), T2('ألبوم صور تفتح بضغطة', 'An album of pictures')], ['tgf', 'folder', T2('تليجرام — بدون ضغط', 'Telegram — uncompressed'), T2('كملفات بالدقة الكاملة', 'As files in full size')]);
   rows.push(['', 'tools', T2('تطبيق آخر', 'Another app'), T2('من قائمة الجوال', "From the phone's list")]);
   const sh = $('#qSheet');
   sh.innerHTML = `<div class="qs-card qs-app"><div class="qs-h"><b>${T2('أين ترسلها؟', 'Send to')}</b><button class="pb sm" id="qsX">${ico('x')}</button></div>
