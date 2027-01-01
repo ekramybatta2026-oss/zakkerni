@@ -1284,6 +1284,8 @@ body.kb .nav{display:none}body.kb.ck1 main{padding-bottom:8px}body.kb #v-player 
 .papp #splash{background:radial-gradient(circle at 50% 42%,#2F8A62,#154A33 46%)!important}.papp:not(.rdy) #splash *{visibility:hidden!important;animation:none!important}
 /* the two detailed signs are drawn a little larger than the rest */
 .nav svg.dk{width:28px!important;height:28px!important;margin:-2px 0}.hc .bx svg.i{width:30px;height:30px}#v-home .qpg .ti svg.i,#v-home.tight .qpg .ti svg.i{width:80%;height:80%}#tbA.tba svg.i:first-child{width:27px;height:27px}.aztb svg.i{width:27px;height:27px}
+.agl{overflow:hidden;padding:0!important}.agl::before,.agl::after{content:"";display:block;height:4px}.agl::after{height:14px}.agl button{width:calc(100% - 28px)!important;margin:0 14px 9px;padding:12px 14px!important;border-radius:16px!important;background:var(--surface)!important;box-shadow:var(--card-sh)}.agl button:last-child{margin-bottom:0}.agl button:active{transform:scale(.985)}
+.ag{transition:background .25s}.ag.open:not(.shut){background:var(--surface-2)}.ag.open:not(.shut) .agh .ti{background:var(--purple);color:#fff}.ag.open:not(.shut) .agh b{color:var(--purple)}[data-theme="dark"] .ag.open:not(.shut) .agh b{color:#D9B8F5}.ag.open.shut .agh>svg.i{transform:none}
 /* the sheet of the adhkar's script: white cards with the app's own shadow on a tinted ground */
 .zs-card.zfk{background:var(--bg);max-height:90%;padding-inline:16px}.zfk .tr-h{margin-bottom:10px}.zcd{background:var(--surface)!important;box-shadow:var(--card-sh);border-radius:20px!important}
 .zfk .zfp{min-height:84px;max-height:150px;margin:0;border-radius:22px!important}.zfk .zfl{display:flex;justify-content:space-between;align-items:center;margin:15px 4px 8px;font-size:15px;font-weight:800;color:var(--purple)}[data-theme="dark"] .zfk .zfl{color:#D9B8F5}
@@ -2437,6 +2439,15 @@ function renderHome() {
 }
 
 /* ---------- The adhkar and the tools: a page each ---------- */
+/* a group of adhkar drops down under its row, and folds back up */
+function azFold(g, on) {
+  const L = g.querySelector('.agl'); L.getAnimations && L.getAnimations().forEach(a => a.cancel());
+  g.classList.toggle('shut', !on); if (on) g.classList.add('open');
+  const end = () => { if (!on) g.classList.remove('open', 'shut'); };
+  if (!L.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return end();
+  const h = L.offsetHeight + 'px', K = [{ height: '0px', opacity: .2 }, { height: h, opacity: 1 }], a = L.animate(on ? K : K.reverse(), { duration: on ? 300 : 230, easing: 'cubic-bezier(.22,.8,.3,1)' });
+  a.onfinish = end;
+}
 let azOpen = null;   // the group of occasions that is open
 let azTab = 0;   // 0: adhkar, 1: supplications
 function renderAzkar() {
@@ -2450,7 +2461,16 @@ function renderAzkar() {
   v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => navTo(b.dataset.open));
   v.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { if (azTab === +b.dataset.t) return; azTab = +b.dataset.t; renderAzkar(); window.scrollTo({ top: 0 }); });
   $('#azF').onclick = () => navTo('favs'); $('#azG').onclick = zfSheet;
-  v.querySelectorAll('.agh').forEach(b => b.onclick = () => { const g = b.parentElement, on = !g.classList.contains('open'); v.querySelectorAll('.ag.open').forEach(x => x.classList.remove('open')); g.classList.toggle('open', on); azOpen = on ? +g.dataset.g : null; });
+  v.querySelectorAll('.agh').forEach(b => b.onclick = () => {
+    const g = b.parentElement, on = !g.classList.contains('open') || g.classList.contains('shut'), top = b.getBoundingClientRect().top;
+    v.querySelectorAll('.ag.open').forEach(x => { if (x !== g) azFold(x, false); }); azFold(g, on); azOpen = on ? +g.dataset.g : null; tick('tap');
+    const t0 = performance.now(), hold = () => {   // the row under the finger stays where it is while another one above it closes
+      if (!b.isConnected) return; const d = b.getBoundingClientRect().top - top; if (Math.abs(d) > .5) window.scrollBy(0, d);
+      if (performance.now() - t0 < 330) return requestAnimationFrame(hold);
+      const nav = $('.nav-in') || $('.nav'), low = (nav ? nav.getBoundingClientRect().top : innerHeight) - 12, r = g.getBoundingClientRect(), up = Math.min(r.bottom - low, r.top - 96);
+      if (on && up > 4) window.scrollBy({ top: up, behavior: 'smooth' });   // the whole list comes above the bar
+    }; requestAnimationFrame(hold);
+  });
 }
 /* ---------- How the adhkar are written: the script, its size and its colour ---------- */
 /* [name, family, size against Cairo, line height against Cairo, weight, smallest size on a card] */
