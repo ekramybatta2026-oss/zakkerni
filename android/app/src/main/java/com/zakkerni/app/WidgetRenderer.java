@@ -426,7 +426,10 @@ final class WidgetRenderer {
             int rep = p != null ? p.repeat : sp.getInt("repeat", 0);
             boolean timer = p != null && (p.sleepAt > 0 || p.sleepEnd);
             v.setInt(R.id.p_shuf, "setColorFilter", sh ? hi : (main & 0x99FFFFFF));
-            v.setInt(R.id.p_rep, "setColorFilter", rep > 0 ? hi : (main & 0x99FFFFFF));
+            // off: off-white · the list again: copper · the same track again: copper with a 1 inside
+            v.setImageViewResource(R.id.p_rep, rep == 2 ? R.drawable.ic_p_repeat_one : R.drawable.ic_p_repeat);
+            v.setInt(R.id.p_rep, "setColorFilter", rep > 0 ? hi : darkText(g) ? (main & 0x99FFFFFF) : 0xFFF6F0E3);
+            v.setContentDescription(R.id.p_rep, L.t(rep == 2 ? "تكرار المقطع الحالي" : rep == 1 ? "تكرار القائمة" : "بدون تكرار"));
             v.setInt(R.id.p_timer, "setColorFilter", timer ? hi : (main & 0x99FFFFFF));
             v.setOnClickPendingIntent(R.id.p_shuf, playerAction(c, PlayerService.A_SHUFFLE_T, 74));
             v.setOnClickPendingIntent(R.id.p_rep, playerAction(c, PlayerService.A_REPEAT_C, 75));
