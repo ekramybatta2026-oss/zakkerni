@@ -27,8 +27,18 @@ final class NotifCard {
         b.setCustomContentView(view(c, title, sub, playing, prev, toggle, next));
     }
 
+    /** The player app's card: the same one, but tied to the media session, so that the lock screen still knows it for a player; open, all of it is centred. */
+    static void media(Context c, Notification.Builder b, android.media.session.MediaSession.Token tok, String title, String sub, boolean playing, PendingIntent prev, PendingIntent toggle, PendingIntent next) {
+        b.setStyle(new Notification.DecoratedMediaCustomViewStyle().setMediaSession(tok));
+        b.setCustomContentView(view(c, title, sub, playing, prev, toggle, next));
+        b.setCustomBigContentView(fill(c, new RemoteViews(c.getPackageName(), R.layout.notif_card_big), title, sub, playing, prev, toggle, next));
+    }
+
     private static RemoteViews view(Context c, String title, String sub, boolean playing, PendingIntent prev, PendingIntent toggle, PendingIntent next) {
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.notif_card);
+        return fill(c, new RemoteViews(c.getPackageName(), R.layout.notif_card), title, sub, playing, prev, toggle, next);
+    }
+
+    private static RemoteViews fill(Context c, RemoteViews v, String title, String sub, boolean playing, PendingIntent prev, PendingIntent toggle, PendingIntent next) {
         v.setTextViewText(R.id.nc_title, title);
         v.setTextViewText(R.id.nc_artist, sub);
         v.setViewVisibility(R.id.nc_artist, sub == null || sub.isEmpty() ? View.GONE : View.VISIBLE);

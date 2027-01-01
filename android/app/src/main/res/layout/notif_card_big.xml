@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the card when it is open: everything on the centre line of the card. The system leaves 52dp for the picture at the start and 16dp at the end: the padding evens them -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" tools:ignore="UnusedAttribute" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:paddingEnd="36dp" android:paddingTop="2dp" android:paddingBottom="8dp">
+    <TextView android:id="@+id/nc_title" android:textAppearance="@android:style/TextAppearance.Material.Notification.Title" android:layout_width="match_parent" android:layout_height="27dp" android:gravity="center" android:textAlignment="center" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="18dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="13dp" android:autoSizeMaxTextSize="18dp" />
+    <TextView android:id="@+id/nc_artist" android:textAppearance="@android:style/TextAppearance.Material.Notification" android:layout_width="match_parent" android:layout_height="22dp" android:gravity="center" android:textAlignment="center" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:textSize="14dp" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="10dp" android:autoSizeMaxTextSize="14dp" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:orientation="horizontal" android:gravity="center" android:layoutDirection="ltr">
+        <ImageView android:id="@+id/nc_prev" android:layout_width="46dp" android:layout_height="46dp" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/nc_play" android:layout_width="56dp" android:layout_height="56dp" android:layout_marginLeft="20dp" android:layout_marginRight="20dp" android:scaleType="fitCenter" />
+        <ImageView android:id="@+id/nc_next" android:layout_width="46dp" android:layout_height="46dp" android:scaleType="fitCenter" />
+    </LinearLayout>
+</LinearLayout>

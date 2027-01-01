@@ -566,8 +566,11 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         if (AdhanScheduler.playerOnly(this)) {
             // the player app: the plain media card tied to the session, on every make. It is what the phone builds its own player from on the lock
             // screen and in the shade; the drawn card below carries no session, so the phone took it for an ordinary notification
-            b.setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
             b.setLargeIcon(art != null ? art : WidgetRenderer.fallbackArt(this));
+            if (NotifCard.use()) {   // vivo draws the card itself, to one side: our own contents in it, centred
+                b.setActions();
+                NotifCard.media(this, b, ms.getSessionToken(), L.t(title.isEmpty() ? getString(R.string.app_name) : title), L.t(artist == null ? "" : artist), isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
+            } else b.setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
             return b.build();
         }
         if (NotifCard.use()) {
