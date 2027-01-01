@@ -306,6 +306,13 @@ public class Bridge {
         }).start();
     }
 
+    /** "adhan 1798830000000" or "silence ...": the last time the phone held the app back; "" = never */
+    @JavascriptInterface
+    public String missed() {
+        long t = AdhanScheduler.prefs(ctx).getLong("miss_at", 0);
+        return t == 0 ? "" : AdhanScheduler.prefs(ctx).getString("miss_k", "adhan") + " " + t;
+    }
+
     @JavascriptInterface
     public boolean canNotify() {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);

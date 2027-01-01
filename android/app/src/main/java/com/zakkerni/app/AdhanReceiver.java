@@ -34,6 +34,11 @@ public class AdhanReceiver extends BroadcastReceiver {
             long late = System.currentTimeMillis() - intent.getLongExtra("at", System.currentTimeMillis());
             AdhanLog.add(c, "وصل " + (pre ? "تنبيه قبل " : "أذان ") + name + (late > 30_000 ? " متأخرًا " + (late / 60_000) + " دقيقة" : " في موعده")
                     + (intent.getBooleanExtra("adhan", true) ? "" : " (الأذان مطفأ)"));
+            if (!pre && !intent.getBooleanExtra("test", false)) {
+                long pt = intent.getLongExtra("pt", 0);
+                AdhanScheduler.prefs(c).edit().putLong("fired_p", pt).apply();
+                if (late > 2 * 60_000L && AdhanScheduler.watched(c, pt)) AdhanScheduler.missed(c, "adhan");
+            }
             if (late > (pre ? 3 : 10) * 60_000L) AdhanLog.add(c, "تم تجاهله لأنه تأخّر كثيرًا");
             // the system delivered this alarm late (phone asleep under a battery manager): never play a stale adhan
             if (late > (pre ? 3 : 10) * 60_000L) {

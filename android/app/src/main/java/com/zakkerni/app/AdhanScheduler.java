@@ -75,6 +75,8 @@ final class AdhanScheduler {
     static void saveSettings(Context c, String json) {
         try {
             JSONObject o = new JSONObject(json);
+            String cfg = o.optInt("silent", 0) + "|" + o.optInt("sdelay", 5) + "|" + o.optJSONObject("sil");
+            if (!cfg.equals(prefs(c).getString("sil_cfg", ""))) prefs(c).edit().putString("sil_cfg", cfg).putLong("sil_cfg_at", System.currentTimeMillis()).apply();
             prefs(c).edit()
                     .putInt(KEY_VOL, o.optInt("vol", 75))
                     .putInt(KEY_PRE, o.optInt("pre", 5))
@@ -284,6 +286,7 @@ final class AdhanScheduler {
             if (prefs(c).getLong("sil_done", 0) == w[0]) return;
             if (!canSilence(c)) { AdhanLog.add(c, "الصامت: لا يوجد إذن عدم الإزعاج"); prefs(c).edit().putLong("sil_done", w[0]).apply(); return; }
             prefs(c).edit().putLong("sil_done", w[0]).putLong("sil_end", w[1]).apply();
+            if (now - w[0] > 3 * 60_000L && watched(c, w[0]) && prefs(c).getLong("sil_cfg_at", 0) < w[0]) missed(c, "silence");
             applySilence(c, w[1]);
             return;
         }
@@ -292,7 +295,31 @@ final class AdhanScheduler {
     /** checkSilence off the main thread: it can play a short tone first. */
     static void silenceSoon(Context c) {
         final Context a = c.getApplicationContext();
-        new Thread(() -> { try { checkSilence(a); armSilence(a); } catch (Exception ignored) { } }).start();
+        new Thread(() -> { try { checkMissed(a); checkSilence(a); armSilence(a); } catch (Exception ignored) { } }).start();
+    }
+
+    /* ---------- was a prayer missed because the phone stopped the app? ---------- */
+    /** The phone was on at that time, and the app had already been looking after the prayers. */
+    static boolean watched(Context c, long t) {
+        long since = prefs(c).getLong("miss_since", 0), boot = System.currentTimeMillis() - android.os.SystemClock.elapsedRealtime();
+        return since > 0 && since < t && boot < t - 60_000L;
+    }
+
+    static void missed(Context c, String what) {
+        prefs(c).edit().putString("miss_k", what).putLong("miss_at", System.currentTimeMillis()).apply();
+        AdhanLog.add(c, "silence".equals(what) ? "تأخّر الصامت: النظام أوقف التطبيق" : "فات الأذان أو تأخّر: النظام أوقف التطبيق");
+    }
+
+    /** The last prayer whose time has passed: did its alarm come? Asked once for each prayer. */
+    static void checkMissed(Context c) {
+        if (noAdhan(c)) return;
+        long now = System.currentTimeMillis(), last = 0;
+        if (prefs(c).getLong("miss_since", 0) == 0) { prefs(c).edit().putLong("miss_since", now).apply(); return; }
+        JSONArray a = list(c);
+        for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); long t = o == null ? 0 : o.optLong("t"); if (t > last && t < now - 3 * 60_000L) last = t; }
+        if (last == 0 || now - last > 24 * 3600_000L || prefs(c).getLong("miss_chk", 0) >= last) return;
+        prefs(c).edit().putLong("miss_chk", last).apply();
+        if (watched(c, last) && prefs(c).getLong("fired_p", 0) < last - 20 * 60_000L) missed(c, "adhan");
     }
 
     /** Alarm for the next start or end of a silence. */

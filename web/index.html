@@ -3834,7 +3834,8 @@ function dayCheck() {
 }
 setInterval(dayCheck, 60000);
 setTimeout(() => { if (!PAPP) try { bkAuto(); } catch (e) {} }, 9000);
-window.onNativeResume = () => { dayCheck(); tsbPull(); if (current === 'player' && $('#pList') && libLoad()) paintList(); if (QAPP || PAPP) return; try { bkAuto(); } catch (e) {} if (current === 'mosques' && $('#mTry')) renderMosques(); autoLocateIfStale(); scheduleNative(); if (current === 'adhan') { const v = $('#v-adhan'), y = v.scrollTop; renderAdhan(); v.scrollTop = y; } const z = $('#zSheet'); if (z && z.classList.contains('show') && z.querySelector('.prm')) permSheet(); };
+setTimeout(() => missSheet(), 9500);
+window.onNativeResume = () => { setTimeout(missSheet, 2500); dayCheck(); tsbPull(); if (current === 'player' && $('#pList') && libLoad()) paintList(); if (QAPP || PAPP) return; try { bkAuto(); } catch (e) {} if (current === 'mosques' && $('#mTry')) renderMosques(); autoLocateIfStale(); scheduleNative(); if (current === 'adhan') { const v = $('#v-adhan'), y = v.scrollTop; renderAdhan(); v.scrollTop = y; } const z = $('#zSheet'); if (z && z.classList.contains('show') && z.querySelector('.prm')) permSheet(); };
 function checkAdhan() {
   if (QAPP) return;
   if (NATIVE) return; // Android plays the adhan itself (works with the app closed)
@@ -3879,6 +3880,32 @@ function permRows() {
   if (!NATIVE) return '';
   const n = permMiss();
   return `<button class="set-row" id="pPerm" style="width:100%;text-align:start"><div class="ic2">${ico('bell')}</div><div class="lbl"><b class="${n ? 'danger' : ''}">${n ? T2(`أذونات الأذان: ناقص ${ar(n)}`, `Adhan permissions: ${n} missing`) : T2('أذونات الأذان', 'Adhan permissions')}</b></div>${ico('chev-l')}</button>`;
+}
+const VEN = {
+  samsung: ['سامسونج', 'Samsung', [['battery', 'افتح «البطارية» ثم «حدود الاستخدام في الخلفية»', 'Open Battery, then Background usage limits'], ['', 'أضف ذَكِّروني إلى «التطبيقات التي لا تنتقل للسكون أبدًا»', 'Add Zakkironi to Never sleeping apps']]],
+  xiaomi: ['شاومي وريدمي وبوكو', 'Xiaomi, Redmi and Poco', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Autostart for Zakkironi'], ['battery', 'اجعل موفّر البطارية «بلا قيود»', 'Set Battery saver to No restrictions'], ['popup', 'من «أذونات أخرى» فعّل «العرض على شاشة القفل» و«النوافذ المنبثقة في الخلفية»', 'In Other permissions allow Show on Lock screen and pop-up windows in the background']]],
+  oppo: ['أوبو وريلمي وون بلس', 'Oppo, Realme and OnePlus', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Auto launch for Zakkironi'], ['battery', 'من استخدام البطارية اسمح بالنشاط في الخلفية', 'In Battery usage allow background activity']]],
+  vivo: ['فيفو وآيكو', 'vivo and iQOO', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Autostart for Zakkironi'], ['popup', 'فعّل «النوافذ المنبثقة في الخلفية» و«العرض على شاشة القفل»', 'Allow background pop-ups and Display on lock screen'], ['battery', 'اسمح باستهلاك البطارية المرتفع في الخلفية', 'Allow high background power use']]],
+  huawei: ['هواوي وهونر', 'Huawei and Honor', [['auto', 'من «تشغيل التطبيقات» أوقف «الإدارة التلقائية» لذَكِّروني', 'In App launch turn off Manage automatically for Zakkironi'], ['', 'فعّل الخيارات الثلاثة: التشغيل التلقائي، والتشغيل الثانوي، والعمل في الخلفية', 'Turn on all three: Auto-launch, Secondary launch and Run in background']]],
+  tecno: ['تكنو وإنفينكس وآيتل', 'Tecno, Infinix and itel', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Auto-start for Zakkironi'], ['battery', 'اجعل استخدام البطارية «غير مقيّد»', 'Set battery use to Unrestricted']]],
+  asus: ['أسوس', 'Asus', [['auto', 'فعّل ذَكِّروني في مدير التشغيل التلقائي', 'Allow Zakkironi in Auto-start manager']]],
+};
+const venNow = () => VEN[VENDOR] || [T2('جوالك', 'Your phone'), 'Your phone', [['battery', 'من بطارية التطبيق اختر «غير مقيّد»', 'In the app’s battery page choose Unrestricted']]];
+/* shown only after the phone really held an adhan or a silence back: what to switch on in this make of phone. Once for each time, and not more often than every two days */
+function missSheet() {
+  if (!NATIVE || QAPP || PAPP || !AndroidBridge.missed || !S.prayer.on) return;
+  let m = ''; try { m = AndroidBridge.missed() || ''; } catch (e) {}
+  const [k, at] = m.split(' '), t = +at; if (!t || t <= (S.missSeen || 0) || Date.now() - (S.missAt || 0) < 2 * 864e5 || document.querySelector('#zSheet.show,.modal.show') || current === 'quran') return;
+  S.missSeen = t; S.missAt = Date.now(); save();
+  const V = venNow(), n = permMiss();
+  const sh = bottomSheet(`<div class="tr-h"><b>${k === 'silence' ? T2('تأخّر الوضع الصامت', 'Silent mode came late') : T2('تأخّر الأذان أو فاتك', 'An adhan was late or missed')}</b><small>${T2('يبدو أن الجوال أوقف ذَكِّروني في الخلفية. هذه الخطوات تساعد على منع ذلك', 'The phone seems to have stopped Zakkironi in the background. These steps help')}</small></div>
+    <div class="prm-h">${T2('خطوات ', 'Steps for ')}${EN ? V[1] : V[0]}</div>
+    <div class="prm st">${V[2].map(([v, a, e], i) => `<button ${v ? `data-v="${v}"` : 'disabled'}><i>${ar(i + 1)}</i><span><b>${T2(a, e)}</b></span>${v ? `<em>${T2('افتح', 'Open')}</em>` : ''}</button>`).join('')}</div>
+    ${n ? `<button class="btn ghost" id="msP" style="width:100%;margin-top:10px">${T2(`وأذونات الأذان ناقص منها ${ar(n)}`, `${n} adhan permissions are also missing`)}</button>` : ''}
+    <button class="btn primary" id="msX" style="width:100%;margin-top:12px">${T2('تم', 'Done')}</button>`);
+  sh.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { try { AndroidBridge.openVendor(b.dataset.v); } catch (e) {} });
+  const p = sh.querySelector('#msP'); if (p) p.onclick = permSheet;
+  sh.querySelector('#msX').onclick = () => sh.classList.remove('show');
 }
 function permSheet() {
   const call = (f, a) => { try { a === undefined ? AndroidBridge[f]() : AndroidBridge[f](a); } catch (e) {} };
