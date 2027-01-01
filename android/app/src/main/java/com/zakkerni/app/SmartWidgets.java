@@ -291,21 +291,73 @@ final class SmartWidgets {
             v.setViewVisibility(R.id.p_wave0, on ? View.GONE : View.VISIBLE);
             android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
             String nm = p != null ? p.title : sp.getString("title", ""), ar = p != null ? p.artist : sp.getString("artist", "");
-            if (g.wdp >= 220 && nm != null && !nm.isEmpty()) {
-                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - (k == WIDE ? 122 : 36));
+            if (g.wdp >= 170 && nm != null && !nm.isEmpty()) {
+                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - (k == WIDE ? 128 : 36));
                 v.setViewVisibility(R.id.p_artist, View.GONE);
-            }
-            if (k == WIDE || flat) {   // a narrow widget gives up the timer, then the shuffle: the circles never press on each other
-                v.setViewVisibility(R.id.p_timer, g.wdp > 0 && g.wdp < 285 ? View.GONE : View.VISIBLE);
-                v.setViewVisibility(R.id.p_shuf, g.wdp > 0 && g.wdp < 255 ? View.GONE : View.VISIBLE);
             }
         }
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
         text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
-        v.setInt(R.id.p_toggle, "setBackgroundResource", R.drawable.w_glass_on);
-        v.setInt(R.id.p_toggle, "setColorFilter", 0xFFFFFFFF);
+        buttons(c, v, g, k == WIDE, flat);
         return v;
+    }
+
+    /** The glass buttons. Their size comes from the widget's: as large as its width and height allow, with the gaps left equal by the layout. */
+    private static void buttons(Context c, RemoteViews v, WidgetRenderer.Cfg g, boolean wide, boolean flat) {
+        PlayerService p = PlayerService.inst;
+        android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
+        boolean sh = p != null ? p.shuffle : sp.getBoolean("shuffle", false), timer = p != null && (p.sleepAt > 0 || p.sleepEnd), on = p != null && p.isPlaying();
+        int rep = p != null ? p.repeat : sp.getInt("repeat", 0), hi = hi(g), off = WidgetRenderer.darkText(g) ? main(g) : 0xFFF6F0E3;
+        glass(c, v, R.id.p_shuf, R.drawable.ic_p_shuffle, sh ? hi : off, false);
+        glass(c, v, R.id.p_prev, R.drawable.ic_p_prev, off, false);
+        glass(c, v, R.id.p_toggle, on ? R.drawable.ic_p_pause : R.drawable.ic_p_play, 0xFFFFFFFF, true);
+        glass(c, v, R.id.p_next, R.drawable.ic_p_next, off, false);
+        glass(c, v, R.id.p_rep, rep == 2 ? R.drawable.ic_p_repeat_one : R.drawable.ic_p_repeat, rep > 0 ? hi : off, false);
+        glass(c, v, R.id.p_timer, R.drawable.ic_p_timer, timer ? hi : off, false);
+        float w = (g.wdp > 0 ? g.wdp : wide || flat ? 300 : 150) - 33, h = height(g) > 0 ? height(g) : wide ? 150 : 230, f;
+        if (wide || flat) {
+            // at full size: three of 38, two of 42 and one of 50, and at least 5 between them
+            boolean t = true, s = true;
+            f = (w - 30) / 248f;
+            if (f < .7f) { t = false; f = (w - 25) / 210f; }
+            if (f < .7f) { s = false; f = (w - 20) / 172f; }
+            f = Math.max(.6f, Math.min(1.5f, Math.min(f, h * (wide ? .315f : .225f) / 50f)));
+            v.setViewVisibility(R.id.p_timer, t ? View.VISIBLE : View.GONE); v.setViewVisibility(R.id.p_g2, t ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.p_shuf, s ? View.VISIBLE : View.GONE); v.setViewVisibility(R.id.p_g1, s ? View.VISIBLE : View.GONE);
+        } else f = Math.max(.6f, Math.min(1.5f, Math.min(((w + 33) * 1.12f - 33) / 3.25f * 1.25f / 50f - .04f, h * .205f / 50f)));
+        if (android.os.Build.VERSION.SDK_INT < 31) return;   // older phones keep the sizes of the layout
+        int[] id = {R.id.p_shuf, R.id.p_prev, R.id.p_toggle, R.id.p_next, R.id.p_rep, R.id.p_timer}; float[] z = {38, 42, 50, 42, 38, 38};
+        for (int i = 0; i < id.length; i++) {
+            v.setViewLayoutHeight(id[i], z[i] * f, android.util.TypedValue.COMPLEX_UNIT_DIP);
+            if (wide || flat) v.setViewLayoutWidth(id[i], z[i] * f, android.util.TypedValue.COMPLEX_UNIT_DIP);   // in two rows the columns share the width
+        }
+    }
+
+    private static final java.util.Map<Long, android.graphics.Bitmap> GLASS = new java.util.HashMap<>();
+    /** A circle of glass with its sign, as one picture, so that it grows and shrinks as a whole. */
+    private static synchronized void glass(Context c, RemoteViews v, int id, int icon, int tint, boolean big) {
+        long key = ((long) icon << 32) ^ (tint & 0xFFFFFFFFL) ^ (big ? 1L << 62 : 0);
+        android.graphics.Bitmap b = GLASS.get(key);
+        if (b == null) {
+            int n = 180; float r = n / 2f - 2;
+            b = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas k = new android.graphics.Canvas(b);
+            android.graphics.Paint q = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            android.graphics.Shader.TileMode cl = android.graphics.Shader.TileMode.CLAMP;
+            q.setShader(new android.graphics.LinearGradient(0, 0, 0, n, big ? new int[]{0xF5D98F52, 0xF5C4763A, 0xF5A85A24} : new int[]{0x42FFFFFF, 0x1FFFFFFF, 0x2EFFFFFF}, null, cl));
+            k.drawCircle(n / 2f, n / 2f, r, q);
+            q.setShader(new android.graphics.LinearGradient(0, n * .04f, 0, n * .46f, 0x4DFFFFFF, 0x05FFFFFF, cl));
+            k.drawOval(n * .14f, n * .035f, n * .86f, n * .46f, q);
+            q.setShader(null); q.setStyle(android.graphics.Paint.Style.STROKE); q.setStrokeWidth(3.4f); q.setColor(big ? 0x99FFE3C8 : 0x59FFFFFF);
+            k.drawCircle(n / 2f, n / 2f, r, q);
+            android.graphics.drawable.Drawable d = c.getDrawable(icon);
+            if (d != null) { d = d.mutate(); d.setTint(tint); int e = Math.round(n * (big ? .22f : .235f)); d.setBounds(e, e, n - e, n - e); d.draw(k); }
+            if (GLASS.size() > 30) GLASS.clear();
+            GLASS.put(key, b);
+        }
+        v.setInt(id, "setColorFilter", 0);   // the colours are in the picture
+        v.setImageViewBitmap(id, b);
     }
 
     private static android.graphics.Bitmap discPic; private static Object discOf;
