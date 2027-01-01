@@ -1289,7 +1289,7 @@ body.kb .nav{display:none}body.kb.ck1 main{padding-bottom:8px}body.kb #v-player 
 .zkf{margin-top:6px}.zkf .zkr{border-top:1px solid var(--line)}.zkf .zkr:first-child{border-top:0}
 .zk3{border-top:1px solid var(--line);padding:10px 0}.zk3:first-child{border-top:0}.zk3>b{display:block;font-size:15.5px;font-weight:700}.zk3>small{display:block;font-size:12.5px;font-weight:600;color:var(--soft)}.zk3 div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:7px}.zk3 .zkr{display:block;padding:0;border:0}.zk3 .zkr b{font-size:13.5px;text-align:center;margin-bottom:3px}.zk3 .zkr i{width:auto;padding:0 9px;gap:3px}
 .zkn>summary{display:flex;align-items:center;gap:10px;list-style:none;cursor:pointer;padding:3px 0!important}.zkn>summary::-webkit-details-marker{display:none}.zkn>summary span{flex:1;min-width:0}.zkn>summary small{display:block;font-size:12.5px;font-weight:600;color:var(--soft);line-height:1.5}.zkn>summary small:empty{display:none}.zkn>summary>svg.i{flex:none;width:18px;height:18px;color:var(--soft);transform:rotate(-90deg);transition:transform .2s}.zkn[open]>summary>svg.i{transform:rotate(90deg)}.zkn .zkl{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:15px;font-weight:700}
-.zkg h3 a.zkp{color:#C9650F;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:12px;background:rgba(242,138,50,.14);line-height:1.4}[data-theme="dark"] .zkg h3 a.zkp{color:#FFB877}.zkp svg.i{width:15px;height:15px}
+.zkg a.zkp{text-decoration:none;font-size:13.5px;font-weight:700}#zkGo{width:100%;margin:10px 0 2px;font-size:18px;font-weight:800;padding:13px}#zkGo:disabled{opacity:.4}.zkq{display:flex;justify-content:flex-end;margin-top:2px}.zkh.pop>b{animation:zkpop .35s ease-out}@keyframes zkpop{0%{transform:scale(.82);opacity:.3}60%{transform:scale(1.07)}100%{transform:none;opacity:1}}.zkg a.zkp{color:#C9650F;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:12px;background:rgba(242,138,50,.14);line-height:1.4}[data-theme="dark"] .zkg a.zkp{color:#FFB877}.zkp svg.i{width:15px;height:15px}
 body.kb .zkh{padding:7px 14px;border-radius:18px}body.kb .zkh :is(p,em){display:none}body.kb .zkh>b{font-size:22px}.q-in:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 1px var(--purple)}.q-panel .q-in:focus{border-color:var(--qm);box-shadow:0 0 0 1px var(--qm)}
 /* prayers and fasts to make up */
 .qdh .np{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.22);margin:8px 4px 6px;overflow:hidden}.qdh .np i{display:block;height:100%;border-radius:9px;background:#FFB24D}
@@ -2485,6 +2485,7 @@ const zkCur = () => { const c = ZK_CUR[city().tz]; return c ? T2(c[0], c[1]) : '
 const zak = () => (S.zak && S.zak.v ? S.zak : (S.zak = { v: {}, debt: 0, hd: 0, hm: 0, at: 0 }));
 const ZKG = { cash: ['cash'], gold: ['g24', 'g21', 'g18'], silver: ['sg'], stock: ['stock'], trade: ['trade'], owed: ['owed'] };   // each kind and its boxes
 const zkOn = (z, k) => (z.on && k in z.on ? !!z.on[k] : ZKG[k].some(x => numIn(z.v[x])) || (k === 'cash' && !z.on && !Object.keys(z.v).some(x => x !== 'pg' && x !== 'ps')));   // numbers saved before the choice existed stay in
+let zkNew = false;   // something changed since the last press of Calculate
 function zkCalc(z) {
   const off = {}; for (const k in ZKG) if (!zkOn(z, k)) ZKG[k].forEach(x => off[x] = 1);
   const V = (k) => off[k] ? 0 : numIn(z.v[k]), pg = V('pg'), ps = V('ps'), g = V('g24') + V('g21') * 21 / 24 + V('g18') * 18 / 24, sv = V('sg');
@@ -2497,7 +2498,7 @@ function zkCalc(z) {
   if (kinds === 1 && g) ok = net >= nG; else if (kinds === 1 && sv) ok = net >= nS;   // one metal: its own nisab
   else if (nS) ok = net >= nis;
   else if (nG && net >= nG) ok = true;   // above the nisab of gold, so above the lower one
-  else return { ...o, st: 'price', need: 's' };
+  else return { ...o, nis: 0, st: 'maybe', due: net * .025 };   // the price of silver is not known: 2.5%, on condition that the nisab is reached
   if (kinds === 1 && g) { o.nis = nG; o.by = 'g'; } if (kinds === 1 && sv) { o.nis = nS; o.by = 's'; }
   return { ...o, st: ok ? 'due' : 'less', due: ok ? net * .025 : 0 };
 }
@@ -2523,13 +2524,16 @@ function renderZakat() {
     trade: () => box('trade', T2('بضاعة للبيع', 'Goods for sale'), T2('بقيمتها اليوم', 'At today’s value'), cur),
     owed: () => box('owed', T2('ديون لك', 'Money owed to you'), T2('على قادر لا يماطل', 'By someone able and willing to pay'), cur) };
   const on = KIND.filter(([k]) => zkOn(z, k)).map(([k]) => k), gold = on.includes('gold'), silv = on.some(k => k !== 'gold');   // gold alone needs no price of silver
+  const look = `<a class="zkp" href="https://www.google.com/search?q=${encodeURIComponent(T2('سعر جرام الذهب عيار 24 وسعر جرام الفضة اليوم ' + (cur ? 'بال' + cur : ''), 'gold 24k and silver price per gram today ' + cur))}" target="_blank" rel="noopener">${ico('search')}${T2('اعرف السعر', 'Look it up')}</a>`;
   v.innerHTML = `<div class="sec-head" style="position:static"><h2>${T2('حاسبة الزكاة', 'Zakat calculator')}</h2></div>
     <div class="zkh" id="zkH"></div>
     <div class="zkg"><h3>${T2('ماذا تملك؟', 'What do you own?')}</h3><p>${T2('اختر كل ما عندك', 'Choose all that apply')}</p>
       <div class="zkt">${KIND.map(([k, i, l]) => `<button data-k="${k}" class="${on.includes(k) ? 'on' : ''}" aria-pressed="${on.includes(k)}">${ico(i)}${l}</button>`).join('')}</div>
-      <div class="zkf">${on.map(k => FLD[k]()).join('')}</div></div>
-    ${on.length ? `<div class="zkg"><h3>${T2('سعر الجرام اليوم', 'Price per gram today')}<a class="zkp" href="https://www.google.com/search?q=${encodeURIComponent(T2('سعر جرام الذهب عيار 24 وسعر جرام الفضة اليوم ' + (cur ? 'بال' + cur : ''), 'gold 24k and silver price per gram today ' + cur))}" target="_blank" rel="noopener">${ico('search')}${T2('اعرف السعر', 'Look it up')}</a></h3>
-      <div class="zkf">${gold ? box('pg', T2('ذهب عيار ٢٤', 'Gold 24k'), '', cur) : ''}${silv ? box('ps', T2('فضة', 'Silver'), on.includes('silver') ? '' : T2('لمعرفة النصاب', 'To work out the nisab'), cur) : ''}</div><p id="zkOld"></p></div>` : ''}
+      <div class="zkf">${on.map(k => FLD[k]()).join('')}${gold ? box('pg', T2('سعر جرام الذهب', 'Price of gold'), T2('عيار ٢٤ اليوم', '24k, per gram today'), cur) : ''}${on.includes('silver') ? box('ps', T2('سعر جرام الفضة', 'Price of silver'), T2('اليوم', 'Per gram today'), cur) : ''}</div>
+      ${gold || on.includes('silver') ? `<div class="zkq">${look}</div>` : ''}<p class="zko"></p>
+      <button class="btn primary" id="zkGo" ${on.length ? '' : 'disabled'}>${T2('احسب', 'Calculate')}</button></div>
+    ${silv && !on.includes('silver') ? `<div class="zkg"><h3>${T2('هل بلغ مالك النصاب؟', 'Has it reached the nisab?')}${look}</h3><p>${T2('اختياري: اكتب سعر جرام الفضة لنتأكد لك', 'Optional: enter the price of silver and we will check')}</p>
+      <div class="zkf">${box('ps', T2('سعر جرام الفضة', 'Price of silver'), T2('اليوم', 'Per gram today'), cur)}</div><p class="zko"></p></div>` : ''}
     <details class="zkg zkn"><summary><span>${T2('موعد زكاتك كل سنة', 'Your yearly zakat date')}<small id="zkW"></small></span>${ico('chev-l')}</summary><div class="zks"><select class="sel" id="zkDd" aria-label="${T2('اليوم', 'Day')}"><option value="0">${T2('اليوم', 'Day')}</option>${Array.from({ length: 30 }, (_, i) => `<option value="${i + 1}" ${z.hd === i + 1 ? 'selected' : ''}>${nd(i + 1)}</option>`).join('')}</select>
       <select class="sel" id="zkDm" aria-label="${T2('الشهر', 'Month')}"><option value="0">${T2('الشهر الهجري', 'Hijri month')}</option>${HM.map((m, i) => `<option value="${i + 1}" ${z.hm === i + 1 ? 'selected' : ''}>${m}</option>`).join('')}</select></div></details>
     <details class="zkg zkn" ${z.debt ? 'open' : ''}><summary><span>${T2('عليك ديون؟', 'Do you owe debts?')}</span>${ico('chev-l')}</summary>
@@ -2545,20 +2549,27 @@ function renderZakat() {
       <p>${T2('المصدر: دليل زكاة الأفراد، هيئة الزكاة والضريبة والجمارك، وفتاوى اللجنة الدائمة وابن باز وإسلام ويب. الحاسبة للمساعدة، واسأل أهل العلم في الحالات الخاصة.', 'Source: the ZATCA guide for individuals, fatwas of the Permanent Committee, Ibn Baz and Islamweb. An aid only; ask a scholar about special cases.')}</p></details>
     <button class="zkx" id="zkX">${ico('reset')} ${T2('مسح الأرقام', 'Clear the numbers')}</button>`.replace(/([٠-٩])/g, (d) => nd(d.charCodeAt(0) - 1632));
   const paint = () => {
-    const o = zkCalc(z), m = (x) => `${bigN(x, 2)}${cur ? ' ' + cur : ''}`;
-    const line = { none: T2('اختر ما تملك واكتب مقداره', 'Choose what you own and enter the amounts'), less: T2('لم يبلغ مالك النصاب، فلا زكاة عليه', 'Below the nisab: no zakat is due'), due: T2('إذا مرّت عليه سنة هجرية', 'If a Hijri year has passed'),
+    const c = zkCalc(z), o = zkNew && c.st !== 'none' ? { ...c, st: 'wait', all: 0 } : c, m = (x) => `${bigN(x, 2)}${cur ? ' ' + cur : ''}`;
+    const line = { none: T2('اختر ما تملك واكتب مقداره', 'Choose what you own and enter the amounts'), less: T2('لم يبلغ مالك النصاب، فلا زكاة عليه', 'Below the nisab: no zakat is due'), due: T2('بلغ النصاب، وتجب إذا مرّت عليه سنة هجرية', 'Nisab reached; due once a Hijri year has passed'), maybe: T2('إن بلغ مالك النصاب ومرّت عليه سنة هجرية', 'If it has reached the nisab and a Hijri year has passed'), wait: T2('اضغط «احسب» لمعرفة زكاتك', 'Press Calculate to see your zakat'),
       price: o.need === 'g' ? T2('أدخل سعر جرام الذهب', 'Enter the price of gold') : T2('أدخل سعر جرام الفضة', 'Enter the price of silver') }[o.st];
-    $('#zkH').innerHTML = `<small>${T2('مقدار زكاتك', 'Your zakat')}</small><b dir="auto">${o.st === 'due' ? m(o.due) : o.st === 'less' ? m(0) : '—'}</b><em>${line}</em>${o.all ? `<p>${T2('مالك', 'Total')} <b>${m(o.net)}</b>${o.nis ? `<u></u>${o.by === 's' ? T2('النصاب', 'Nisab') : T2('نصاب الذهب', 'Gold nisab')} <b>${m(o.nis)}</b>` : ''}</p>` : ''}`;
+    $('#zkH').innerHTML = `<small>${T2('مقدار زكاتك', 'Your zakat')}</small><b dir="auto">${o.st === 'due' || o.st === 'maybe' ? m(o.due) : o.st === 'less' ? m(0) : '—'}</b><em>${line}</em>${o.all ? `<p>${T2('مالك', 'Total')} <b>${m(o.net)}</b>${o.nis ? `<u></u>${o.by === 's' ? T2('النصاب', 'Nisab') : T2('نصاب الذهب', 'Gold nisab')} <b>${m(o.nis)}</b>` : o.st === 'maybe' ? `<u></u>${T2('النصاب: قيمة ' + nd(595) + ' جرام فضة', 'Nisab: the value of 595 g of silver')}` : ''}</p>` : ''}`;
     const age = z.at ? Math.floor((dayStart() - dayStart(z.at)) / 864e5) : 0;
-    if ($('#zkOld')) $('#zkOld').textContent = z.at && age > 0 && (numIn(z.v.pg) || numIn(z.v.ps)) ? T2('كتبت هذا السعر منذ ', 'Entered ') + cntA(age, DYW) + T2('، حدّثه قبل الحساب.', ' ago; update it first.') : '';
+    const old = z.at && age > 0 && (numIn(z.v.pg) || numIn(z.v.ps)) ? T2('كتبت هذا السعر منذ ', 'Entered ') + cntA(age, DYW) + T2('، حدّثه قبل الحساب.', ' ago; update it first.') : '';
+    v.querySelectorAll('.zko').forEach((p, k) => p.textContent = k ? (on.includes('gold') ? '' : old) : on.some(x => x === 'gold' || x === 'silver') ? old : '');
     const n = zkIn(); $('#zkW').textContent = n == null ? T2('اختر اليوم الذي بلغ فيه مالك النصاب، ونذكّرك كل سنة.', 'Pick the day your wealth reached the nisab; you will be reminded every year.') : zkWhen() + ' · ' + new Intl.DateTimeFormat(EN ? 'en-GB' : 'ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.now() + n * 864e5)).replace(/\d/g, d => nd(d));
   };
-  v.querySelectorAll('[data-z]').forEach(i => { i.oninput = () => { const k = i.dataset.z, x = numIn(i.value); if (x) z.v[k] = String(x); else delete z.v[k]; if (k === 'pg' || k === 'ps') z.at = Date.now(); save(); paint(); }; i.onfocus = () => { i.value = z.v[i.dataset.z] ? nd(z.v[i.dataset.z]) : ''; }; i.onblur = () => { i.value = sh(i.dataset.z); }; i.onkeydown = (e) => { if (e.key === 'Enter') i.blur(); }; });
+  v.querySelectorAll('[data-z]').forEach(i => { i.oninput = () => { const k = i.dataset.z, x = numIn(i.value); if (x) z.v[k] = String(x); else delete z.v[k]; if (k === 'pg' || k === 'ps') z.at = Date.now(); zkNew = true; save(); paint(); }; i.onfocus = () => { i.value = z.v[i.dataset.z] ? nd(z.v[i.dataset.z]) : ''; i.select(); requestAnimationFrame(() => { if (document.activeElement === i) i.select(); }); };   /* typing replaces the old number */ i.onblur = () => { i.value = sh(i.dataset.z); }; i.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); work(); } }; });
+  const work = () => {
+    if (document.activeElement) document.activeElement.blur(); zkNew = false; const o = zkCalc(z); paint(); tick(o.st === 'due' || o.st === 'maybe' ? 'done' : 'tap');
+    const miss = o.st === 'none' ? v.querySelector('.zkf [data-z]') : o.st === 'price' ? v.querySelector(`[data-z="${o.need === 'g' ? 'pg' : 'ps'}"]`) : null;
+    if (miss) return miss.focus();   // straight to the box that is still empty
+    const h = $('#zkH'); h.classList.remove('pop'); void h.offsetWidth; h.classList.add('pop'); };
+  $('#zkGo').onclick = work;
   v.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
-    const k = b.dataset.k, y = v.scrollTop, wy = window.scrollY, now = !zkOn(z, k), o = {}; KIND.forEach(([x]) => o[x] = zkOn(z, x) ? 1 : 0); o[k] = now ? 1 : 0; z.on = o; save(); tick('tap'); renderZakat(); v.scrollTop = y; window.scrollTo(0, wy); });
-  $('#zkD').onclick = () => { z.debt = z.debt ? 0 : 1; save(); $('#zkD').classList.toggle('on', !!z.debt); $('#zkDb').classList.toggle('hide', !z.debt); paint(); };
+    const k = b.dataset.k, y = v.scrollTop, wy = window.scrollY, now = !zkOn(z, k), o = {}; KIND.forEach(([x]) => o[x] = zkOn(z, x) ? 1 : 0); o[k] = now ? 1 : 0; z.on = o; zkNew = true; save(); tick('tap'); renderZakat(); v.scrollTop = y; window.scrollTo(0, wy); });
+  $('#zkD').onclick = () => { z.debt = z.debt ? 0 : 1; zkNew = true; save(); $('#zkD').classList.toggle('on', !!z.debt); $('#zkDb').classList.toggle('hide', !z.debt); paint(); };
   const when = () => { z.hd = +$('#zkDd').value; z.hm = +$('#zkDm').value; save(); paint(); scheduleReminders(); }; $('#zkDd').onchange = when; $('#zkDm').onchange = when;
-  $('#zkX').onclick = () => confirmBox(T2('هل تريد مسح كل الأرقام؟', 'Clear all the numbers?'), () => { const y = v.scrollTop; z.v = {}; z.at = 0; delete z.on; save(); renderZakat(); v.scrollTop = y; }, T2('نعم، امسح', 'Yes, clear'));
+  $('#zkX').onclick = () => confirmBox(T2('هل تريد مسح كل الأرقام؟', 'Clear all the numbers?'), () => { const y = v.scrollTop; z.v = {}; z.at = 0; delete z.on; zkNew = false; save(); renderZakat(); v.scrollTop = y; }, T2('نعم، امسح', 'Yes, clear'));
   paint();
 }
 
