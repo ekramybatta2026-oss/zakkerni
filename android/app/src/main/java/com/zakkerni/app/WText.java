@@ -27,7 +27,7 @@ final class WText {
         if (layout == R.layout.sw_clock_s) { if (id == R.id.k_temp) return 27.0f; if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_ap) return 22.2f; return 0; }
         if (layout == R.layout.sw_clock_t) { if (id == R.id.k_greg) return -20.0f; if (id == R.id.k_hijri) return -19.0f; if (id == R.id.k_temp) return 42.0f; if (id == R.id.k_max) return -15.0f; if (id == R.id.k_min) return -15.0f; if (id == R.id.w_city) return -20.0f; if (id == R.id.k_wdesc) return -17.0f; if (id == R.id.k_ap) return 24.0f; return 0; }
         if (layout == R.layout.sw_clock_w) { if (id == R.id.k_greg) return -18.0f; if (id == R.id.k_hijri) return -17.0f; if (id == R.id.k_temp) return 38.0f; if (id == R.id.k_max) return -15.0f; if (id == R.id.k_min) return -15.0f; if (id == R.id.w_city) return -19.0f; if (id == R.id.k_wdesc) return -16.0f; if (id == R.id.k_ap) return 23.4f; return 0; }
-        if (layout == R.layout.sw_play_t) { if (id == R.id.p_title) return 15.5f; if (id == R.id.p_artist) return -12.5f; if (id == R.id.p_sleep) return -11.0f; return 0; }
+        if (layout == R.layout.sw_play_t || layout == R.layout.sw_play_b) { if (id == R.id.p_title) return 15.5f; if (id == R.id.p_artist) return -12.5f; if (id == R.id.p_sleep) return -11.0f; return 0; }
         if (layout == R.layout.sw_play_w) { if (id == R.id.p_title) return 15.5f; if (id == R.id.p_artist) return -12.5f; if (id == R.id.p_sleep) return -11.0f; return 0; }
         if (layout == R.layout.sw_pray_r) { if (id == R.id.w_next) return 20.0f; if (id == R.id.k_ap) return 20.0f; return 0; }
         if (layout == R.layout.sw_pray_s) { if (id == R.id.w_next) return 20.0f; if (id == R.id.w_time) return -22.0f; if (id == R.id.w_city) return -14.0f; return 0; }
@@ -88,6 +88,28 @@ final class WText {
         for (int i = 0; i < best.length; i++) cv.drawText(best[i], mid ? w / 2f : w - side, px * 1.02f + i * step, p);
         v.setImageViewBitmap(id, b);
         v.setContentDescription(id, s);
+    }
+
+    /** The track and its artist on one line, the name heavier, as large as the room allows; a name that is far too long ends in dots. */
+    static void pair(Context c, RemoteViews v, int id, String a, int colA, String b, int colB, float dp, float roomDp) {
+        a = a.trim(); b = b == null ? "" : b.trim();
+        float den = c.getResources().getDisplayMetrics().density, px = dp * den, room = roomDp * den;
+        TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG), q = new TextPaint(p);
+        p.setTypeface(face(c, true)); p.setColor(colA); p.setTextSize(px); q.setTypeface(face(c, false)); q.setColor(colB); q.setTextSize(px * .88f);
+        String dot = b.isEmpty() ? "" : "  \u2022  ";
+        float all = p.measureText(a) + q.measureText(dot) + q.measureText(b), k = Math.max(.66f, Math.min(1, room / all));
+        px *= k; p.setTextSize(px); q.setTextSize(px * .88f);
+        if (q.measureText(b) > room * .45f) b = TextUtils.ellipsize(b, q, room * .45f, TextUtils.TruncateAt.END).toString();
+        float wd = q.measureText(dot), wb = q.measureText(b);
+        if (p.measureText(a) > room - wd - wb) a = TextUtils.ellipsize(a, p, room - wd - wb, TextUtils.TruncateAt.END).toString();
+        float wa = p.measureText(a), y = px * 1.02f; int side = Math.round(px * .06f) + 1;
+        Bitmap o = Bitmap.createBitmap(Math.max(1, (int) Math.ceil(wa + wd + wb) + 2 * side), Math.max(1, Math.round(px * 1.48f)), Bitmap.Config.ARGB_8888);
+        o.setDensity(c.getResources().getDisplayMetrics().densityDpi);
+        Canvas cv = new Canvas(o); cv.setDensity(Bitmap.DENSITY_NONE);
+        if (L.en()) { cv.drawText(a, side, y, p); cv.drawText(dot, side + wa, y, q); cv.drawText(b, side + wa + wd, y, q); }
+        else { cv.drawText(b, side, y, q); cv.drawText(dot, side + wb, y, q); cv.drawText(a, side + wb + wd, y, p); }
+        v.setImageViewBitmap(id, o);
+        v.setContentDescription(id, b.isEmpty() ? a : a + " \u2014 " + b);
     }
 
     private static float widest(String[] l, TextPaint p) { float m = 0; for (String x : l) m = Math.max(m, p.measureText(x)); return m; }

@@ -732,6 +732,12 @@ public class Bridge {
         }).start();
     }
 
+    /** The player's widgets: in the colours of the phone's wallpaper, or in the app's own. */
+    @JavascriptInterface
+    public boolean getWidgetPhone() { return PhoneColour.on(ctx); }
+    @JavascriptInterface
+    public void setWidgetPhone(boolean on) { PhoneColour.set(ctx, on); }
+
     /** One transparency for every widget, those on the screen and those added later. */
     @JavascriptInterface
     public void setWidgetOpacity(int o) { WidgetRenderer.setOpacity(ctx, Math.max(0, Math.min(100, o))); }

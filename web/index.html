@@ -3815,10 +3815,13 @@ function eRecolor() {
   st.textContent = `:root{--purple:#1F6B4A;--purple-d:#154A33;--purple-l:#2F8A62;--orange:#BC6C33;--orange-l:#DD9A5E;--lav:#E7EEE2;--soft-or:#E7EEE2;--night:#211812;--bg:#F6F0E3;--surface:#FFFCF5;--text:#2B2118;--muted:#756853;--line:rgba(94,69,38,.14);--shadow:0 6px 22px rgba(70,48,22,.12)}
 [data-theme="dark"]{--bg:#211812;--surface:#30241A;--surface-2:#403123;--lav:#403123;--text:#F6EFE0;--muted:#BFAE95;--line:rgba(246,239,224,.1);--shadow:0 6px 22px rgba(0,0,0,.4)}
 .papp .topbar{box-shadow:0 2px 24px rgba(70,48,22,.14)}
-.papp #v-player:not(.find) .pnow{padding-top:22px!important}.papp #v-player:not(.find) .pnow .part{position:relative;width:132px!important;height:132px!important;margin-bottom:20px!important;border-radius:50%!important;box-shadow:0 0 0 7px #FFFCF5,0 0 0 8px rgba(94,69,38,.12),0 22px 34px 2px rgba(60,40,16,.34),0 8px 14px rgba(60,40,16,.22)!important}.papp #v-player.find .pnow .part{border-radius:50%!important}
-[data-theme="dark"] .papp #v-player:not(.find) .pnow .part{box-shadow:0 0 0 7px #3B2C1F,0 0 0 8px rgba(255,240,216,.1),0 24px 36px 4px rgba(0,0,0,.62),0 8px 14px rgba(0,0,0,.4)!important}
+.papp #v-player:not(.find) .pnow{padding-top:32px!important}.papp #v-player:not(.find) .pnow .part{position:relative;overflow:visible;width:146px!important;height:146px!important;margin-bottom:30px!important;border-radius:50%!important;box-shadow:0 18px 30px rgba(60,40,16,.3),0 6px 12px rgba(60,40,16,.2)!important}.papp #v-player .pnow .part{border-radius:50%!important}.papp .pnow .part img{border-radius:50%}
+[data-theme="dark"] .papp #v-player:not(.find) .pnow .part{box-shadow:0 20px 32px rgba(0,0,0,.55),0 6px 12px rgba(0,0,0,.35)!important}
+.pwv{position:absolute;inset:-18.2%;z-index:-1;pointer-events:none;animation:pwvS .9s ease-in-out infinite alternate}.pwv svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform;animation:pwvR 9s linear infinite}.pwv svg:nth-child(2){animation:pwvR 14s linear infinite reverse}.pwv svg:nth-child(3){animation-duration:19s}
+.pnow:not(.play) .pwv,.pnow:not(.play) .pwv svg{animation-play-state:paused}.pwv{opacity:.55;transition:opacity .5s}.pnow.play .pwv{opacity:1}#v-player.find .pwv{display:none}#v-player .pnow .part{isolation:isolate}
+@keyframes pwvR{to{transform:rotate(360deg)}}@keyframes pwvS{from{transform:scale(.97)}to{transform:scale(1.03)}}@media(prefers-reduced-motion:reduce){.pwv,.pwv svg{animation:none}}
 .papp #v-player .pnow .part::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -12px 20px rgba(0,0,0,.26);pointer-events:none}
-@media(max-height:700px){.papp #v-player:not(.find) .pnow .part{width:92px!important;height:92px!important;margin-bottom:16px!important}}.papp .part{background:linear-gradient(145deg,#2F8A62,#154A33)}.papp .ptabs.seg{background:linear-gradient(160deg,#FFFCF5,#ECE3D0);box-shadow:0 6px 16px rgba(70,48,22,.16)}[data-theme="dark"] .papp .ptabs.seg{background:linear-gradient(160deg,#43341F,#34281B);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+@media(max-height:700px){.papp #v-player:not(.find) .pnow{padding-top:24px!important}.papp #v-player:not(.find) .pnow .part{width:100px!important;height:100px!important;margin-bottom:22px!important}}
 .papp .ptabs.seg button{color:#6B5D48}.papp .ptabs.seg button.on{color:#1F6B4A}[data-theme="dark"] .papp .ptabs.seg button{color:#CDBDA4}[data-theme="dark"] .papp .ptabs.seg button.on{color:#8FD0AC}
 [data-theme="dark"] .papp :is(.brand b,.tr-h b,.pb,.icon-btn,.pic){color:#8FD0AC}[data-theme="dark"] .papp .pb.sm{color:#CDBDA4}[data-theme="dark"] .papp .pb.sm.on{color:#E8AA72}[data-theme="dark"] .papp #pRep:not(.on){color:#F6F0E3}
 .papp .pb.big,.papp #v-player.find .pb.big{background:linear-gradient(145deg,#D98F52,#B5652B)!important;color:#fff!important;box-shadow:0 8px 20px rgba(160,88,36,.38)}.papp input[type=range]{accent-color:#BC6C33!important}[data-theme="dark"] .papp input[type=range]{accent-color:#DD9A5E!important}
@@ -4367,6 +4370,7 @@ function pSetSheet() {
   const sh = bottomSheet(`<div class="tr-h"><b>${T2('الإعدادات', 'Settings')}</b></div><div class="pst"><div><b>${T2('اللغة', 'Language')}</b>${seg('lg', [['ar', 'العربية'], ['en', 'English']], EN ? 'en' : 'ar')}</div>
     <div><b>${T2('المظهر', 'Theme')}</b>${seg('tm', [['light', T2('نهاري', 'Light')], ['dark', T2('ليلي', 'Dark')], ['auto', T2('تلقائي', 'Auto')]], s.theme)}</div>
     ${EN ? '' : `<div><b>الأرقام</b>${seg('dg', [['ar', '١٢٣'], ['en', '123']], s.digits || 'ar')}</div>`}
+    ${AndroidBridge.setWidgetPhone ? `<div><b>${T2('ألوان الويدجت', 'Widget colours')}</b>${seg('wp', [['1', T2('حسب الجوال', 'Phone’s')], ['0', T2('التطبيق', 'App’s')]], AndroidBridge.getWidgetPhone() ? '1' : '0')}</div>` : ''}
     ${AndroidBridge.setWidgetOpacity ? `<div style="display:block"><div style="display:flex;justify-content:space-between"><b>${T2('شفافية الويدجت', 'Widget transparency')}</b><b data-ar id="pstOL" style="color:var(--orange)"></b></div><input type="range" id="pstO" min="0" max="100" step="5" style="width:100%;margin:14px 0 2px" aria-label="${T2('شفافية الويدجت', 'Widget transparency')}"></div>` : ''}</div>
     <button class="btn ghost" id="pstL" style="width:100%;margin-bottom:10px">${T2('الظهور على شاشة القفل', 'Show on the lock screen')}</button>
     <button class="btn ghost" id="pstP" style="width:100%">${T2('سياسة الخصوصية', 'Privacy policy')}</button>`);
@@ -4374,6 +4378,7 @@ function pSetSheet() {
   sh.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { s.theme = b.dataset.tm; save(); applySettings(); pSetSheet(); });
   sh.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { s.digits = b.dataset.dg; save(); scheduleNative(); renderPlayer(); pSetSheet(); });
   sh.querySelector('#pstP').onclick = privacySheet;
+  sh.querySelectorAll('[data-wp]').forEach(b => b.onclick = () => { try { AndroidBridge.setWidgetPhone(b.dataset.wp === '1'); } catch (e) {} sh.querySelectorAll('[data-wp]').forEach(x => x.classList.toggle('on', x === b)); });
   const wo = sh.querySelector('#pstO'); if (wo) { const show = () => { sh.querySelector('#pstOL').textContent = nd(wo.value) + '%'; }; try { wo.value = 100 - AndroidBridge.getWidgetOpacity(); } catch (e) { wo.value = 0; } show(); let tm; wo.oninput = () => { show(); clearTimeout(tm); tm = setTimeout(() => { try { AndroidBridge.setWidgetOpacity(100 - wo.value); } catch (e) {} }, 150); }; }
   sh.querySelector('#pstL').onclick = () => { try { AndroidBridge.openNotifySettings(); } catch (e) {} };
 }
@@ -4594,6 +4599,11 @@ function undoBar(id) {
   document.body.appendChild(d); const tm = setTimeout(() => d.remove(), 7000);
   const b = d.querySelector('button'); if (b) b.onclick = () => { clearTimeout(tm); d.remove(); trackOp('restore', { i: id }); };
 }
+/* sound waves round the picture: three wavy rings turning against each other, breathing while it plays (the widget has the same: pw_rings.xml) */
+function pWaves() {
+  const ring = (R, a, n, f) => { let d = ''; for (let i = 0; i < 216; i++) { const t = Math.PI * i / 108, r = R + a * Math.sin(n * t + f); d += (i ? 'L' : 'M') + (100 + r * Math.cos(t)).toFixed(1) + ' ' + (100 + r * Math.sin(t)).toFixed(1); } return d + 'Z'; };
+  return '<i class="pwv" aria-hidden="true">' + [[82, 3.4, 11, 0, .95, 2, .1], [85.5, 5, 8, 1, .62, 1.7, .1], [89, 6.4, 6, 2, .36, 1.5, .09]].map(([R, a, n, f, o, w, k]) => { const d = ring(R, a, n, f); return `<svg viewBox="0 0 200 200" fill="none" stroke="none" style="color:#D08A4E"><path fill="currentColor" fill-opacity="${k}" fill-rule="evenodd" d="${d}M26 100a74 74 0 1 0 148 0a74 74 0 1 0-148 0Z"/><path stroke="currentColor" stroke-opacity="${o}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/></svg>`; }).join('') + '</i>';
+}
 function paintNow() {
   if (!$('#pTitle')) return;
   const has = PS.id > 0;
@@ -4601,6 +4611,7 @@ function paintNow() {
   $('#pArtist').textContent = has ? (PS.artist || '') : '';
   const box = $('#v-player .pnow'), key = PS.art ? PS.art.length + PS.art.slice(-40) : '';
   if (box.dataset.k !== key) { box.dataset.k = key; $('#pArt').innerHTML = PS.art ? `<img src="data:image/jpeg;base64,${PS.art}" alt="">` : ico('music'); }
+  if (PAPP && !box.querySelector('.pwv')) $('#pArt').insertAdjacentHTML('beforeend', pWaves());
   box.classList.toggle('play', !!PS.playing);
   $('#pTog').innerHTML = ico(PS.playing ? 'pause' : 'play');
   $('#pShuf').classList.toggle('on', !!PS.shuffle);

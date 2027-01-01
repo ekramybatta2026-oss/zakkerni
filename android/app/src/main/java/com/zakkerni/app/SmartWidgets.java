@@ -279,17 +279,50 @@ final class SmartWidgets {
         if (k == SMALL) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_S);
         if (k == ROW) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER);
         if (k == BIG) k = height(g) >= 215 ? TALL : WIDE;
+        boolean flat = k == TALL && g.wdp >= 262 && height(g) < 330;   // all the buttons on one row: they sit lower and leave their room to the picture
         float s = k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
-        RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : R.layout.sw_play_t, s);
+        RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : flat ? R.layout.sw_play_b : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
-        if (p != null && p.art != null && k != WIDE) v.setImageViewBitmap(R.id.p_art, WidgetRenderer.roundedCrop(p.art, 420, 420, 62));
         int sub = sub(g);
+        if (k != WIDE) {
+            v.setImageViewBitmap(R.id.p_art, disc(c, p != null ? p.art : null));
+            boolean on = p != null && p.isPlaying();   // the waves round the picture move while it plays
+            v.setViewVisibility(R.id.p_wave, on ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.p_wave0, on ? View.GONE : View.VISIBLE);
+            android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
+            String nm = p != null ? p.title : sp.getString("title", ""), ar = p != null ? p.artist : sp.getString("artist", "");
+            if (g.wdp >= 220 && nm != null && !nm.isEmpty()) {
+                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - 36);
+                v.setViewVisibility(R.id.p_artist, View.GONE);
+            }
+        }
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
         text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
         v.setInt(R.id.p_toggle, "setBackgroundResource", R.drawable.w_btn_on);
         v.setInt(R.id.p_toggle, "setColorFilter", 0xFFFFFFFF);
         return v;
+    }
+
+    private static android.graphics.Bitmap discPic; private static Object discOf;
+    /** The track's picture as a plain circle in the middle of a clear square: the waves (pw_rings) have the same square to themselves. */
+    private static synchronized android.graphics.Bitmap disc(Context c, android.graphics.Bitmap art) {
+        if (discPic != null && discOf == art) return discPic;
+        int n = 560, d = Math.round(n * .74f), o = (n - d) / 2;
+        android.graphics.Bitmap in = art;
+        if (in == null) {   // no picture: the app's icon, spread over the whole circle
+            in = android.graphics.Bitmap.createBitmap(d, d, android.graphics.Bitmap.Config.ARGB_8888);
+            android.graphics.Canvas k = new android.graphics.Canvas(in);
+            android.graphics.drawable.Drawable ic = c.getDrawable(c.getApplicationInfo().icon);
+            if (android.os.Build.VERSION.SDK_INT >= 26 && ic instanceof android.graphics.drawable.AdaptiveIconDrawable) {
+                android.graphics.drawable.AdaptiveIconDrawable a = (android.graphics.drawable.AdaptiveIconDrawable) ic; int e = d / 5;
+                for (android.graphics.drawable.Drawable x : new android.graphics.drawable.Drawable[]{a.getBackground(), a.getForeground()}) if (x != null) { x.setBounds(-e, -e, d + e, d + e); x.draw(k); }
+            } else if (ic != null) { ic.setBounds(0, 0, d, d); ic.draw(k); }
+        }
+        android.graphics.Bitmap out = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888);
+        new android.graphics.Canvas(out).drawBitmap(WidgetRenderer.roundedCrop(in, d, d, d / 2f), o, o, null);
+        discPic = out; discOf = art;
+        return out;
     }
 
     /* ---------- helpers ---------- */

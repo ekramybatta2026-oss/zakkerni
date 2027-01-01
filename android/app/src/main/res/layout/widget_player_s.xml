@@ -7,7 +7,7 @@
             <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0" />
             <FrameLayout android:id="@+id/p_box" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="936">
                 <ImageView android:id="@+id/wbg" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToOutline="true" android:scaleType="fitXY" android:src="@drawable/wbg_auto_2" android:contentDescription="@null" />
-                <ImageView android:id="@+id/wscrim" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:visibility="gone" android:src="@drawable/wbg_dark_2" android:contentDescription="@null" />
+                <ImageView android:id="@+id/wscrim" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToOutline="true" android:scaleType="fitXY" android:visibility="gone" android:src="@drawable/wbg_dark_2" android:contentDescription="@null" />
                 <ImageView android:id="@+id/p_art" android:layout_width="54dp" android:layout_height="54dp" android:layout_gravity="top|start" android:layout_marginStart="13dp" android:layout_marginTop="13dp" android:scaleType="fitCenter" android:src="@mipmap/ic_zakkironi" android:contentDescription="@null" />
                 <ImageView android:id="@+id/p_prev" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:contentDescription="@null" />
                 <ImageView android:id="@+id/p_next" android:layout_width="0dp" android:layout_height="0dp" android:visibility="gone" android:contentDescription="@null" />

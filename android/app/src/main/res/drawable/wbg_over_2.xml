@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- over a background in the phone's colour: light from the corner, the pattern -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><gradient android:angle="315" android:startColor="#26FFFFFF" android:centerColor="#00000000" android:endColor="#40000000" /><corners android:radius="22dp" /></shape></item>
+    <item><bitmap android:src="@drawable/wpat_kufi" android:tileMode="repeat" android:gravity="top|start" /></item>
+</layer-list>

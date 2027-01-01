@@ -381,6 +381,7 @@ final class WidgetRenderer {
         android.graphics.Bitmap cover = p != null ? p.art : null;
         v.setViewVisibility(R.id.wscrim, View.GONE);
         applyBg(v, g);   // the same background as every other widget, whatever is playing
+        PhoneColour.apply(c, v, g);
         v.setViewVisibility(R.id.p_art, View.VISIBLE);
         if (cover != null) v.setImageViewBitmap(R.id.p_art, roundedCrop(cover, 180, 180, 32));
         else v.setImageViewResource(R.id.p_art, c.getApplicationInfo().icon);
