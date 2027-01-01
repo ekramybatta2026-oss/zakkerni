@@ -563,6 +563,13 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, isPlaying() ? R.drawable.ic_p_pause : R.drawable.ic_p_play), L.t(isPlaying() ? "إيقاف مؤقت" : "تشغيل"), action(A_TOGGLE, 62)).build())
                 .addAction(new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, R.drawable.ic_p_next), L.t("التالي"), action(A_NEXT, 63)).build());
         b.setCategory(Notification.CATEGORY_TRANSPORT);
+        if (AdhanScheduler.playerOnly(this)) {
+            // the player app: the plain media card tied to the session, on every make. It is what the phone builds its own player from on the lock
+            // screen and in the shade; the drawn card below carries no session, so the phone took it for an ordinary notification
+            b.setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
+            b.setLargeIcon(art != null ? art : WidgetRenderer.fallbackArt(this));
+            return b.build();
+        }
         if (NotifCard.use()) {
             b.setActions();
             NotifCard.apply(this, b, L.t(title.isEmpty() ? getString(R.string.app_name) : title), L.t(artist == null ? "" : artist), isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
