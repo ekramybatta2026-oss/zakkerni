@@ -2487,8 +2487,7 @@ function renderTools() {
     ['calendar', 'التقويم', 'cal', h ? `${nd(h.d)} ${HM[h.m - 1]} ${nd(h.y)}` : 'هجري وميلادي', nd(d.getDate())],
     ['weather', 'الطقس', 'sun', wx ? wxD(wx.weather_code) + ' · ' + esc(c.name || '') : 'اليوم والأسبوع كله', wx ? deg(wx.temperature_2m) : ''],
     ['qibla', 'القبلة', 'compass', 'البوصلة واتجاه الكعبة', q != null ? nd(q) + '°' : ''],
-    ['zakat', T2('حاسبة الزكاة', 'Zakat calculator'), 'coins', zkIn() != null ? zkWhen() : T2('النقود والذهب والفضة والتجارة', 'Money, gold, silver and trade'), ''],
-    ['qada', T2('قضاء الصلاة والصيام', 'Make-up tracker'), 'qada', qdLeft() || qd().f ? [qdLeft() ? cntA(qdLeft(), PRW) : '', qd().f ? cntA(qd().f, DYW) + T2(' صيام', ' of fasting') : ''].filter(Boolean).join(' · ') : T2('سجّل ما عليك وتابع قضاءه', 'Record what you owe and track it'), '']];
+    ['zakat', T2('حاسبة الزكاة', 'Zakat calculator'), 'coins', zkIn() != null ? zkWhen() : T2('النقود والذهب والفضة والتجارة', 'Money, gold, silver and trade'), '']];   // the make-up tracker is off the list (his choice); its page and what was recorded in it are kept
   v.innerHTML = `<div class="sec-head" style="position:static"><h2>الأدوات</h2></div>
     <div class="tls">${rows.map(([k, l, i, m, x]) => `<button class="tl ${k}" data-open="${k}"><span class="ic">${ico(i)}</span><span class="tb"><b>${l}</b><small>${m}</small></span>${x ? `<span class="tx">${x}</span>` : ''}${ico('chev-l')}</button>`).join('')}</div>`;
   v.querySelectorAll('[data-open]').forEach(b => b.onclick = () => navTo(b.dataset.open));
@@ -5812,7 +5811,7 @@ setTimeout(qWarm, 4200);   // again, if the start had no time for it
 // installable web app (iPhone / any browser)
 if (!NATIVE && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 let start = (location.hash || '').slice(1); if (start === 'prefs') start = 'settings';
-go(SECTIONS[start] || ['azkar', 'tasbih', 'zakat', 'qada', 'tools', 'favs', 'settings', 'adhan', 'qibla', 'mosques', 'player', 'clock', 'weather', 'quran', 'alarm', 'timer', 'stopwatch', 'calendar', 'ramadan', 'kahf'].includes(start) ? start : 'home', false);
+go(SECTIONS[start] || ['azkar', 'tasbih', 'zakat', 'tools', 'favs', 'settings', 'adhan', 'qibla', 'mosques', 'player', 'clock', 'weather', 'quran', 'alarm', 'timer', 'stopwatch', 'calendar', 'ramadan', 'kahf'].includes(start) ? start : 'home', false);
 try { history.replaceState({ view: current }, '', '#' + (current === 'settings' ? 'prefs' : current)); } catch (e) {}
 if (QAPP && window.__qLogo) { const t0 = Date.now(); const iv = setInterval(() => { if (window.__qLogoDone || Date.now() - t0 > 3200) { clearInterval(iv); setTimeout(() => { $('#splash').classList.add('hide'); splashOff(); }, 350); } }, 100); }
 else if (current !== 'home' || document.hidden) { setTimeout(flyPrep, 200); setTimeout(flyIn, 480); }
