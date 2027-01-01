@@ -385,7 +385,7 @@ final class WidgetRenderer {
         if (cover != null) v.setImageViewBitmap(R.id.p_art, roundedCrop(cover, 180, 180, 32));
         else v.setImageViewResource(R.id.p_art, c.getApplicationInfo().icon);
         boolean dark = darkText(g);
-        int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = dark ? 0xFF6B5E7B : 0xDDF1E8F8;
+        int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = AdhanScheduler.playerOnly(c) ? (dark ? 0xFF756853 : 0xE6F6EFE0) : dark ? 0xFF6B5E7B : 0xDDF1E8F8;
         int hi = dark ? c.getColor(R.color.w_hi_d) : c.getColor(R.color.w_hi);
         float f = g.font == 0 ? 0.85f : g.font == 2 ? 1.2f : 1f;
 

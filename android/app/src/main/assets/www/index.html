@@ -4357,13 +4357,15 @@ function pSetSheet() {
   const seg = (k, L, on) => `<div class="seg" data-ar>${L.map(([v, l]) => `<button data-${k}="${v}" class="${on === v ? 'on' : ''}">${l}</button>`).join('')}</div>`, s = S.settings;
   const sh = bottomSheet(`<div class="tr-h"><b>${T2('الإعدادات', 'Settings')}</b></div><div class="pst"><div><b>${T2('اللغة', 'Language')}</b>${seg('lg', [['ar', 'العربية'], ['en', 'English']], EN ? 'en' : 'ar')}</div>
     <div><b>${T2('المظهر', 'Theme')}</b>${seg('tm', [['light', T2('نهاري', 'Light')], ['dark', T2('ليلي', 'Dark')], ['auto', T2('تلقائي', 'Auto')]], s.theme)}</div>
-    ${EN ? '' : `<div><b>الأرقام</b>${seg('dg', [['ar', '١٢٣'], ['en', '123']], s.digits || 'ar')}</div>`}</div>
+    ${EN ? '' : `<div><b>الأرقام</b>${seg('dg', [['ar', '١٢٣'], ['en', '123']], s.digits || 'ar')}</div>`}
+    ${AndroidBridge.setWidgetOpacity ? `<div style="display:block"><div style="display:flex;justify-content:space-between"><b>${T2('شفافية الويدجت', 'Widget transparency')}</b><b data-ar id="pstOL" style="color:var(--orange)"></b></div><input type="range" id="pstO" min="0" max="100" step="5" style="width:100%;margin:14px 0 2px" aria-label="${T2('شفافية الويدجت', 'Widget transparency')}"></div>` : ''}</div>
     <button class="btn ghost" id="pstL" style="width:100%;margin-bottom:10px">${T2('الظهور على شاشة القفل', 'Show on the lock screen')}</button>
     <button class="btn ghost" id="pstP" style="width:100%">${T2('سياسة الخصوصية', 'Privacy policy')}</button>`);
   sh.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if ((EN ? 'en' : 'ar') === b.dataset.lg) return; s.lang = b.dataset.lg; if (s.lang === 'en') s.digits = 'en'; save(); scheduleNative(); location.reload(); });
   sh.querySelectorAll('[data-tm]').forEach(b => b.onclick = () => { s.theme = b.dataset.tm; save(); applySettings(); pSetSheet(); });
   sh.querySelectorAll('[data-dg]').forEach(b => b.onclick = () => { s.digits = b.dataset.dg; save(); scheduleNative(); renderPlayer(); pSetSheet(); });
   sh.querySelector('#pstP').onclick = privacySheet;
+  const wo = sh.querySelector('#pstO'); if (wo) { const show = () => { sh.querySelector('#pstOL').textContent = nd(wo.value) + '%'; }; try { wo.value = 100 - AndroidBridge.getWidgetOpacity(); } catch (e) { wo.value = 0; } show(); let tm; wo.oninput = () => { show(); clearTimeout(tm); tm = setTimeout(() => { try { AndroidBridge.setWidgetOpacity(100 - wo.value); } catch (e) {} }, 150); }; }
   sh.querySelector('#pstL').onclick = () => { try { AndroidBridge.openNotifySettings(); } catch (e) {} };
 }
 let PS = {}, LIB = null, pTab = 'all', pQuery = '', pFolder = null, EQS = null;
