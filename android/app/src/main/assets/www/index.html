@@ -2072,7 +2072,7 @@ function goChrome(view) {   // everything that visibly changes the screen when e
   document.body.classList.remove('sec');
   if (view !== 'home') document.body.classList.remove('home1');
   document.body.classList.toggle('athome', view === 'home');
-  document.body.classList.toggle('ck1', ['adhan', 'player', 'favs', 'ramadan', 'tools', 'tasbih', 'mosques'].includes(view) || CKS.includes(view) || TOOLS.includes(view));
+  document.body.classList.toggle('ck1', ['adhan', 'player', 'favs', 'ramadan', 'tools', 'tasbih', 'mosques', 'qibla', 'qada'].includes(view) || CKS.includes(view) || TOOLS.includes(view));
   document.body.classList.toggle('qfull', isQ);
   if (wasQ === isQ) return;
   applySettings();
@@ -2481,12 +2481,10 @@ function zfSheet() {
 }
 function renderTools() {
   const v = $('#v-tools'), d = new Date(), h = hijriParts(d), c = city(), wx = S.wx && S.wx.d && Date.now() - S.wx.ts < 6 * 3600e3 ? S.wx.d.current : null;
-  const q = c.lat != null ? Math.round(bearing(c, KAABA)) : null;
   const rows = [
     ['clock', 'الوقت', 'clock', 'الساعة والمنبه والمؤقت وساعة الإيقاف', hm(d)],
     ['calendar', 'التقويم', 'cal', h ? `${nd(h.d)} ${HM[h.m - 1]} ${nd(h.y)}` : 'هجري وميلادي', nd(d.getDate())],
     ['weather', 'الطقس', 'sun', wx ? wxD(wx.weather_code) + ' · ' + esc(c.name || '') : 'اليوم والأسبوع كله', wx ? deg(wx.temperature_2m) : ''],
-    ['qibla', 'القبلة', 'compass', 'البوصلة واتجاه الكعبة', q != null ? nd(q) + '°' : ''],
     ['zakat', T2('حاسبة الزكاة', 'Zakat calculator'), 'coins', zkIn() != null ? zkWhen() : T2('النقود والذهب والفضة والتجارة', 'Money, gold, silver and trade'), '']];   // the make-up tracker is off the list (his choice); its page and what was recorded in it are kept
   v.innerHTML = `<div class="sec-head" style="position:static"><h2>الأدوات</h2></div>
     <div class="tls">${rows.map(([k, l, i, m, x]) => `<button class="tl ${k}" data-open="${k}"><span class="ic">${ico(i)}</span><span class="tb"><b>${l}</b><small>${m}</small></span>${x ? `<span class="tx">${x}</span>` : ''}${ico('chev-l')}</button>`).join('')}</div>`;
@@ -2872,9 +2870,9 @@ const SW = EN ? -1 : 1;   // which way "next" is
 const TABS = [...document.querySelectorAll('#nav button')].map(b => b.dataset.go);
 let tabBusy = false;
 const CKS = ['clock', 'alarm', 'timer', 'stopwatch'];   // these share the row of time icons
-const TOOLS = ['calendar', 'weather', 'qibla', 'zakat', 'qada'];   // and so are the other tools
+const TOOLS = ['calendar', 'weather', 'zakat'];   // and so are the other tools
 const SECS = ['morning', 'evening', 'sleep', 'after'];
-const tabOf = (v) => v.startsWith('h_') || v === 'favs' ? 'azkar' : SECS.includes(v) || v === 'tasbih' ? 'home' : CKS.includes(v) || TOOLS.includes(v) || v === 'ramadan' ? 'tools' : v === 'mosques' ? 'home' : v;   // the tab that stays lit
+const tabOf = (v) => v.startsWith('h_') || v === 'favs' ? 'azkar' : SECS.includes(v) || v === 'tasbih' ? 'home' : CKS.includes(v) || TOOLS.includes(v) || v === 'ramadan' ? 'tools' : v === 'mosques' || v === 'qibla' ? 'home' : v;   // the tab that stays lit
 const swGroup = (v) => [TABS, SECS, CKS, TOOLS].find(g => g.includes(v)) || null;
 const tabNext = (step) => { const G = swGroup(current); return G ? G[G.indexOf(current) + step] || null : null; };
 function tabStep(step, from = 0) {   // from: how far the finger has already moved the page
