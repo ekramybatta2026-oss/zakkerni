@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- the audio player is an app of its own (src/player): this one never asks for the phone's files -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" tools:node="remove" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" tools:node="remove" />
+    <application>
+        <receiver android:name=".SmartPlayer" tools:node="remove" />
+        <service android:name=".PlayerService" tools:node="remove" />
+    </application>
+</manifest>

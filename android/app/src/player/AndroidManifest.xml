@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" tools:node="remove" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" tools:node="remove" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" tools:node="remove" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" tools:node="remove" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" tools:node="remove" />
+    <!-- its own icon, under its own name: a change to the icon of the main app can never reach this one -->
+    <application android:icon="@mipmap/ic_player" android:roundIcon="@mipmap/ic_player" tools:replace="android:icon,android:roundIcon">
+        <activity android:name=".AdhanActivity" tools:node="remove" />
+        <receiver android:name=".SmartClock" tools:node="remove" />
+        <receiver android:name=".SmartPrayer" tools:node="remove" />
+        <receiver android:name=".SmartZikr" tools:node="remove" />
+        <receiver android:name=".SmartTasbih" tools:node="remove" />
+        <service android:name=".StackService" tools:node="remove" />
+        <activity android:name=".PhotoPickActivity" tools:node="remove" />
+        <activity android:name=".RingActivity" tools:node="remove" />
+        <service android:name=".KeepAliveService" tools:node="remove" />
+        <service android:name=".RingService" tools:node="remove" />
+        <receiver android:name=".ClockReceiver" tools:node="remove" />
+        <service android:name=".AdhanService" tools:node="remove" />
+        <receiver android:name=".AdhanReceiver" tools:node="remove" />
+    </application>
+</manifest>

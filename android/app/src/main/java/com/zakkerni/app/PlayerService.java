@@ -551,7 +551,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);
         b.setSmallIcon(R.drawable.ic_stat_zal)
                 .setColor(Color.parseColor("#7137A8"))
-                .setContentTitle(L.t(title.isEmpty() ? "مشغّل ذَكِّروني" : title))
+                .setContentTitle(L.t(title.isEmpty() ? "المشغّل" : title))
                 .setContentText(L.t(artist))
                 .setContentIntent(open)
                 .setDeleteIntent(action(A_STOP, 66))
@@ -565,7 +565,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         b.setCategory(Notification.CATEGORY_TRANSPORT);
         if (NotifCard.use()) {
             b.setActions();
-            NotifCard.apply(this, b, L.t(title.isEmpty() ? "مشغّل ذَكِّروني" : title), L.t(artist == null ? "" : artist), isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
+            NotifCard.apply(this, b, L.t(title.isEmpty() ? "المشغّل" : title), L.t(artist == null ? "" : artist), isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
             return b.build();
         }
         // plain MediaStyle: this is what the lock screen / quick-settings media player is built from
@@ -587,7 +587,7 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             new android.graphics.Canvas(bg).drawColor(0x8C0E1626, android.graphics.PorterDuff.Mode.SRC_ATOP);
             v.setImageViewBitmap(R.id.n_bg, bg);
         }
-        v.setTextViewText(R.id.n_title, L.t(title.isEmpty() ? "مشغّل ذَكِّروني" : title));
+        v.setTextViewText(R.id.n_title, L.t(title.isEmpty() ? "المشغّل" : title));
         v.setTextViewText(R.id.n_artist, L.t(artist == null ? "" : artist));
         return v;
     }

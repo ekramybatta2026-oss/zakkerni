@@ -209,19 +209,6 @@ public class Bridge {
         open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.getPackageName())));
     }
 
-    /** vivo's own permission page (background pop-ups, lock-screen display); falls back to app details. */
-    @JavascriptInterface
-    public void openVendorPermissions() {
-        String pkg = ctx.getPackageName();
-        Intent[] tries = {
-                new Intent().setClassName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.SoftPermissionDetailActivity").putExtra("packagename", pkg),
-                new Intent("permission.intent.action.softPermissionDetail").putExtra("packagename", pkg),
-                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg))};
-        for (Intent i : tries) {
-            try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); ctx.startActivity(i); return; } catch (Exception ignored) { }
-        }
-    }
-
     @JavascriptInterface
     public boolean hasDnd() {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -300,6 +287,92 @@ public class Bridge {
 
     @JavascriptInterface
     public boolean isQuranApp() { return AdhanScheduler.quranOnly(ctx); }
+
+    @JavascriptInterface
+    public boolean isPlayerApp() { return AdhanScheduler.playerOnly(ctx); }
+
+    @JavascriptInterface
+    public void testAdhan(String file) {
+        if (file != null && file.matches("adhan[a-z-]*\\.mp3")) AdhanScheduler.test(ctx, file);
+    }
+
+    @JavascriptInterface
+    public boolean canNotify() {
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        return nm == null || nm.areNotificationsEnabled();
+    }
+
+    @JavascriptInterface
+    public void openNotifySettings() {
+        if (Build.VERSION.SDK_INT >= 26) open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName()));
+        else open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.getPackageName())));
+    }
+
+    /** The family of the phone's system, by who made it: the pages of one family are in the same place. "" = nothing special. */
+    @JavascriptInterface
+    public String vendor() { return vendorOf(Build.MANUFACTURER + " " + Build.BRAND); }
+
+    static String vendorOf(String maker) {
+        String m = maker.toLowerCase(java.util.Locale.ROOT);
+        String[][] all = {{"samsung", "samsung"}, {"xiaomi", "xiaomi", "redmi", "poco", "blackshark"}, {"oppo", "oppo", "realme", "oneplus"}, {"vivo", "vivo", "iqoo"},
+                {"huawei", "huawei", "honor"}, {"tecno", "tecno", "infinix", "itel", "transsion"}, {"asus", "asus"}};
+        for (String[] f : all) for (int i = 1; i < f.length; i++) if (m.contains(f[i])) return f[0];
+        return "";
+    }
+
+    /** Opens a maker's own page: k = auto (start by itself) | battery | popup. These pages have no public names, they move between versions, so each known place is tried and the app's own page comes last. */
+    @JavascriptInterface
+    public void openVendor(String k) {
+        String p = ctx.getPackageName(), v = vendor();
+        java.util.List<Intent> t = new java.util.ArrayList<>();
+        if ("auto".equals(k)) switch (v) {
+            case "xiaomi": page(t, "com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"); break;
+            case "oppo":
+                page(t, "com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity");
+                page(t, "com.coloros.safecenter", "com.coloros.safecenter.startupapp.StartupAppListActivity");
+                page(t, "com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity");
+                page(t, "com.oplus.safecenter", "com.oplus.safecenter.startupapp.StartupAppListActivity");
+                page(t, "com.oppo.safe", "com.oppo.safe.permission.startup.StartupAppListActivity"); break;
+            case "vivo":
+                page(t, "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity");
+                page(t, "com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.BgStartUpManager");
+                page(t, "com.iqoo.secure", "com.iqoo.secure.ui.phoneoptimize.AddWhiteListActivity"); break;
+            case "huawei":
+                for (String h : new String[]{"com.huawei.systemmanager", "com.hihonor.systemmanager"}) {
+                    page(t, h, "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity");
+                    page(t, h, "com.huawei.systemmanager.appcontrol.activity.StartupAppControlActivity");
+                    page(t, h, "com.huawei.systemmanager.optimize.process.ProtectActivity");
+                } break;
+            case "tecno":
+                page(t, "com.transsion.phonemaster", "com.cyin.himgr.autostart.AutoStartActivity");
+                page(t, "com.transsion.phonemanager", "com.itel.autobootmanager.activity.AutoBootMgrActivity"); break;
+            case "asus":
+                page(t, "com.asus.mobilemanager", "com.asus.mobilemanager.autostart.AutoStartActivity");
+                page(t, "com.asus.mobilemanager", "com.asus.mobilemanager.powersaver.PowerSaverSettings"); break;
+        }
+        else if ("popup".equals(k)) {
+            if (v.equals("xiaomi")) t.add(new Intent("miui.intent.action.APP_PERM_EDITOR").setPackage("com.miui.securitycenter").putExtra("extra_pkgname", p));
+            if (v.equals("vivo")) {
+                page(t, "com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.SoftPermissionDetailActivity");
+                t.add(new Intent("permission.intent.action.softPermissionDetail").putExtra("packagename", p));
+            }
+        } else {
+            if (v.equals("xiaomi")) page(t, "com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity");
+            if (v.equals("samsung")) {
+                page(t, "com.samsung.android.lool", "com.samsung.android.sm.battery.ui.BatteryActivity");
+                page(t, "com.samsung.android.lool", "com.samsung.android.sm.ui.battery.BatteryActivity");
+            }
+            t.add(new Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", Uri.parse("package:" + p)));
+        }
+        t.add(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + p)));
+        for (Intent i : t) {
+            try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) { }
+        }
+    }
+
+    private void page(java.util.List<Intent> t, String pkg, String cls) {
+        t.add(new Intent().setClassName(pkg, cls).putExtra("packagename", ctx.getPackageName()).putExtra("package_name", ctx.getPackageName()).putExtra("package_label", ctx.getString(R.string.app_name)));
+    }
 
     @JavascriptInterface
     public String getAdhanBgData() {

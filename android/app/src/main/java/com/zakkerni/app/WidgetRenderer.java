@@ -392,7 +392,7 @@ final class WidgetRenderer {
         String title = p != null ? p.title : sp.getString("title", "");
         String artist = p != null ? p.artist : sp.getString("artist", "");
         boolean playing = p != null && p.isPlaying();
-        if (title == null || title.isEmpty()) { title = "مشغّل ذَكِّروني"; artist = "اضغط لاختيار الملفات"; }
+        if (title == null || title.isEmpty()) { title = "المشغّل"; artist = "اضغط لاختيار الملفات"; }
         float ts = type == T_PLAYER_L ? 17 : type == T_PLAYER_S ? 13 : 15;
         float as = type == T_PLAYER_S ? 10.5f : 12.5f;
         if (custom != 0) { ts = 15.5f; f = scale; }

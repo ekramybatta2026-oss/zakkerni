@@ -21,6 +21,8 @@ android {
         full { dimension 'app' }
         // separate Quran-only app: its own package, name, icon and no adhan / widgets
         quran { dimension 'app'; applicationId 'com.zakkerni.quran' }
+        // separate audio player: the phone's own files, its widget and nothing else
+        player { dimension 'app'; applicationId 'com.zakkerni.player' }
     }
 
     signingConfigs {

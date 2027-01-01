@@ -50,6 +50,20 @@ final class AdhanScheduler {
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     static boolean quranOnly(Context c) { return c.getPackageName().endsWith(".quran"); }
+    static boolean playerOnly(Context c) { return c.getPackageName().endsWith(".player"); }
+    /** The two small apps made from the same code: they have no adhan and no reminders. */
+    static boolean noAdhan(Context c) { return quranOnly(c) || playerOnly(c); }
+
+    /** Plays the adhan once in a minute, through the same road as a real one, so that the user sees it work on his phone. */
+    static void test(Context c, String file) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null || noAdhan(c)) return;
+        long at = System.currentTimeMillis() + 60_000L;
+        Intent i = new Intent(c, AdhanReceiver.class).setAction(ACTION_FIRE).setData(android.net.Uri.parse("zakkerni://test"))
+                .putExtra("name", "الصلاة").putExtra("time", WidgetRenderer.digits(c, AdhanLog.hm(at))).putExtra("adhan", true).putExtra("file", file).putExtra("pre", false).putExtra("test", true).putExtra("at", at).putExtra("pt", at);
+        setClock(c, am, at, PendingIntent.getBroadcast(c, 1009, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+        AdhanLog.add(c, "أذان تجريبي بعد دقيقة");
+    }
 
     static void save(Context c, String json, boolean pinned, String city) {
         prefs(c).edit().putString(KEY, json).putBoolean(KEY_PIN, pinned).putString(KEY_CITY, city).apply();
@@ -118,7 +132,7 @@ final class AdhanScheduler {
     /** Arms two independent alarms: the next prayer and the next pre-adhan reminder (a late reminder can no longer swallow the adhan). */
     static void scheduleNext(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
+        if (am == null || noAdhan(c)) return;
         JSONArray a = list(c);
         long now = System.currentTimeMillis();
         int pre = prefs(c).getInt(KEY_PRE, 5);

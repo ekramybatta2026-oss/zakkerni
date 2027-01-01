@@ -24,7 +24,7 @@ final class IqamaReminder {
 
     static void arm(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null || AdhanScheduler.quranOnly(c)) return;
+        if (am == null || AdhanScheduler.noAdhan(c)) return;
         JSONObject ev = null; long now = System.currentTimeMillis(), best = Long.MAX_VALUE;
         try {
             JSONArray a = new JSONArray(AdhanScheduler.prefs(c).getString(KEY, "[]"));

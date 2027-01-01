@@ -51,7 +51,7 @@ final class ZikrReminder {
     /** Arms the next reminder (and again one that was put off, e.g. after a restart). */
     static void arm(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null || AdhanScheduler.quranOnly(c)) return;
+        if (am == null || AdhanScheduler.noAdhan(c)) return;
         SharedPreferences p = AdhanScheduler.prefs(c);
         long now = System.currentTimeMillis(), best = Long.MAX_VALUE; String k = "";
         try {

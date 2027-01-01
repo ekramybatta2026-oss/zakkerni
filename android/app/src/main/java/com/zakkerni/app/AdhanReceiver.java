@@ -35,7 +35,7 @@ public class AdhanReceiver extends BroadcastReceiver {
             if (late > (pre ? 3 : 10) * 60_000L) AdhanLog.add(c, "تم تجاهله لأنه تأخّر كثيرًا");
             // the system delivered this alarm late (phone asleep under a battery manager): never play a stale adhan
             if (late > (pre ? 3 : 10) * 60_000L) {
-                if (!pre) AdhanScheduler.scheduleSilence(c, name, intent.getLongExtra("at", System.currentTimeMillis())); // still silence the phone for the rest of the prayer time
+                if (!pre && !intent.getBooleanExtra("test", false)) AdhanScheduler.scheduleSilence(c, name, intent.getLongExtra("at", System.currentTimeMillis())); // still silence the phone for the rest of the prayer time
                 AdhanScheduler.updatePinned(c);
                 AdhanScheduler.scheduleNext(c);
                 return;
@@ -44,7 +44,7 @@ public class AdhanReceiver extends BroadcastReceiver {
                 final PendingResult pr = goAsync();
                 final String nm = name, tm = intent.getStringExtra("time");
                 new Thread(() -> { try { AdhanScheduler.showPre(c, nm, tm); } finally { pr.finish(); } }).start();
-            } else {
+            } else if (!intent.getBooleanExtra("test", false)) {
                 AdhanScheduler.scheduleSilence(c, name, intent.getLongExtra("at", System.currentTimeMillis())); // silent mode N minutes after the prayer time
             }
             if (!pre && intent.getBooleanExtra("adhan", true)) {
