@@ -3730,10 +3730,19 @@ if (PAPP) {   // EPLAYER: green and copper, on off-white by day and dark brown b
   document.body.classList.add('papp'); eRecolor();
   const nm = T2('مشغّل الصوتيات', 'Audio player'), put = (e, t) => { if (e) { e.dataset.ar = ''; e.textContent = t; } };
   document.querySelectorAll('.topbar img,#splash img').forEach(x => { x.src = 'icon-player.png'; });
-  put($('.brand b'), 'EPLAYER'); $('.brand b').dir = 'ltr'; put($('.brand small'), nm); $('.brand small').dir = EN ? 'ltr' : 'rtl'; put($('#splash .en'), 'EPLAYER'); put($('#splash .tag'), nm); document.title = 'EPLAYER'; epSplash(); document.body.classList.add('rdy');
+  put($('.brand b'), 'EPLAYER'); $('.brand b').dir = 'ltr'; put($('.brand small'), nm); $('.brand small').dir = EN ? 'ltr' : 'rtl'; put($('#splash .en'), 'EPLAYER'); put($('#splash .tag'), nm); document.title = 'EPLAYER'; epSplash(); document.body.classList.add('rdy'); epFit(); try { document.fonts.ready.then(epFit); } catch (e) {} setTimeout(epFit, 1500);
 }
 /* opening, as in Ekramy's film of the logo: four sound bars dance and gather into the green letter; the arrow flies in from the right, its point to the
    letter, which charges at it from the left; they collide, the arrow bounces off, turns over and settles the right way round, and EPLAYER rises under them */
+/* the line under the name is drawn out to the very width of EPLAYER: by lengthening the letters in Arabic, by spacing them in English */
+function epFit() {
+  const b = $('.brand b'), s = $('.brand small'), wide = (e) => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().width; }; if (!b || !s) return;
+  s.style.cssText = 'display:block;white-space:nowrap;width:max-content;letter-spacing:0;text-indent:0'; const to = wide(b) - parseFloat(getComputedStyle(b).letterSpacing || 0); if (!(to > 20)) return;
+  if (EN) { s.textContent = 'Audio player'; s.style.fontFamily = 'Roboto,sans-serif'; s.style.letterSpacing = Math.max(0, (to - wide(s)) / 11) + 'px'; return; }
+  const w = (n) => `مش${'ـ'.repeat(n >> 1)}غّل الص${'ـ'.repeat(n - (n >> 1))}وتيات`; let n = 0; s.textContent = w(0);
+  while (n < 14) { s.textContent = w(n + 1); if (wide(s) > to) break; n++; } s.textContent = w(n);
+  const k = to / wide(s); if (k > .9 && k < 1.15) s.style.fontSize = parseFloat(getComputedStyle(s).fontSize) * k + 'px';
+}
 function epSplash() {
   const sp = $('#splash'), n = document.documentElement.classList.contains('epn');
   sp.classList.toggle('epn', n); sp.querySelector('img').outerHTML = '<canvas class="epm"></canvas>';
