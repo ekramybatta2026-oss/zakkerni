@@ -41,6 +41,8 @@ html.boot{background:#E47223!important}html.boot.qb{background:#0B4F33!important
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
+/* a light depth behind every word: em sizes, so small text gets a hair of it and stays sharp */
+:root{--tsh:rgba(40,15,70,.26)}[data-theme="dark"]{--tsh:rgba(0,0,0,.62)}#v-quran,.qs-app,.q-panel,.h2p .on{--tsh:rgba(70,45,15,.22)}*{text-shadow:0 .055em .09em var(--tsh)}
 body{font-family:'Cairo',system-ui,sans-serif;background:var(--pattern),var(--bg);color:var(--text);transition:background-color .3s,color .3s;overscroll-behavior-y:contain}
 button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit}
 svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
