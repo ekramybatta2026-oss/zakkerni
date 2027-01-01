@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="bg">#F6F0E3</color>
-    <color name="splash">#154A33</color>
+    <color name="splash">#F6F0E3</color>
     <color name="purple">#1F6B4A</color>
     <color name="orange">#BC6C33</color>
     <color name="page_l">#F6F0E3</color>

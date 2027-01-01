@@ -552,7 +552,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     void applyBars(boolean dark) {
         darkUi = dark;
         paintBars(splash ? getColor(R.color.splash) : getColor(dark ? R.color.page_d : R.color.page_l));
-        if (splash) dark = true;   // white signs on the splash
+        if (splash) dark = !AdhanScheduler.playerOnly(this) || sysNight;   // white signs on the splash; the player opens on off-white by day
         int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
