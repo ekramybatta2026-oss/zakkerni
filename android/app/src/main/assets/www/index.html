@@ -3681,7 +3681,7 @@ const audio = $('#adhanAudio');
 const voice = () => ADHANS.find(v => v.id === S.prayer.voice) || ADHANS[0];
 const pickMine = (k) => { stopAdhan(); try { AndroidBridge.pickTone(k); } catch (e) {} };
 function adlSet(m, k) { S.prayer.len = m; save(); stopAdhan(); const v = $('#v-adhan'), y = v.scrollTop; if (current === 'adhan') { renderAdhan(); v.scrollTop = y; } scheduleNative(); playAdhan(k); toast(T2('هذا ما ستسمعه عند الأذان', 'This is what you will hear')); }
-const ADL = () => [['full', T2('الأذان كاملًا', 'The whole adhan')], ['takbir', T2('التكبير فقط', 'The takbir only')]];
+const ADL = () => [['full', T2('الأذان كاملًا', 'The whole adhan')], ['takbir', T2('تكبير', 'Takbir')]];
 /* 'user:myAdhan' and 'user:myFajr' are the user's own files, copied into the app's folder. Without one for the Fajr, the app's Fajr adhan is used: it has the extra phrase */
 function voiceFile(k) { const v = voice(), P = S.prayer; if (P.len === 'takbir') return 'adhan-takbir.mp3'; if (P.len === 'mine' && k === 'fajr' ? P.myFajr : P.len === 'mine' && P.myAdhan) return k === 'fajr' ? 'user:myFajr' : 'user:myAdhan'; return k === 'fajr' && v.fajr ? v.fajr : v.file; }
 const voiceUrl = (f) => f.startsWith('user:') ? `https://appassets.androidplatform.net/tones/${f.slice(5)}?t=${(S.prayer[f.slice(5)] || {}).at || 0}` : f;
