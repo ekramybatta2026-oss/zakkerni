@@ -3740,21 +3740,26 @@ function epSplash() {
   sp.querySelector('.en').innerHTML = [...'EPLAYER'].map(c => `<i>${c}</i>`).join('');
 }
 function epStage(cv) {
-  const W = innerWidth, VH = 260, d = Math.min(3, devicePixelRatio || 1), c = cv.getContext('2d'), n = cv.parentElement.classList.contains('epn'), S = 1.04;
+  const W = innerWidth, VH = 260, d = Math.min(3, devicePixelRatio || 1), c = cv.getContext('2d'), n = cv.parentElement.classList.contains('epn'), S = .76;
   cv.width = W * d; cv.height = VH * d; cv.style.width = W + 'px'; cv.style.height = VH + 'px';
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (t, a, b) => cl((t - a) / (b - a)), io = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2, out = x => 1 - (1 - x) ** 4, spring = (x, z = 6, f = 9) => x <= 0 ? 0 : 1 - Math.exp(-z * x) * Math.cos(f * x), mix = (a, b, k) => a + (b - a) * k, H = 3;
   const gr = (x1, y1, x2, y2, a, b) => { const g = c.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
-  const G = gr(150, 125, 265, 271, n ? '#62C097' : '#2F8A62', n ? '#2F8A62' : '#134A33'), O = gr(190, 167, 215, 229, '#DD9A5E', '#B5652B');
-  const shade = (on) => { c.shadowColor = on ? `rgba(40,26,10,${n ? .5 : .3})` : 'transparent'; c.shadowBlur = on ? 9 * d : 0; c.shadowOffsetY = on ? 6 * d : 0; };
+  const G = gr(150, 125, 265, 271, '#2F8A62', '#134A33'), O = gr(190, 167, 215, 229, '#DD9A5E', '#B5652B');
+  const shade = (on) => { c.shadowColor = on ? `rgba(60,44,20,.36)` : 'transparent'; c.shadowBlur = on ? 6 * d : 0; c.shadowOffsetY = on ? 3.5 * d : 0; };
   const bar = (x, w, h) => { const r = Math.min(w, h) / 2, y = 198 - h / 2; return new Path2D(`M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`); };
   const E = (r) => { const x0 = 147, y0 = 125, y1 = 271, t = 31, R = 15.5, q = 14; r = Math.max(r, x0 + t + .01); if (r < x0 + t + R) r = x0 + t + R * ((r - x0 - t) / R); const k = r - R;
     return new Path2D(`M${x0 + q} ${y0}H${k}A${R} ${R} 0 0 1 ${k} ${y0 + t}H${Math.min(x0 + t, k + R)}V${y1 - t}H${k}A${R} ${R} 0 0 1 ${k} ${y1}H${x0 + q}A${q} ${q} 0 0 1 ${x0} ${y1 - q}V${y0 + q}A${q} ${q} 0 0 1 ${x0 + q} ${y0}Z`); };
+  // the off-white tile of the icon
+  let q0 = ''; for (let i = 0; i <= 120; i++) { const a = i / 60 * Math.PI, f = v => Math.sign(v) * Math.abs(v) ** .5; q0 += (i ? 'L' : 'M') + (207 + 124 * f(Math.cos(a))).toFixed(2) + ' ' + (198 + 124 * f(Math.sin(a))).toFixed(2); }
+  const TILE = new Path2D(q0 + 'Z'), TG = gr(100, 80, 310, 320, '#FFFDF7', n ? '#E6DAC2' : '#F1E8D5');
   const TRI = new Path2D('M191 174.500V221.500L240.500 198Z'), L = [...cv.parentElement.querySelectorAll('.en i')], tag = cv.parentElement.querySelector('.tag');
   const arrow = (x, rot, sx, sy, a) => { c.save(); c.globalAlpha = a; c.translate(215.7 + x, 198); c.rotate(rot * Math.PI / 180); c.scale(sx, sy); c.translate(-215.7, -198); c.fillStyle = c.strokeStyle = O; c.lineWidth = 14; c.lineJoin = 'round'; if (a === 1) { shade(true); c.stroke(TRI); shade(false); } else c.stroke(TRI); c.fill(TRI); c.restore(); };
   return (t) => {
     let kick = 0; for (const b of [H, 4]) if (t > b) kick += Math.exp(-(t - b) * 7) * Math.sin(Math.min(1, (t - b) * 14) * Math.PI / 2);
     c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, VH); const s = S * (1 + .03 * kick); c.translate(W / 2, VH / 2); c.scale(s, s); c.translate(-207, -198);
-    for (const b of [H, 4]) for (let j = 0; j < 2; j++) { const q = (t - b - j * .14) / .9; if (q > 0 && q < 1) { c.beginPath(); c.arc(b === H ? 222 : 207, 198, mix(30, 122, out(q)), 0, 7); c.lineWidth = 7 * (1 - q); c.globalAlpha = .42 * (1 - q); c.strokeStyle = '#C97F45'; c.stroke(); c.globalAlpha = 1; } }
+    for (const b of [H, 4]) for (let j = 0; j < 2; j++) { const k = (t - b) / 1.1, e = out(cl((t - b - j * .13) / 1.1)); if (k > 0 && k < 1) { c.save(); c.translate(207, 198); c.scale(1 + .4 * e, 1 + .4 * e); c.translate(-207, -198); c.lineWidth = 3.2 * (1 - e) + .01; c.globalAlpha = .8 * (1 - k); c.strokeStyle = '#C97F45'; c.stroke(TILE); c.restore(); } }
+    const ts = Math.max(.0001, spring((t - .1) * 1.25, 5, 7)); c.save(); c.translate(207, 198); c.scale(ts, ts); c.translate(-207, -198); c.fillStyle = TG; c.shadowColor = `rgba(40,26,10,${n ? .5 : .26})`; c.shadowBlur = 22 * d; c.shadowOffsetY = 9 * d; c.fill(TILE); c.restore();
+    for (const b of [H, 4]) { const q = (t - b) / .8; if (q > 0 && q < 1) { c.save(); c.clip(TILE); c.beginPath(); c.arc(207, 198, mix(25, 150, out(q)), 0, 7); c.lineWidth = 9 * (1 - q); c.globalAlpha = .38 * (1 - q); c.strokeStyle = '#B87339'; c.stroke(); c.restore(); } }
     const m = io(P(t, 1.85, 2.25)), h = t - H, co = h < 0 ? mix(mix(0, -36, io(P(t, 1.9, 2.4))), 0, P(t, 2.62, H) ** 2.2) : -26 * Math.exp(-7 * h) * Math.sin(13 * h);
     // the arrow is under the letter, as in the logo
     if (t > 2.3) {
@@ -3776,8 +3781,8 @@ function epIntro(then) {
   const end = () => { if (over) return; over = true; sp.removeEventListener('pointerdown', end); then(); };
   try { draw = epStage(sp.querySelector('.epm')); } catch (e) { return end(); }
   if (icCalm()) { draw(6); return setTimeout(end, 900); }
-  // the film's own clock, a little quicker: the bars at 1.45 times, the rest at 1.18
-  const at = (s) => s < .9 ? .55 + s * 1.45 : 1.855 + (s - .9) * 1.18;
+  // the film's own clock, a little quicker: the bars at 1.6 times, the rest at 1.2
+  const at = (s) => s < 1.1 ? .1 + s * 1.6 : 1.86 + (s - 1.1) * 1.2;
   let t0 = 0, calm = 0, prev = 0; const w0 = performance.now(); draw(0);
   const play = (t) => { if (over && sp.classList.contains('hide')) return; if (!t0) t0 = t; const x = at((t - t0) / 1000); draw(x); if (x < 5.1) requestAnimationFrame(play); else end(); };
   const wait = (t) => { calm = prev && t - prev < 26 ? calm + 1 : 0; prev = t; requestAnimationFrame(calm > 3 || performance.now() - w0 > 600 ? play : wait); }; requestAnimationFrame(wait);   // sets off once the phone has gone quiet
