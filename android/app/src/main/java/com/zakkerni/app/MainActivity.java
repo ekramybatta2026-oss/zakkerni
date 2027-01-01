@@ -720,6 +720,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         super.onResume();
         KeepAliveService.sync(this);
         try { AdhanScheduler.scheduleNext(this); } catch (Exception ignored) { }
+        AdhanScheduler.silenceSoon(this);
         if (compassWanted) startCompass();
         themeSoon(getResources().getConfiguration());
         AdhanScheduler.updatePinned(this);

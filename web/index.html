@@ -3886,6 +3886,7 @@ function permSheet() {
     <div class="prm">${permList().map(([ok, t, w, f]) => `<button ${ok ? 'class="ok"' : ''} data-f="${f}"><i>${ico(ok ? 'check' : 'x')}</i><span><b>${t}</b><small>${w}</small></span>${ok ? '' : `<em>${T2('فعّل', 'Allow')}</em>`}</button>`).join('')}</div>
     ${AndroidBridge.testAdhan ? `<button class="btn primary" id="prmT" style="width:100%;margin-top:14px">${ico('play')} ${T2('جرّب الأذان بعد دقيقة', 'Try the adhan in one minute')}</button>` : ''}`);
   sh.querySelectorAll('[data-f]').forEach(b => b.onclick = () => call(b.dataset.f));
+  let hd = 0; const ttl = sh.querySelector('.tr-h'); ttl.onpointerdown = () => { hd = setTimeout(() => { sh.classList.remove('show'); adhanLogSheet(); }, 900); }; ttl.onpointerup = ttl.onpointercancel = ttl.onpointerleave = () => clearTimeout(hd);   // a long press on the title: the log, for finding out what a phone did
   const t = sh.querySelector('#prmT'); if (t) t.onclick = () => { scheduleNative(); call('testAdhan', voiceFile('dhuhr')); sh.classList.remove('show'); toast(T2('اقفل الشاشة واترك الجوال. سيُرفع الأذان بعد دقيقة', 'Lock the phone and leave it. The adhan plays in one minute')); };
 }
 const ABG = [
@@ -4001,6 +4002,7 @@ function renderAdhan() {
       <div class="set-row" style="flex-wrap:wrap"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>مستوى صوت التنبيه <span class="vpct" id="pPreVolL">${ar(S.prayer.preVol ?? 25)}٪</span></b></div><input type="range" id="pPreVol" min="10" max="100" step="5" value="${S.prayer.preVol ?? 25}"></div>` : ''}
       ${NATIVE ? `<div class="set-row"><div class="ic2">${ico('vib')}</div><div class="lbl"><b>الوضع الصامت بعد الأذان</b><small>يتحوّل الجوال للصامت تلقائيًا ثم يعود لوضعه السابق</small></div><button class="switch ${S.prayer.silent ? 'on' : ''}" id="pSil" aria-label="الوضع الصامت"></button></div>
       ${S.prayer.silent ? `<div class="set-row"><div class="ic2">${ico('vib')}</div><div class="lbl"><b>يتحوّل الجوال إلى</b><small>بعد الأذان طوال مدة الصامت</small></div><select class="sel" id="pSilM">${opts([['silent', 'صامت'], ['vibrate', 'اهتزاز']], S.prayer.silmode || 'silent')}</select></div>` : ''}
+      ${S.prayer.silent && NATIVE && AndroidBridge.testSilence ? `<div class="set-row"><div class="ic2">${ico('check')}</div><div class="lbl"><b>${T2('تجربة الصامت دقيقة واحدة', 'Try silent mode for one minute')}</b></div><button class="pplay" id="pSilTry">${T2('جرّب', 'Try')}</button></div>` : ''}
       ${S.prayer.silent ? `<div class="set-row"><div class="ic2">${ico('sound')}</div><div class="lbl"><b>صوت التحويل للصامت</b><small>${esc((S.prayer.silTone || {}).n || 'الصوت الافتراضي')}</small></div><button class="pplay" id="pSilTone">تغيير</button></div>` : ''}
       ${S.prayer.silent ? `<div class="set-row"><div class="ic2">${ico('timer')}</div><div class="lbl"><b>بداية الصامت</b><small>بعد دخول وقت الأذان</small></div><select class="sel" id="pSilD">${opts([[0, 'مع الأذان مباشرة'], [5, 'بعد ٥ دقائق'], [10, 'بعد ١٠ دقائق'], [15, 'بعد ١٥ دقيقة'], [20, 'بعد ٢٠ دقيقة']].map(([v, l]) => [v, nd(l)]), S.prayer.sdelay ?? 5)}</select></div>
       ${[['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء']].map(([k, n]) => `<div class="set-row sub"><div class="lbl"><b>مدة الصامت — ${n}</b></div><select class="sel" data-sil="${k}">${opts([0, 10, 15, 20, 25, 30, 40, 45, 60, 90].map(m => [m, m ? nd(m + (m === 10 ? ' دقائق' : ' دقيقة')) : 'بدون']), S.prayer.sil[k])}</select></div>`).join('')}` : ''}
@@ -4021,22 +4023,23 @@ function renderAdhan() {
   $('#pPrev').onclick = () => { if (!audio.paused) stopAdhan(); else playAdhan(); };
   v.querySelectorAll('[data-bell]').forEach(b => b.onclick = () => {
     const k = b.dataset.bell; if (!S.prayer.on) { S.prayer.on = true; } else S.prayer.per[k] = !S.prayer.per[k];
-    save(); renderAdhan(); toast(S.prayer.per[k] ? 'سيُرفع الأذان لهذه الصلاة' : 'تم إيقاف الأذان لهذه الصلاة');
+    save(); scheduleNative(); renderAdhan(); toast(S.prayer.per[k] ? 'سيُرفع الأذان لهذه الصلاة' : 'تم إيقاف الأذان لهذه الصلاة');
   });
   if ($('#pPerm')) $('#pPerm').onclick = permSheet; if ($('#adPm')) $('#adPm').onclick = permSheet;
   $('#pPrevF').onclick = () => { stopAdhan(); playAdhan('fajr'); };
   const pv = $('#pVol'); pv.oninput = () => { S.prayer.vol = +pv.value; $('#pVolL').textContent = ar(S.prayer.vol) + '٪'; audio.volume = S.prayer.vol / 100; save(); };
   pv.onchange = () => scheduleNative();
-  $('#pPre').onchange = (e) => { S.prayer.pre = +e.target.value; save(); renderAdhan(); };
+  $('#pPre').onchange = (e) => { S.prayer.pre = +e.target.value; save(); scheduleNative(); renderAdhan(); };
   const pfl = $('#pFlip'); if (pfl) pfl.onclick = () => { S.prayer.flip = S.prayer.flip === false; save(); scheduleNative(); renderAdhan(); };
   const pk = $('#pKeep'); if (pk) pk.onclick = () => { S.prayer.keep = S.prayer.keep === false; save(); scheduleNative(); renderAdhan(); };
-  const ps = $('#pSil'); if (ps) ps.onclick = () => { S.prayer.silent = S.prayer.silent ? 0 : 1; save(); renderAdhan(); if (S.prayer.silent && !AndroidBridge.hasDnd()) toast('اسمح للتطبيق بالتحكم في وضع عدم الإزعاج'); };
+  const ps = $('#pSil'); if (ps) ps.onclick = () => { S.prayer.silent = S.prayer.silent ? 0 : 1; save(); scheduleNative(); renderAdhan(); if (S.prayer.silent && !AndroidBridge.hasDnd()) toast('اسمح للتطبيق بالتحكم في وضع عدم الإزعاج'); };
   const evTone = (id, key) => { const b = $(id); if (b) b.onclick = () => evTonePick((S.prayer[key] || {}).u || '', key, (t) => { S.prayer[key] = t; save(); scheduleNative(); renderAdhan(); }); };
   const pq = $('#pPreVol'); if (pq) { pq.oninput = () => { $('#pPreVolL').textContent = ar(pq.value) + '٪'; }; pq.onchange = () => { S.prayer.preVol = +pq.value; save(); scheduleNative(); const u = (S.prayer.preTone || {}).u || ''; if (u !== 'none') { try { AndroidBridge.previewToneVol(u, +pq.value); } catch (e) {} } }; }
   evTone('#pPreTone', 'preTone'); evTone('#pSilTone', 'silTone');
   const psm = $('#pSilM'); if (psm) psm.onchange = () => { S.prayer.silmode = psm.value; save(); scheduleNative(); };
   document.querySelectorAll('[data-sil]').forEach(s => s.onchange = () => { S.prayer.sil[s.dataset.sil] = +s.value; save(); scheduleNative(); });
   const psd = $('#pSilD'); if (psd) psd.onchange = (e) => { S.prayer.sdelay = +e.target.value; save(); scheduleNative(); };
+  const pst = $('#pSilTry'); if (pst) pst.onclick = () => { try { AndroidBridge.testSilence(); } catch (e) {} };
   const pl = $('#pLog'); if (pl) pl.onclick = adhanLogSheet;
   document.querySelectorAll('[data-abg]').forEach(b => b.onclick = () => {
     const k = b.dataset.abg;
@@ -4515,6 +4518,10 @@ function sheet(title, items, onPick) {
   m.classList.add('show');
   $('#shList').querySelectorAll('[data-v]').forEach(b => b.onclick = () => { m.classList.remove('show'); onPick(b.dataset.v); });
 }
+window.onSilTest = (r) => {
+  if (r === 'noperm') { toast(T2('فعّل إذن «عدم الإزعاج» لذَكِّروني أولًا', 'Allow Do Not Disturb access first')); try { AndroidBridge.openDndSettings(); } catch (e) {} return; }
+  toast(r === 'ok' ? T2('تحوّل الجوال، وسيعود بعد دقيقة', 'Switched. It goes back in one minute') : r === 'already' ? T2('الجوال صامت الآن. شغّل الرنين ثم جرّب', 'The phone is already silent. Turn the ringer on and try') : T2('لم يستجب الجوال للتحويل', 'The phone did not switch'));
+};
 function adhanLogSheet() {
   let txt = ''; try { txt = AndroidBridge.adhanLog() || ''; } catch (e) {}
   const m = $('#sheet'); m.classList.remove('top'); $('#shTitle').textContent = 'سجل الأذان';

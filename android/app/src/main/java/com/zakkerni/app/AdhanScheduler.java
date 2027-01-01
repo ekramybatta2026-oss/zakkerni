@@ -156,6 +156,7 @@ final class AdhanScheduler {
         } catch (Exception ignored) { }
         arm(c, am, 1001, evP, tP, false);
         arm(c, am, 1005, evR, tR, true);
+        armSilence(c);
     }
 
     private static void arm(Context c, AlarmManager am, int code, JSONObject ev, long when, boolean isPre) {
@@ -245,52 +246,118 @@ final class AdhanScheduler {
         return old > 1 ? old : def;
     }
 
-    static void scheduleSilence(Context c, String name) { scheduleSilence(c, name, System.currentTimeMillis()); }
-
-    /** Silence starts `delay` minutes after the prayer time `at` and lasts the prayer's minutes (even if the adhan alarm arrived late). */
-    static void scheduleSilence(Context c, String name, long at) {
-        if (prefs(c).getInt(KEY_SILENT, 0) <= 0) { AdhanLog.add(c, "الصامت مطفأ في الإعدادات"); return; }
-        int mins = silenceFor(c, name);
-        if (mins <= 0) { AdhanLog.add(c, "لا صامت لصلاة " + name); return; }
-        int delay = prefs(c).getInt(KEY_SILENT_DELAY, 5);
-        long start = at + delay * 60_000L, end = start + mins * 60_000L, now = System.currentTimeMillis();
-        if (now >= end) { AdhanLog.add(c, "فاتت مدة الصامت لصلاة " + name); return; }
-        prefs(c).edit().putInt("sil_now", (int) Math.max(1, Math.min(mins, (end - Math.max(now, start)) / 60_000L))).putLong("sil_end", end).apply();
-        if (start <= now + 5_000) { applySilence(c); return; }
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        PendingIntent pi = PendingIntent.getBroadcast(c, 1004, new Intent(c, AdhanReceiver.class).setAction(ACTION_SILENCE),
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        setClock(c, am, start, pi);   // alarm-clock alarms are not deferred by vivo while the phone sleeps (e.g. at Fajr)
-        AdhanLog.add(c, "سيُفعَّل الصامت " + AdhanLog.hm(start) + " لمدة " + mins + " دقيقة");
+    /** The silence of a prayer as {start, end}, or null when there is none for it. */
+    private static long[] silenceOf(Context c, JSONObject o) {
+        if (o == null || prefs(c).getInt(KEY_SILENT, 0) <= 0) return null;
+        int mins = silenceFor(c, o.optString("n"));
+        if (mins <= 0) return null;
+        long s = o.optLong("t") + prefs(c).getInt(KEY_SILENT_DELAY, 5) * 60_000L;
+        return new long[]{s, s + mins * 60_000L};
     }
 
-    /** Silent mode for the user-chosen minutes, then restore. Needs Do-Not-Disturb access. */
-    static void applySilence(Context c) {
-        int min = prefs(c).getInt("sil_now", 0);
-        if (min <= 0) return;
-        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-        AudioManager au = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
-        if (nm == null || au == null) return;
-        if (Build.VERSION.SDK_INT >= 23 && !nm.isNotificationPolicyAccessGranted()) { AdhanLog.add(c, "الصامت: لا يوجد إذن عدم الإزعاج"); return; }
-        AdhanLog.add(c, ("vibrate".equals(prefs(c).getString("silmode", "silent")) ? "تفعيل الاهتزاز" : "تفعيل الصامت") + " لمدة " + min + " دقيقة");
-        try {
-            int current = au.getRingerMode();
-            int target = "vibrate".equals(prefs(c).getString("silmode", "silent")) ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_SILENT;
-            // already quiet (silent, or vibrate when vibrate is the target): leave the phone as the user set it
-            if (current == target || current == AudioManager.RINGER_MODE_SILENT) { prefs(c).edit().putInt(KEY_PREV_RINGER, -1).apply(); return; }
-            prefs(c).edit().putInt(KEY_PREV_RINGER, current).putInt("sil_target", target).apply();
-            String st = prefs(c).getString("sil_tone", "");
-            if (st.equals("none")) { /* no sound */ }
-            else if (!st.isEmpty() && playShort(c, st, 3500)) { /* custom tone played */ }
-            else { cue(c, false); try { Thread.sleep(1150); } catch (InterruptedException ignored) { } }
-            au.setRingerMode(target);
-        } catch (Exception ignored) { return; }
+    /** Next moment the silence has to start or end, for the alarm and for the service that watches beside it. 0 = none. */
+    static long nextSilenceEdge(Context c) {
+        long now = System.currentTimeMillis(), best = prefs(c).getInt(KEY_PREV_RINGER, -1) >= 0 ? prefs(c).getLong("sil_end", 0) : 0;
+        if (best <= now) best = 0;
+        JSONArray a = list(c);
+        for (int i = 0; i < a.length(); i++) {
+            long[] w = silenceOf(c, a.optJSONObject(i));
+            if (w != null && w[0] > now && (best == 0 || w[0] < best)) best = w[0];
+        }
+        return best;
+    }
+
+    /**
+     * Puts the phone in the state it should be in at this minute: silent inside the silence of a prayer, and back to what it was after it.
+     * It is worked out from the prayer times themselves and is called by the alarms, by the service and whenever the app opens, so one call that a
+     * battery manager swallowed is made up for by the next. Each silence is applied once: a phone the user turned back to ringing is left alone.
+     */
+    static synchronized void checkSilence(Context c) {
+        if (noAdhan(c)) return;
+        long now = System.currentTimeMillis();
+        int prev = prefs(c).getInt(KEY_PREV_RINGER, -1);
+        if (prev >= 0 && now >= prefs(c).getLong("sil_end", 0) - 1_000) restoreRinger(c);
+        JSONArray a = list(c);
+        for (int i = 0; i < a.length(); i++) {
+            long[] w = silenceOf(c, a.optJSONObject(i));
+            if (w == null || now < w[0] - 1_500 || now >= w[1] - 60_000) continue;
+            if (prefs(c).getLong("sil_done", 0) == w[0]) return;
+            if (!canSilence(c)) { AdhanLog.add(c, "الصامت: لا يوجد إذن عدم الإزعاج"); prefs(c).edit().putLong("sil_done", w[0]).apply(); return; }
+            prefs(c).edit().putLong("sil_done", w[0]).putLong("sil_end", w[1]).apply();
+            applySilence(c, w[1]);
+            return;
+        }
+    }
+
+    /** checkSilence off the main thread: it can play a short tone first. */
+    static void silenceSoon(Context c) {
+        final Context a = c.getApplicationContext();
+        new Thread(() -> { try { checkSilence(a); armSilence(a); } catch (Exception ignored) { } }).start();
+    }
+
+    /** Alarm for the next start or end of a silence. */
+    static void armSilence(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-        Intent r = new Intent(c, AdhanReceiver.class).setAction(ACTION_RESTORE);
-        PendingIntent pi = PendingIntent.getBroadcast(c, 1002, r, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        setClock(c, am, System.currentTimeMillis() + min * 60_000L, pi);
+        if (am == null || noAdhan(c)) return;
+        PendingIntent pi = PendingIntent.getBroadcast(c, 1004, new Intent(c, AdhanReceiver.class).setAction(ACTION_SILENCE), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long at = nextSilenceEdge(c);
+        if (at == 0) { am.cancel(pi); return; }
+        setClock(c, am, at, pi);   // alarm-clock alarms are not deferred while the phone sleeps (e.g. at Fajr)
+        if (at != prefs(c).getLong("sil_armed", 0)) {
+            prefs(c).edit().putLong("sil_armed", at).apply();
+            AdhanLog.add(c, "تم ضبط الصامت على " + AdhanLog.hm(at));
+        }
+    }
+
+    static boolean canSilence(Context c) {
+        NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+        return nm != null && nm.isNotificationPolicyAccessGranted();
+    }
+
+    /** Silent mode (or vibration) until `end`. Needs Do-Not-Disturb access. Returns what happened: ok | already | fail. */
+    static String applySilence(Context c, long end) {
+        AudioManager au = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+        if (au == null) return "fail";
+        boolean vib = "vibrate".equals(prefs(c).getString("silmode", "silent"));
+        int target = vib ? AudioManager.RINGER_MODE_VIBRATE : AudioManager.RINGER_MODE_SILENT, current = au.getRingerMode();
+        // already quiet (silent, or vibrate when vibrate is the target): leave the phone as the user set it
+        if (current == target || current == AudioManager.RINGER_MODE_SILENT) { AdhanLog.add(c, "الجوال صامت من قبل، فتُرك كما هو"); return "already"; }
+        String st = prefs(c).getString("sil_tone", "");
+        if (st.equals("none")) { /* no sound */ }
+        else if (!st.isEmpty() && playShort(c, st, 3500)) { /* custom tone played */ }
+        else { cue(c, false); try { Thread.sleep(1150); } catch (InterruptedException ignored) { } }
+        boolean dnd = false;
+        int got = current;
+        try { au.setRingerMode(target); got = settled(au, target); } catch (Exception e) { AdhanLog.add(c, "الصامت: رفض النظام التحويل (" + e.getClass().getSimpleName() + ")"); }
+        if (got == current) {   // some makers ignore the first way: silence the ring itself, then ask for Do Not Disturb
+            try { au.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_MUTE, 0); got = settled(au, target); } catch (Exception ignored) { }
+        }
+        if (got == current) {
+            try {
+                NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_ALL) { nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY); dnd = true; }
+            } catch (Exception ignored) { }
+        }
+        if (got == current && !dnd) { AdhanLog.add(c, "الصامت: لم يستجب الجوال"); return "fail"; }
+        prefs(c).edit().putInt(KEY_PREV_RINGER, current).putInt("sil_target", got).putBoolean("sil_dnd", dnd).putLong("sil_end", end).apply();
+        AdhanLog.add(c, (dnd ? "تفعيل عدم الإزعاج" : got == AudioManager.RINGER_MODE_VIBRATE ? "تفعيل الاهتزاز" : "تفعيل الصامت") + " حتى " + AdhanLog.hm(end));
+        return "ok";
+    }
+
+    /** The mode the phone really took, given a moment: some phones answer late. */
+    private static int settled(AudioManager au, int target) {
+        int m = au.getRingerMode();
+        for (int i = 0; i < 6 && m != target; i++) { try { Thread.sleep(100); } catch (InterruptedException ignored) { } m = au.getRingerMode(); }
+        return m;
+    }
+
+    /** One minute of silence now, from the settings page, so that the user sees whether his phone obeys: noperm | ok | already | fail. */
+    static String testSilence(Context c) {
+        if (!canSilence(c)) return "noperm";
+        if (prefs(c).getInt(KEY_PREV_RINGER, -1) >= 0) return "already";
+        String r = applySilence(c, System.currentTimeMillis() + 60_000L);
+        if (r.equals("ok")) { armSilence(c); KeepAliveService.sync(c); }
+        return r;
     }
 
     /** Plays the user's tone for at most maxMs; true if it played. */
@@ -334,13 +401,21 @@ final class AdhanScheduler {
         AudioManager au = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         int prev = prefs(c).getInt(KEY_PREV_RINGER, -1);
         if (au == null || prev < 0) return;
+        boolean dnd = prefs(c).getBoolean("sil_dnd", false);
+        int target = prefs(c).getInt("sil_target", AudioManager.RINGER_MODE_SILENT);
+        prefs(c).edit().remove(KEY_PREV_RINGER).remove("sil_dnd").apply();
         try {
-            int target = prefs(c).getInt("sil_target", AudioManager.RINGER_MODE_SILENT);
-            if (au.getRingerMode() == target) { au.setRingerMode(prev); cue(c, true); } // only undo our own change
-            prefs(c).edit().putInt(KEY_PREV_RINGER, -1).apply();
+            if (dnd) {
+                NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm.getCurrentInterruptionFilter() == NotificationManager.INTERRUPTION_FILTER_PRIORITY) nm.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALL);
+            } else {
+                if (au.getRingerMode() != target) { AdhanLog.add(c, "غيّر المستخدم وضع الرنين، فتُرك كما هو"); return; }   // only undo our own change
+                au.setRingerMode(prev);
+                if (settled(au, prev) == target) { au.adjustStreamVolume(AudioManager.STREAM_RING, AudioManager.ADJUST_UNMUTE, 0); au.setRingerMode(prev); }
+            }
+            cue(c, true);
             AdhanLog.add(c, "إعادة الرنين بعد الصامت");
-        } catch (Exception ignored) { }
-        prefs(c).edit().remove(KEY_PREV_RINGER).apply();
+        } catch (Exception e) { AdhanLog.add(c, "تعذّرت إعادة الرنين (" + e.getClass().getSimpleName() + ")"); }
     }
 
     /** The always-on notification: next prayer, live countdown, and the day's times. */

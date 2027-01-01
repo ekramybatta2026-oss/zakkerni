@@ -296,6 +296,16 @@ public class Bridge {
         if (file != null && file.matches("adhan[a-z-]*\\.mp3|user:my(Adhan|Fajr)")) AdhanScheduler.test(ctx, file);
     }
 
+    /** One minute of silence now; the answer goes to window.onSilTest */
+    @JavascriptInterface
+    public void testSilence() {
+        new Thread(() -> {
+            final String r = AdhanScheduler.testSilence(ctx);
+            MainActivity a = MainActivity.current;
+            if (a != null) a.runOnUiThread(() -> a.js("window.onSilTest && onSilTest('" + r + "')"));
+        }).start();
+    }
+
     @JavascriptInterface
     public boolean canNotify() {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);

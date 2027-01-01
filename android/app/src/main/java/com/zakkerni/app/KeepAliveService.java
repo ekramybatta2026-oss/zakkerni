@@ -19,9 +19,17 @@ public class KeepAliveService extends Service {
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             try { AdhanScheduler.scheduleNext(KeepAliveService.this); AdhanScheduler.updatePinned(KeepAliveService.this); } catch (Exception ignored) { }
-            h.postDelayed(this, 10 * 60_000L);
+            AdhanScheduler.silenceSoon(KeepAliveService.this);
+            h.postDelayed(this, pause());
         }
     };
+
+    /** Ten minutes, or less when a silence has to start or end before that: the service then does it itself if the alarm was held back. */
+    private long pause() {
+        long e = 0;
+        try { e = AdhanScheduler.nextSilenceEdge(this); } catch (Exception ignored) { }
+        return e == 0 ? 10 * 60_000L : Math.max(2_000, Math.min(10 * 60_000L, e - System.currentTimeMillis() + 2_000));
+    }
 
     /** Logs why the previous process of the app died (system kill, user force-stop, battery manager ...), once per death. */
     static void logLastExit(Context c) {
@@ -75,7 +83,7 @@ public class KeepAliveService extends Service {
         } catch (Exception e) { AdhanLog.add(this, "تعذّر تشغيل خدمة الثبات"); stopSelf(); return START_NOT_STICKY; }
         if (!running) { running = true; AdhanLog.add(this, "خدمة الثبات تعمل"); logLastExit(this); }
         h.removeCallbacks(tick);
-        h.postDelayed(tick, 10 * 60_000L);
+        h.postDelayed(tick, pause());
         return START_STICKY;
     }
 
