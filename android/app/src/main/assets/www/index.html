@@ -1256,6 +1256,7 @@ body.home1 #v-home.active{justify-content:space-between}body.home1 #v-home>.tool
 .wd2 .wn{text-align:center}.wx3{justify-content:space-between}
 @media(max-width:380px){.wx3{gap:6px!important}.wx3 span{font-size:11.5px!important}.wx-grid{gap:6px}.wx-grid small{font-size:10px}.wx-grid b{font-size:11.5px}}
 @media(max-width:402px){#v-home .now .nb small{display:none}}html.en #v-home .now .nb small{display:none}
+.gq{display:grid;grid-template-columns:1fr 1fr;gap:10px}.gq button{display:flex;align-items:center;justify-content:center;gap:10px;min-width:0;padding:8px 10px;border-radius:20px;background:var(--surface);box-shadow:var(--card-sh);color:var(--text)}.gq span{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:14px;background:var(--surface-2);color:var(--purple)}[data-theme="dark"] .gq span{color:#E3C9FA}.gq svg.i{width:23px;height:23px}.gq b{font-size:16px;font-weight:700;white-space:nowrap}#v-home.tight .gq button{padding:5px 8px;border-radius:17px}#v-home.tight .gq span{width:34px;height:34px;border-radius:12px}#v-home.tight .gq b{font-size:14.5px}@media(min-width:600px) and (min-height:900px){.gq button{padding:14px}.gq span{width:56px;height:56px}.gq svg.i{width:32px;height:32px}.gq b{font-size:22px}}
 .hc2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.hc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;border-radius:22px;padding:11px 4px 10px;color:#fff;text-align:center;background:var(--kufi),linear-gradient(150deg,#F08A3C,#D9641A);box-shadow:var(--card-sh)}[data-theme="dark"] .hc{background:var(--kufi),linear-gradient(150deg,#8A4BC4,#5A2690)}
 .hc .bx{display:grid;place-items:center;flex:none;min-width:42px;height:42px;padding:0 9px;border-radius:14px;background:rgba(255,255,255,.2);font-weight:800;font-size:19px}.hc .bx svg.i{width:25px;height:25px}.ht{min-width:0;max-width:100%}.ht b{display:block;font-size:15.5px;font-weight:800;line-height:1.4;white-space:nowrap}.ht small{display:block;font-size:12.5px;font-weight:600;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #v-home .q-home.qpg,[data-theme="dark"] #v-home .q-home.qpg{background:var(--pcard),var(--surface);box-shadow:var(--card-sh)}#v-home .qpg .ti,[data-theme="dark"] #v-home .qpg .ti{background:linear-gradient(135deg,#8A4BC4,#5A2690);color:#fff}#v-home .qpg .qt{flex:1}#v-home .qpg .qt b,[data-theme="dark"] #v-home .qpg .qt b{color:var(--text)}#v-home .qpg .qt small,[data-theme="dark"] #v-home .qpg .qt small{color:var(--soft)}
@@ -2397,11 +2398,10 @@ function renderHome() {
   if (flying()) { homeLate = true; return; }
   const { hijri, greg, day } = dates();
   afterReset();
-  const keys = ['morning', 'evening', 'sleep'];
   const doy = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
   const q = DAILY_QUOTES[doy % DAILY_QUOTES.length];
   const sug = suggested(); sugShown = sug;
-  const np = iqNow() || nextPrayer(), T = dayTimes(0).filter(p => p.k !== 'sunrise'), due = sug || upNext(), ds = secStats(due), full = ds.pct === 100, rest = [...keys, 'after'].filter(k => k !== due).map(k => [k, secStats(k)]);
+  const np = iqNow() || nextPrayer(), T = dayTimes(0).filter(p => p.k !== 'sunrise'), due = sug || upNext(), ds = secStats(due), full = ds.pct === 100;
   homeKey = np.key;
   $('#v-home').innerHTML = `
     <button class="h2" id="homeNext" aria-label="مواقيت الصلاة">
@@ -2409,13 +2409,13 @@ function renderHome() {
       <span class="h2l fit">${EN ? `${np.name}${np.iq ? ' iqama' : ''} in` : `${np.iq ? 'إقامة ' : ''}${np.name} بعد`} <span id="hCd" dir="ltr">${countdown(np.at - Date.now())}</span></span>
       <span class="h2p">${T.map(p => `<span class="${p.name === np.name && (np.iq || p.key === np.key) ? 'on' : +p.at < Date.now() ? 'past' : ''}"><small>${p.name}</small><b>${hm(p.at)}</b></span>`).join('')}</span>
     </button>
+    <div class="gq"><button data-open="mosques"><span>${ico('mosque')}</span><b>أقرب مسجد</b></button><button data-open="qibla"><span>${ico('compass')}</span><b>القبلة</b></button></div>
     <div class="dz"><span>ذكر اليوم</span><p class="${q.t.length > 95 ? 'long' : ''}">${clean(q.t)}</p><small>${nd(q.s)}</small></div>
     <button class="now ${full ? 'done' : ''}" data-open="${due}">
       <span class="ic ${due}">${ico(full ? 'check' : SECTIONS[due].icon)}</span>
       <span class="nb"><b>${SECTIONS[due].name}</b><small>${full ? 'اكتملت، تقبّل الله' : sug ? 'وقتها الآن' : SECTIONS[due].time}</small><span class="np"><i style="width:${ds.pct}%"></i></span></span><em class="nc">${ar(ds.done)} من ${ar(ds.total)}</em>
       ${full ? '' : `<span class="ng">${ds.done ? 'أكمل' : 'ابدأ'}</span>`}
     </button>
-    <div class="tools rz">${rest.map(([k, x]) => `<button class="tool ${x.pct === 100 ? 'ok' : ''}" data-open="${k}"><span class="ti" style="--p:${x.pct}%">${ico(x.pct === 100 ? 'check' : SECTIONS[k].icon)}</span><span><b>${SECTIONS[k].short}</b></span></button>`).join('')}<button class="tool" data-open="mosques"><span class="ti">${ico('mosque')}</span><span><b>أقرب مسجد</b></span></button></div>
     <div class="hc2"><button class="hc" id="hWrd"><span class="bx">${ico('done-all')}</span><span class="ht"><b>الورد اليومي</b><small>${wirdLine()}</small></span></button><button class="hc" data-open="tasbih"><span class="bx">${tsb().day ? ar(tsb().day) : ico('beads')}</span><span class="ht"><b>المسبحة</b><small>${tsb().day ? 'تسبيحة اليوم' : 'اضغط وسبّح'}</small></span></button>${ramCard()}</div>
     ${(() => { const w = { t: qWhere(), p: Math.round((S.qpage || 1) > 1 ? S.qpage / 604 * 100 : 0) }; return `<button class="q-home qpg" data-open="quran"><span class="ti">${ico('mushaf')}</span><span class="qt"><b>المصحف الشريف</b><small id="hQs">${w.t}</small><span class="np"><i style="width:${w.p}%"></i></span></span><span class="qg">${(S.qpage || 1) > 1 ? 'متابعة' : 'اقرأ'}</span></button>`; })()}
     ${ramHome() || friHome() || ''}`;
@@ -3583,7 +3583,9 @@ function renderTasbih() {
   v.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { const T = tsb(); T.to = +b.dataset.to; T.n = 0; T.r = 0; save(); tsbPush(); paint(); });
   v.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { fbSet(+b.dataset.m); paint(); tick(); });   // the tap lets him feel and hear the choice
   $('#tbA').onclick = tbSheet;
-  $('#tbX').onclick = () => { const T = tsb(); T.n = 0; T.r = 0; save(); tsbPush(); paint(); };
+  $('#tbX').onclick = () => {   // everything to zero: the count, the rounds and the day's total
+    const T = tsb(); T.n = T.r = T.day = 0; save(); tsbPush(); paint(); tick('tap'); toast(T2('تم التصفير', 'Set to zero'));
+  };
   paint();
 }
 function tbSheet() {
@@ -3799,18 +3801,8 @@ function syncPreviewBtn() {
 }
 audio.addEventListener('play', syncPreviewBtn); audio.addEventListener('pause', syncPreviewBtn);
 
-/* What the adhan needs from the phone. The first part is the same on all phones and can be checked; the second depends on the make, and the phone does not say whether it is on */
+/* what the adhan needs from the phone: only what the phone can tell us about */
 const VENDOR = (() => { try { return NATIVE && AndroidBridge.vendor ? AndroidBridge.vendor() : ''; } catch (e) { return ''; } })();
-const VEN = {
-  samsung: ['سامسونج', 'Samsung', [['battery', 'افتح «البطارية» ثم «حدود الاستخدام في الخلفية»', 'Open Battery, then Background usage limits'], ['', 'أضف ذَكِّروني إلى «التطبيقات التي لا تنتقل للسكون أبدًا»', 'Add Zakkironi to Never sleeping apps']]],
-  xiaomi: ['شاومي وريدمي وبوكو', 'Xiaomi, Redmi and Poco', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Autostart for Zakkironi'], ['battery', 'اجعل موفّر البطارية «بلا قيود»', 'Set Battery saver to No restrictions'], ['popup', 'من «أذونات أخرى» فعّل «العرض على شاشة القفل» و«النوافذ المنبثقة في الخلفية»', 'In Other permissions allow Show on Lock screen and pop-up windows in the background']]],
-  oppo: ['أوبو وريلمي وون بلس', 'Oppo, Realme and OnePlus', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Auto launch for Zakkironi'], ['battery', 'من استخدام البطارية اسمح بالنشاط في الخلفية', 'In Battery usage allow background activity']]],
-  vivo: ['فيفو وآيكو', 'vivo and iQOO', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Autostart for Zakkironi'], ['popup', 'فعّل «النوافذ المنبثقة في الخلفية» و«العرض على شاشة القفل»', 'Allow background pop-ups and Display on lock screen'], ['battery', 'اسمح باستهلاك البطارية المرتفع في الخلفية', 'Allow high background power use']]],
-  huawei: ['هواوي وهونر', 'Huawei and Honor', [['auto', 'من «تشغيل التطبيقات» أوقف الإدارة التلقائية لذَكِّروني، ثم فعّل الخيارات الثلاثة', 'In App launch turn off automatic management for Zakkironi, then turn on all three options']]],
-  tecno: ['تكنو وإنفينكس وآيتل', 'Tecno, Infinix and itel', [['auto', 'فعّل «التشغيل التلقائي» لذَكِّروني', 'Turn on Auto-start for Zakkironi'], ['battery', 'اجعل استخدام البطارية «غير مقيّد»', 'Set battery use to Unrestricted']]],
-  asus: ['أسوس', 'Asus', [['auto', 'فعّل ذَكِّروني في مدير التشغيل التلقائي', 'Allow Zakkironi in Auto-start manager']]],
-};
-const venNow = () => VEN[VENDOR] || [T2('جوالك', 'Your phone'), 'Your phone', [['battery', 'من بطارية التطبيق اختر «غير مقيّد»', 'In the app’s battery page choose Unrestricted']]];
 function permList() {   // [is it allowed, title, why, what opens its page, is the adhan at risk without it]
   const B = AndroidBridge, ok = (f) => { try { return !B[f] || B[f]() !== false; } catch (e) { return true; } }, fm = S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto');
   const L = [[ok('canNotify'), T2('الإشعارات', 'Notifications'), T2('ليظهر الأذان وزر إيقافه', 'To show the adhan and its stop button'), 'openNotifySettings'],
@@ -3828,15 +3820,11 @@ function permRows() {
   return `<button class="set-row" id="pPerm" style="width:100%;text-align:start"><div class="ic2">${ico('bell')}</div><div class="lbl"><b class="${n ? 'danger' : ''}">${n ? T2(`أذونات الأذان: ناقص ${ar(n)}`, `Adhan permissions: ${n} missing`) : T2('أذونات الأذان', 'Adhan permissions')}</b></div>${ico('chev-l')}</button>`;
 }
 function permSheet() {
-  const V = venNow(), name = EN ? V[1] : V[0], call = (f, a) => { try { a === undefined ? AndroidBridge[f]() : AndroidBridge[f](a); } catch (e) {} };
+  const call = (f, a) => { try { a === undefined ? AndroidBridge[f]() : AndroidBridge[f](a); } catch (e) {} };
   const sh = bottomSheet(`<div class="tr-h"><b>${T2('أذونات الأذان', 'Adhan permissions')}</b><small>${T2('ليصل إليك الأذان في وقته دائمًا', 'So the adhan always reaches you on time')}</small></div>
     <div class="prm">${permList().map(([ok, t, w, f]) => `<button ${ok ? 'class="ok"' : ''} data-f="${f}"><i>${ico(ok ? 'check' : 'x')}</i><span><b>${t}</b><small>${w}</small></span>${ok ? '' : `<em>${T2('فعّل', 'Allow')}</em>`}</button>`).join('')}</div>
-    <div class="prm-h">${T2('خطوات خاصة بـ', 'Steps for ')}${name}</div>
-    <div class="prm st">${V[2].map(([k, a, e], i) => `<button ${k ? `data-v="${k}"` : 'disabled'}><i>${ar(i + 1)}</i><span><b>${T2(a, e)}</b></span>${k ? `<em>${T2('افتح', 'Open')}</em>` : ''}</button>`).join('')}</div>
-    <p class="prm-n">${T2('الأسماء قد تختلف قليلًا حسب إصدار الجوال.', 'Names may differ a little between versions.')}</p>
-    ${AndroidBridge.testAdhan ? `<button class="btn primary" id="prmT" style="width:100%">${ico('play')} ${T2('جرّب الأذان بعد دقيقة', 'Try the adhan in one minute')}</button>` : ''}`);
+    ${AndroidBridge.testAdhan ? `<button class="btn primary" id="prmT" style="width:100%;margin-top:14px">${ico('play')} ${T2('جرّب الأذان بعد دقيقة', 'Try the adhan in one minute')}</button>` : ''}`);
   sh.querySelectorAll('[data-f]').forEach(b => b.onclick = () => call(b.dataset.f));
-  sh.querySelectorAll('[data-v]').forEach(b => b.onclick = () => call('openVendor', b.dataset.v));
   const t = sh.querySelector('#prmT'); if (t) t.onclick = () => { scheduleNative(); call('testAdhan', voiceFile('dhuhr')); sh.classList.remove('show'); toast(T2('اقفل الشاشة واترك الجوال. سيُرفع الأذان بعد دقيقة', 'Lock the phone and leave it. The adhan plays in one minute')); };
 }
 const ABG = [
