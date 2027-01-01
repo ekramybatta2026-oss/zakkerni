@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- a glass circle: light from above, a bright rim, a gleam on the upper half -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="oval"><gradient android:angle="270" android:startColor="#F0D98F52" android:centerColor="#F0C4763A" android:endColor="#F0A85A24" /><stroke android:width="1dp" android:color="#80FFE3C8" /></shape></item>
+    <item android:left="5dp" android:right="5dp" android:top="2dp" android:bottom="28dp"><shape android:shape="oval"><gradient android:angle="270" android:startColor="#4DFFFFFF" android:endColor="#05FFFFFF" /></shape></item>
+</layer-list>

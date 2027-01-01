@@ -284,7 +284,7 @@ final class SmartWidgets {
         RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : flat ? R.layout.sw_play_b : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
         int sub = sub(g);
-        if (k != WIDE) {
+        {
             v.setImageViewBitmap(R.id.p_art, disc(c, p != null ? p.art : null));
             boolean on = p != null && p.isPlaying();   // the waves round the picture move while it plays
             v.setViewVisibility(R.id.p_wave, on ? View.VISIBLE : View.GONE);
@@ -292,14 +292,18 @@ final class SmartWidgets {
             android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
             String nm = p != null ? p.title : sp.getString("title", ""), ar = p != null ? p.artist : sp.getString("artist", "");
             if (g.wdp >= 220 && nm != null && !nm.isEmpty()) {
-                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - 36);
+                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - (k == WIDE ? 122 : 36));
                 v.setViewVisibility(R.id.p_artist, View.GONE);
+            }
+            if (k == WIDE || flat) {   // a narrow widget gives up the timer, then the shuffle: the circles never press on each other
+                v.setViewVisibility(R.id.p_timer, g.wdp > 0 && g.wdp < 285 ? View.GONE : View.VISIBLE);
+                v.setViewVisibility(R.id.p_shuf, g.wdp > 0 && g.wdp < 255 ? View.GONE : View.VISIBLE);
             }
         }
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
         text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
-        v.setInt(R.id.p_toggle, "setBackgroundResource", R.drawable.w_btn_on);
+        v.setInt(R.id.p_toggle, "setBackgroundResource", R.drawable.w_glass_on);
         v.setInt(R.id.p_toggle, "setColorFilter", 0xFFFFFFFF);
         return v;
     }

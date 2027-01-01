@@ -3801,7 +3801,7 @@ function epIntro(then) {
 function eRecolor() {
   const mp = (r, g, b) => {
     r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), d = M - m; let l = (M + m) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : M === r ? (g - b) / d % 6 : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
-    if (h >= 235 && h <= 328 && s > .03) { if (s > .4 && l <= .88) { h = 346; s = l < .6 ? .6 : .5; l *= l > .3 && l < .6 ? .65 : .95; } else if (l > .5) { h = 40; s = .5; } else { h = 26; s = .28; l *= .85; } }
+    if (h >= 235 && h <= 328 && s > .03) { if (s > .4 && l <= .88) { h = l < .6 ? 346 : 28; s = .6; l *= l > .3 && l < .6 ? .65 : .95; } else if (l > .5) { h = 40; s = .5; } else { h = 26; s = .28; l *= .85; } }
     else if (h >= 12 && h <= 40 && s > .5) { h = 26; s *= .62; l *= .94; } else return null;
     const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)];
   };
