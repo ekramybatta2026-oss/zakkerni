@@ -2,7 +2,7 @@
 <resources>
     <color name="bg">#F6F0E3</color>
     <color name="splash">#F6F0E3</color>
-    <color name="purple">#1F6B4A</color>
+    <color name="purple">#7A1F35</color>
     <color name="orange">#BC6C33</color>
     <color name="page_l">#F6F0E3</color>
     <color name="page_d">#211812</color>
@@ -12,10 +12,10 @@
     <color name="muted_d">#BFAE95</color>
     <color name="card_l">#FFFCF5</color>
     <color name="card_d">#30241A</color>
-    <color name="tile_l">#E7EEE2</color>
+    <color name="tile_l">#F5E6E2</color>
     <color name="tile_d">#403123</color>
-    <color name="accent_d">#8FD0AC</color>
-    <color name="notif_ink">#1F6B4A</color>
+    <color name="accent_d">#ECA9B6</color>
+    <color name="notif_ink">#7A1F35</color>
     <color name="w_hi">#E8B07A</color>
     <color name="w_hi_d">#A85A22</color>
 </resources>

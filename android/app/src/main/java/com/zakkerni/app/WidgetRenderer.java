@@ -24,7 +24,7 @@ final class WidgetRenderer {
     static final String ACTION_TICK = "com.zakkerni.app.WIDGET_TICK";
 
     static final String[] STYLES = {"grad", "purple", "orange", "dark", "light", "deep", "lav", "soft", "sunset", "auto"};
-    static final String[] STYLE_NAMES_P = {"متدرّج", "أخضر", "نحاسي", "داكن", "فاتح", "ليلي", "كريمي", "مشمشي", "غروب", "EPLAYER"};
+    static final String[] STYLE_NAMES_P = {"متدرّج", "برجاندي", "نحاسي", "داكن", "فاتح", "ليلي", "كريمي", "مشمشي", "غروب", "EPLAYER"};
     static final String[] STYLE_NAMES = {"متدرّج", "بنفسجي", "برتقالي", "داكن", "فاتح", "ليلي", "لافندر", "مشمشي", "غروب", "ذكّروني"};
     static final String[] DESIGNS = {"كلاسيكي", "بطاقات", "مدمج"};
     static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class, SmartTasbih.class};

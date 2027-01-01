@@ -568,8 +568,12 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
             // screen and in the shade; the drawn card below carries no session, so the phone took it for an ordinary notification
             b.setLargeIcon(art != null ? art : WidgetRenderer.fallbackArt(this));
             if (NotifCard.use()) {   // vivo draws the card itself, to one side: our own contents in it, centred
-                b.setActions();
-                NotifCard.media(this, b, ms.getSessionToken(), L.t(title.isEmpty() ? getString(R.string.app_name) : title), L.t(artist == null ? "" : artist), isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
+                String t = L.t(title.isEmpty() ? getString(R.string.app_name) : title), a = L.t(artist == null ? "" : artist);
+                b.setActions(act(shuffle ? R.drawable.ic_p_shuffle : R.drawable.ic_p_shuffle_off, "تشغيل عشوائي", A_SHUFFLE_T, 64), act(R.drawable.ic_p_prev, "السابق", A_PREV, 61),
+                        act(isPlaying() ? R.drawable.ic_p_pause : R.drawable.ic_p_play, isPlaying() ? "إيقاف مؤقت" : "تشغيل", A_TOGGLE, 62), act(R.drawable.ic_p_next, "التالي", A_NEXT, 63),
+                        act(repeat == 2 ? R.drawable.ic_p_repeat_one : repeat == 1 ? R.drawable.ic_p_repeat : R.drawable.ic_p_repeat_off, "التكرار", A_REPEAT_C, 65));
+                if (!title.isEmpty()) b.setContentTitle(getString(R.string.app_name)).setContentText(a.isEmpty() ? t : t + " \u2022 " + a);   // the phone writes this one at the side: the names are in the middle already
+                NotifCard.media(this, b, ms.getSessionToken(), t, a, isPlaying(), action(A_PREV, 61), action(A_TOGGLE, 62), action(A_NEXT, 63));
             } else b.setStyle(new Notification.MediaStyle().setMediaSession(ms.getSessionToken()).setShowActionsInCompactView(0, 1, 2));
             return b.build();
         }
@@ -585,6 +589,8 @@ public class PlayerService extends Service implements MediaPlayer.OnPreparedList
         b.setLargeIcon(art != null ? art : WidgetRenderer.fallbackArt(this));
         return b.build();
     }
+
+    private Notification.Action act(int icon, String label, String a, int code) { return new Notification.Action.Builder(android.graphics.drawable.Icon.createWithResource(this, icon), L.t(label), action(a, code)).build(); }
 
     private android.widget.RemoteViews notifView(int hdp) {
         android.widget.RemoteViews v = new android.widget.RemoteViews(getPackageName(), R.layout.notif_player);
