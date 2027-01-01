@@ -393,6 +393,7 @@ final class AdhanScheduler {
     static void createChannel(Context c) { createChannels(c); }
 
     static void createChannels(Context c) {
+        if (noAdhan(c)) return;
         if (Build.VERSION.SDK_INT < 26) return;
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;

@@ -3905,7 +3905,7 @@ function renderAdhan() {
     </div>
     <div class="pt-x">${[['الضحى', duhaOf(0)], ['الثلث الأخير', thirdNow()]].map(([l, [a, b]]) => `<div class="${now >= a && now < b ? 'pnw' : ''}"><small>${l}</small><b>${fmtTime(new Date(a))} – ${fmtTime(new Date(b))}</b></div>`).join('')}</div>
     <div class="actions" style="margin-bottom:12px"><button class="btn primary" id="pPrev"></button><button class="btn ghost" id="pPrevF">${ico('play')}أذان الفجر</button></div>
-    ${NATIVE && permMiss() ? `<button class="al-tone ad-go warn" id="adPm">${ico('bell')}<span>${T2(`أذونات الأذان: ناقص ${ar(permMiss())}`, `Adhan permissions: ${permMiss()} missing`)}</span>${ico('chev-l')}</button>` : ''}
+    ${NATIVE && permMiss() ? `<button class="al-tone ad-go warn" id="adPm">${ico('bell')}<span>${T2(`أذونات الأذان: ناقص ${ar(permMiss())}`, `Permissions: ${permMiss()} missing`)}</span>${ico('chev-l')}</button>` : ''}
     <button class="al-tone ad-go" id="adGo">${ico('gear')}<span>الإعدادات المتقدمة</span>${ico('chev-l')}</button></div>
     <div class="ad-set"><button class="al-tone ad-back" id="adBack">${ico('chev-r')}<span>الإعدادات المتقدمة</span></button><div class="set-group">
       <button class="set-row" id="pTune" style="width:100%;text-align:start"><div class="ic2">${ico('timer')}</div><div class="lbl"><b>الإقامة وضبط المواقيت</b></div>${ico('chev-l')}</button>
