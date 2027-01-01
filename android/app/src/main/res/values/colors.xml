@@ -5,4 +5,18 @@
     <color name="purple">#7137A8</color>
     <color name="orange">#F28A32</color>
     <color name="icon_bg">#E47223</color>
+    <color name="page_l">#FAF6FD</color>
+    <color name="page_d">#1D1726</color>
+    <color name="ink_l">#2A1F36</color>
+    <color name="ink_d">#F3ECFA</color>
+    <color name="muted_l">#7A6E88</color>
+    <color name="muted_d">#B4A6C6</color>
+    <color name="card_l">#FFFFFF</color>
+    <color name="card_d">#2A2236</color>
+    <color name="tile_l">#F1E8F8</color>
+    <color name="tile_d">#352A45</color>
+    <color name="accent_d">#D9B8F5</color>
+    <color name="notif_ink">#5A2690</color>
+    <color name="w_hi">#FFB066</color>
+    <color name="w_hi_d">#D06A12</color>
 </resources>

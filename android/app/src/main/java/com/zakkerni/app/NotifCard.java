@@ -17,8 +17,6 @@ import android.widget.RemoteViews;
  * form, because that one gets a header line that pushes the icon off centre. Other phones build a player from MediaStyle.
  */
 final class NotifCard {
-    private static final int PURPLE = 0xFF5A2690;
-
     static boolean use() {
         String m = (Build.MANUFACTURER + " " + Build.BRAND).toLowerCase(java.util.Locale.ROOT);
         return m.contains("vivo") || m.contains("iqoo");
@@ -62,7 +60,7 @@ final class NotifCard {
         cv.drawCircle(s / 2f, y, r, p);
         Drawable d = c.getDrawable(icon);
         if (d != null) {
-            d = d.mutate(); d.setTint(PURPLE);
+            d = d.mutate(); d.setTint(c.getColor(R.color.notif_ink));
             int k = Math.round(s * .23f);
             d.setBounds(s / 2 - k, Math.round(y) - k, s / 2 + k, Math.round(y) + k);
             d.draw(cv);

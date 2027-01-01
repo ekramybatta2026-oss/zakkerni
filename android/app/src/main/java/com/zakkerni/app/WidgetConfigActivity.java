@@ -40,10 +40,10 @@ public class WidgetConfigActivity extends Activity {
         cfg = WidgetRenderer.Cfg.load(this, widgetId);
 
         dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int bg = Color.parseColor(dark ? "#1D1726" : "#FAF6FD");
-        ink = Color.parseColor(dark ? "#F3ECFA" : "#2A1F36");
-        muted = Color.parseColor(dark ? "#B4A6C6" : "#7A6E88");
-        card = Color.parseColor(dark ? "#2A2236" : "#FFFFFF");
+        int bg = getColor(dark ? R.color.page_d : R.color.page_l);
+        ink = getColor(dark ? R.color.ink_d : R.color.ink_l);
+        muted = getColor(dark ? R.color.muted_d : R.color.muted_l);
+        card = getColor(dark ? R.color.card_d : R.color.card_l);
         getWindow().setStatusBarColor(bg);
         getWindow().setNavigationBarColor(bg);
 
@@ -56,7 +56,7 @@ public class WidgetConfigActivity extends Activity {
         col.setPadding(dp(16), dp(20), dp(16), dp(24));
         sv.addView(col);
 
-        TextView title = label("تخصيص الويدجت", 22, true, Color.parseColor(dark ? "#D9B8F5" : "#7137A8"));
+        TextView title = label("تخصيص الويدجت", 22, true, getColor(dark ? R.color.accent_d : R.color.purple));
         col.addView(title);
         col.addView(label("التغييرات تظهر في المعاينة مباشرة", 13, false, muted));
 
@@ -123,7 +123,7 @@ public class WidgetConfigActivity extends Activity {
         save.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
         save.setTypeface(Typeface.DEFAULT_BOLD);
         GradientDrawable sbg = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                new int[]{Color.parseColor("#FFB066"), Color.parseColor("#F28A32")});
+                new int[]{getColor(R.color.w_hi), getColor(R.color.orange)});
         sbg.setCornerRadius(dp(16));
         save.setBackground(sbg);
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, dp(56));
@@ -199,9 +199,9 @@ public class WidgetConfigActivity extends Activity {
         for (int i = 0; i < bs.length; i++) {
             GradientDrawable g;
             if (colours && i == 0) g = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF7137A8, 0xFFB04E0A});
-            else { g = new GradientDrawable(); g.setColor(colours ? sw[i] : (i == sel ? 0xFF7137A8 : (dark ? 0xFF352A45 : 0xFFF1E8F8))); }
+            else { g = new GradientDrawable(); g.setColor(colours ? sw[i] : (i == sel ? getColor(R.color.purple) : getColor(dark ? R.color.tile_d : R.color.tile_l))); }
             g.setCornerRadius(dp(12));
-            if (i == sel) g.setStroke(dp(3), 0xFFF28A32); else if (colours && i == 4) g.setStroke(dp(1), 0x33000000);
+            if (i == sel) g.setStroke(dp(3), getColor(R.color.orange)); else if (colours && i == 4) g.setStroke(dp(1), 0x33000000);
             bs[i].setBackground(g);
             int tc = colours ? (i == 4 ? 0xFF2A1F36 : 0xFFFFFFFF) : (i == sel ? 0xFFFFFFFF : ink);
             bs[i].setTextColor(tc);
@@ -211,7 +211,7 @@ public class WidgetConfigActivity extends Activity {
 
     /** 9 colour swatches in rows of 5, previewing each style's real colours. */
     private void colourGrid(LinearLayout box) {
-        String[] n = WidgetRenderer.STYLE_NAMES;
+        String[] n = (AdhanScheduler.playerOnly(this) ? WidgetRenderer.STYLE_NAMES_P : WidgetRenderer.STYLE_NAMES);
         Button[] bs = new Button[n.length];
         LinearLayout row = null;
         for (int i = 0; i < n.length; i++) {
@@ -245,7 +245,7 @@ public class WidgetConfigActivity extends Activity {
             GradientDrawable ring = new GradientDrawable();
             ring.setCornerRadius(dp(12));
             ring.setColor(Color.TRANSPARENT);
-            ring.setStroke(i == cfg.style ? dp(3) : dp(1), i == cfg.style ? 0xFFF28A32 : 0x33000000);
+            ring.setStroke(i == cfg.style ? dp(3) : dp(1), i == cfg.style ? getColor(R.color.orange) : 0x33000000);
             bs[i].setBackground(new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[]{d, ring}));
             bs[i].setTextColor(WidgetRenderer.lightBg(i) ? 0xFF2A1F36 : 0xFFFFFFFF);
             bs[i].setTypeface(i == cfg.style ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);

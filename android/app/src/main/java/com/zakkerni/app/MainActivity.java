@@ -446,7 +446,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     void splashDone() {
         if (!splash) return;
         splash = false;
-        int from = getColor(R.color.splash), to = Color.parseColor(darkUi ? "#1D1726" : "#FAF6FD");
+        int from = getColor(R.color.splash), to = getColor(darkUi ? R.color.page_d : R.color.page_l);
         android.animation.ValueAnimator a = android.animation.ValueAnimator.ofArgb(from, to);
         a.setDuration(200);
         a.addUpdateListener(x -> paintBars((int) x.getAnimatedValue()));
@@ -502,7 +502,7 @@ public class MainActivity extends Activity implements SensorEventListener {
         final ViewGroup d = (ViewGroup) getWindow().getDecorView();
         final View top = zIn ? root : iv, under = zIn ? iv : root;   // the mushaf is always the one on top
         if (zIn) { d.removeView(iv); d.addView(iv, 0, new ViewGroup.LayoutParams(-1, -1)); }   // the old screen, now behind the page
-        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.parseColor(darkUi ? "#1D1726" : "#FAF6FD")));   // seen through the one that dims
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(getColor(darkUi ? R.color.page_d : R.color.page_l)));   // seen through the one that dims
         root.setLayerType(View.LAYER_TYPE_HARDWARE, null);   // the finished page is one ready picture while it moves; it is not drawn again for every step
         final android.animation.ValueAnimator a = android.animation.ValueAnimator.ofFloat(0f, 1f);
         a.setDuration(400); a.setInterpolator(new android.view.animation.PathInterpolator(.22f, .9f, .24f, 1f));
@@ -537,7 +537,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     void applyBars(boolean dark) {
         darkUi = dark;
-        paintBars(splash ? getColor(R.color.splash) : Color.parseColor(dark ? "#1D1726" : "#FAF6FD"));
+        paintBars(splash ? getColor(R.color.splash) : getColor(dark ? R.color.page_d : R.color.page_l));
         if (splash) dark = true;   // white signs on the splash
         int light = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
         if (Build.VERSION.SDK_INT >= 30) {

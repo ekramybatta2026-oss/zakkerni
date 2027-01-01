@@ -11,7 +11,7 @@
                 <ImageView android:id="@+id/p_sleep" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" android:adjustViewBounds="true" android:scaleType="fitCenter" android:contentDescription="@null" />
             </LinearLayout>
         </LinearLayout>
-        <ProgressBar android:id="@+id/p_prog" style="@android:style/Widget.Material.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="10dp" android:max="1000" android:progress="0" android:progressTint="#FFB066" android:progressBackgroundTint="#55FFFFFF" />
+        <ProgressBar android:id="@+id/p_prog" style="@android:style/Widget.Material.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="10dp" android:max="1000" android:progress="0" android:progressTint="@color/w_hi" android:progressBackgroundTint="#55FFFFFF" />
         <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:layoutDirection="ltr">
             <ImageView android:id="@+id/p_shuf" android:layout_width="38dp" android:layout_height="38dp" android:padding="8dp" android:src="@drawable/ic_p_shuffle" android:contentDescription="p_shuf" />
             <ImageView android:id="@+id/p_prev" android:layout_width="44dp" android:layout_height="44dp" android:padding="6dp" android:src="@drawable/ic_p_prev" android:contentDescription="p_prev" />

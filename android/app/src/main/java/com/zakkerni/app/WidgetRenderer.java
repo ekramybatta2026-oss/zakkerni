@@ -24,6 +24,7 @@ final class WidgetRenderer {
     static final String ACTION_TICK = "com.zakkerni.app.WIDGET_TICK";
 
     static final String[] STYLES = {"grad", "purple", "orange", "dark", "light", "deep", "lav", "soft", "sunset", "auto"};
+    static final String[] STYLE_NAMES_P = {"متدرّج", "أخضر", "نحاسي", "داكن", "فاتح", "ليلي", "كريمي", "مشمشي", "غروب", "EPLAYER"};
     static final String[] STYLE_NAMES = {"متدرّج", "بنفسجي", "برتقالي", "داكن", "فاتح", "ليلي", "لافندر", "مشمشي", "غروب", "ذكّروني"};
     static final String[] DESIGNS = {"كلاسيكي", "بطاقات", "مدمج"};
     static final Class<?>[] PROVIDERS = {WidgetNext.class, WidgetDay.class, PrayerWidget.class, WidgetList.class, PlayerWidget.class, PlayerWidgetSmall.class, PlayerWidgetLarge.class, WidgetAlarm.class, WidgetTimer.class, WidgetStopwatch.class, WidgetCalendar.class, WidgetClock.class, WidgetStack.class, SmartClock.class, SmartPrayer.class, SmartPlayer.class, SmartZikr.class, SmartTasbih.class};
@@ -382,17 +383,17 @@ final class WidgetRenderer {
         applyBg(v, g);   // the same background as every other widget, whatever is playing
         v.setViewVisibility(R.id.p_art, View.VISIBLE);
         if (cover != null) v.setImageViewBitmap(R.id.p_art, roundedCrop(cover, 180, 180, 32));
-        else v.setImageViewResource(R.id.p_art, R.mipmap.ic_zakkironi);
+        else v.setImageViewResource(R.id.p_art, c.getApplicationInfo().icon);
         boolean dark = darkText(g);
         int main = dark ? 0xFF2A1F36 : 0xFFFFFFFF, sub = dark ? 0xFF6B5E7B : 0xDDF1E8F8;
-        int hi = dark ? 0xFFD06A12 : 0xFFFFB066;
+        int hi = dark ? c.getColor(R.color.w_hi_d) : c.getColor(R.color.w_hi);
         float f = g.font == 0 ? 0.85f : g.font == 2 ? 1.2f : 1f;
 
         android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
         String title = p != null ? p.title : sp.getString("title", "");
         String artist = p != null ? p.artist : sp.getString("artist", "");
         boolean playing = p != null && p.isPlaying();
-        if (title == null || title.isEmpty()) { title = "المشغّل"; artist = "اضغط لاختيار الملفات"; }
+        if (title == null || title.isEmpty()) { title = c.getString(R.string.app_name); artist = "اضغط لاختيار الملفات"; }
         float ts = type == T_PLAYER_L ? 17 : type == T_PLAYER_S ? 13 : 15;
         float as = type == T_PLAYER_S ? 10.5f : 12.5f;
         if (custom != 0) { ts = 15.5f; f = scale; }
