@@ -49,6 +49,9 @@ final class AdhanScheduler {
 
     static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
+    /** A sound the user picked from his phone, copied into the app's own folder. */
+    static java.io.File userTone(Context c, String k) { return new java.io.File(c.getFilesDir(), "tone_" + k.replaceAll("[^a-zA-Z]", "") + ".snd"); }
+
     static boolean quranOnly(Context c) { return c.getPackageName().endsWith(".quran"); }
     static boolean playerOnly(Context c) { return c.getPackageName().endsWith(".player"); }
     /** The two small apps made from the same code: they have no adhan and no reminders. */
@@ -209,7 +212,7 @@ final class AdhanScheduler {
         NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
         try { if (nm != null) nm.notify(PRE_ID, b.build()); } catch (SecurityException ignored) { }
         String t = prefs(c).getString("pre_tone", "");
-        if (t.equals("none") || t.startsWith("asset:")) return;
+        if (t.equals("none")) return;
         if (t.startsWith("file:") && !new java.io.File(Uri.parse(t).getPath()).exists()) t = "";
         if (t.isEmpty()) t = android.provider.Settings.System.DEFAULT_NOTIFICATION_URI.toString();
         playShort(c, t, 8000, prefs(c).getInt("pre_vol", 25) / 100f);
@@ -299,7 +302,9 @@ final class AdhanScheduler {
             mp = new android.media.MediaPlayer();
             mp.setAudioAttributes(new android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
                     .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-            mp.setDataSource(c, Uri.parse(tone));
+            if (tone.startsWith("asset:")) {
+                try (android.content.res.AssetFileDescriptor fd = c.getAssets().openFd("www/" + tone.substring(6))) { mp.setDataSource(fd.getFileDescriptor(), fd.getStartOffset(), fd.getLength()); }
+            } else mp.setDataSource(c, Uri.parse(tone));
             mp.setVolume(vol, vol); mp.prepare(); mp.start();
             Thread.sleep(Math.min(maxMs, Math.max(600, mp.getDuration())));
             return true;

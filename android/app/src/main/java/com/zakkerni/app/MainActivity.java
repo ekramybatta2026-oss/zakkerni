@@ -70,6 +70,29 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
     }
 
+    /** Copies the chosen sound next to the old one and puts it in its place only when the phone can really play it. */
+    private void saveTone(String key, android.net.Uri u) {
+        String name = "", path = "";
+        try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
+            if (cu != null && cu.moveToFirst()) { int i = cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME); if (i >= 0) name = cu.getString(i); }
+        } catch (Exception ignored) { }
+        java.io.File out = AdhanScheduler.userTone(this, key), tmp = new java.io.File(getFilesDir(), "tone_new.tmp");
+        boolean ok = false;
+        try (java.io.InputStream in = getContentResolver().openInputStream(u); java.io.FileOutputStream os = new java.io.FileOutputStream(tmp)) {
+            byte[] buf = new byte[65536]; int n; long all = 0;
+            while ((n = in.read(buf)) > 0 && (all += n) <= 80_000_000L) os.write(buf, 0, n);
+            ok = n <= 0 && all > 0;
+        } catch (Exception ignored) { }
+        if (ok) {
+            android.media.MediaPlayer mp = new android.media.MediaPlayer();
+            try (java.io.FileInputStream in = new java.io.FileInputStream(tmp)) { mp.setDataSource(in.getFD()); mp.prepare(); ok = mp.getDuration() != 0; } catch (Exception e) { ok = false; }
+            mp.release();
+        }
+        if (ok && tmp.renameTo(out)) path = "file://" + out.getAbsolutePath(); else tmp.delete();
+        final String js = "window.onToneFile && window.onToneFile(" + org.json.JSONObject.quote(key) + "," + org.json.JSONObject.quote(path) + "," + org.json.JSONObject.quote(name == null ? "" : name) + ")";
+        runOnUiThread(() -> { if (web != null) web.evaluateJavascript(js, null); });
+    }
+
     void pickAdhanBg() {
         try {
             startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"), REQ_ADHAN_BG);
@@ -102,20 +125,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
         if (req == REQ_TONE) {
             if (res != RESULT_OK) return;
-            String path = "", name = "";
-            if (res == RESULT_OK && data != null && data.getData() != null) {
-                android.net.Uri u = data.getData();
-                try (android.database.Cursor cu = getContentResolver().query(u, null, null, null, null)) {
-                    if (cu != null && cu.moveToFirst()) { int i = cu.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME); if (i >= 0) name = cu.getString(i); }
-                } catch (Exception ignored) { }
-                java.io.File out = new java.io.File(getFilesDir(), "tone_" + toneKey + ".snd");
-                try (java.io.InputStream in = getContentResolver().openInputStream(u); java.io.FileOutputStream os = new java.io.FileOutputStream(out)) {
-                    byte[] buf = new byte[16384]; int n;
-                    while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
-                    path = "file://" + out.getAbsolutePath();
-                } catch (Exception e) { path = ""; }
-            }
-            if (web != null) web.evaluateJavascript("window.onToneFile && window.onToneFile(" + org.json.JSONObject.quote(toneKey) + "," + org.json.JSONObject.quote(path) + "," + org.json.JSONObject.quote(name == null ? "" : name) + ")", null);
+            final android.net.Uri u = data != null ? data.getData() : null; final String key = toneKey;
+            if (u != null) new Thread(() -> saveTone(key, u)).start();
             return;
         }
         if (req != REQ_ADHAN_BG) return;
@@ -176,6 +187,9 @@ public class MainActivity extends Activity implements SensorEventListener {
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .addPathHandler("/tones/", p -> {   // the user's own adhan, for listening to it inside the app
+                    try { return new WebResourceResponse("audio/mpeg", null, new java.io.FileInputStream(AdhanScheduler.userTone(this, p))); } catch (Exception e) { return null; }
+                })
                 .build();
 
         WebSettings s = web.getSettings();

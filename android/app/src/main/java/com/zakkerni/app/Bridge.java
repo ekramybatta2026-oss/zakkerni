@@ -293,7 +293,7 @@ public class Bridge {
 
     @JavascriptInterface
     public void testAdhan(String file) {
-        if (file != null && file.matches("adhan[a-z-]*\\.mp3")) AdhanScheduler.test(ctx, file);
+        if (file != null && file.matches("adhan[a-z-]*\\.mp3|user:my(Adhan|Fajr)")) AdhanScheduler.test(ctx, file);
     }
 
     @JavascriptInterface
@@ -405,6 +405,9 @@ public class Bridge {
             } catch (Exception ignored) { }
         });
     }
+
+    @JavascriptInterface
+    public boolean hasTone(String k) { return k != null && AdhanScheduler.userTone(ctx, k).length() > 0; }
 
     @JavascriptInterface
     public void pickTone(String key) { MainActivity a = MainActivity.current; if (a != null) a.runOnUiThread(() -> a.pickTone(key)); }

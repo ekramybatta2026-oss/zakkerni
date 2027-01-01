@@ -165,6 +165,21 @@ public class AdhanService extends Service {
         } catch (Exception ignored) { }
     }
 
+    /** "user:myAdhan" = the user's own file, otherwise one of the app's. A missing one is replaced by the app's adhan. */
+    private void source(String file) throws Exception {
+        if (file.startsWith("user:")) {
+            java.io.File f = AdhanScheduler.userTone(this, file.substring(5));
+            if (f.length() > 0) { try (java.io.FileInputStream in = new java.io.FileInputStream(f)) { player.setDataSource(in.getFD()); } return; }
+            file = file.endsWith("Fajr") ? "adhan-fajr.mp3" : "adhan.mp3";
+        }
+        if (file.endsWith("-takbir.mp3")) file = "adhan-takbir.mp3";
+        AssetFileDescriptor afd;
+        try { afd = getAssets().openFd("www/" + file); }
+        catch (Exception missing) { afd = getAssets().openFd("www/adhan.mp3"); }
+        player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+        afd.close();
+    }
+
     private void play(String file) {
         release();
         try {
@@ -179,14 +194,19 @@ public class AdhanService extends Service {
             player.setAudioAttributes(new AudioAttributes.Builder()
                     .setUsage(AudioAttributes.USAGE_ALARM)
                     .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-            AssetFileDescriptor afd;
-            try { afd = getAssets().openFd("www/" + file); }
-            catch (Exception missing) { afd = getAssets().openFd("www/adhan.mp3"); }
-            player.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            afd.close();
+            source(file);
             player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
             player.setOnCompletionListener(mp -> stopSelf());
-            player.prepare();
+            try { player.prepare(); }
+            catch (Exception bad) {   // the user's file cannot be played: the adhan is still heard, in the app's voice
+                if (!file.startsWith("user:")) throw bad;
+                AdhanLog.add(this, "تعذّر تشغيل ملف المستخدم، واستُخدم أذان التطبيق");
+                player.reset();
+                player.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+                player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
+                source(file.endsWith("Fajr") ? "adhan-fajr.mp3" : "adhan.mp3");
+                player.prepare();
+            }
             player.start();
             AdhanLog.add(this, "بدأ تشغيل الأذان (" + file + ")");
         } catch (Exception e) {
