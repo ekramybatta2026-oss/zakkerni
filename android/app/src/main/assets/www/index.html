@@ -3732,28 +3732,56 @@ if (PAPP) {   // EPLAYER: green and copper, on off-white by day and dark brown b
   document.querySelectorAll('.topbar img,#splash img').forEach(x => { x.src = 'icon-player.png'; });
   put($('.brand b'), 'EPLAYER'); $('.brand b').dir = 'ltr'; put($('.brand small'), nm); $('.brand small').dir = EN ? 'ltr' : 'rtl'; put($('#splash .en'), 'EPLAYER'); put($('#splash .tag'), nm); document.title = 'EPLAYER'; epSplash(); document.body.classList.add('rdy');
 }
-/* opening: the green letter comes from one side and the copper arrow from the other, they lock into the logo, then EPLAYER is written under it */
+/* opening, as in Ekramy's film of the logo: four sound bars dance and gather into the green letter; the arrow flies in from the right, its point to the
+   letter, which charges at it from the left; they collide, the arrow bounces off, turns over and settles the right way round, and EPLAYER rises under them */
 function epSplash() {
-  const sp = $('#splash'), n = document.documentElement.classList.contains('epn'), en = sp.querySelector('.en');
-  const box = (k, p, a, b) => `<div><svg viewBox="148 108 254 296"><defs><linearGradient id="${k}" x1="0" y1="0" x2="${k === 'epa' ? 0 : 1}" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><path fill="url(#${k})" d="${p}"/></svg></div>`;
-  sp.classList.toggle('epn', n); sp.querySelector('img').outerHTML = `<div class="epm">${box('epe', 'M196 128H354a27 27 0 0 1 0 54H222V330H354a27 27 0 0 1 0 54H196a28 28 0 0 1-28-28V156a28 28 0 0 1 28-28Z', n ? '#5DBB91' : '#2F8A62', n ? '#2F8A62' : '#134A33')}${box('epa', 'M234 217c0-12 13-19 23-13l82 42c8 5 8 15 0 20l-82 42c-10 6-23-1-23-13Z', '#DD9A5E', '#B5652B')}</div>`;
-  en.innerHTML = [...'EPLAYER'].map(c => `<i>${c}</i>`).join('');
+  const sp = $('#splash'), n = document.documentElement.classList.contains('epn');
+  sp.classList.toggle('epn', n); sp.querySelector('img').outerHTML = '<canvas class="epm"></canvas>';
+  sp.querySelector('.en').innerHTML = [...'EPLAYER'].map(c => `<i>${c}</i>`).join('');
+}
+function epStage(cv) {
+  const W = innerWidth, VH = 260, d = Math.min(3, devicePixelRatio || 1), c = cv.getContext('2d'), n = cv.parentElement.classList.contains('epn'), S = 1.04;
+  cv.width = W * d; cv.height = VH * d; cv.style.width = W + 'px'; cv.style.height = VH + 'px';
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), P = (t, a, b) => cl((t - a) / (b - a)), io = x => x < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2, out = x => 1 - (1 - x) ** 4, spring = (x, z = 6, f = 9) => x <= 0 ? 0 : 1 - Math.exp(-z * x) * Math.cos(f * x), mix = (a, b, k) => a + (b - a) * k, H = 3;
+  const gr = (x1, y1, x2, y2, a, b) => { const g = c.createLinearGradient(x1, y1, x2, y2); g.addColorStop(0, a); g.addColorStop(1, b); return g; };
+  const G = gr(150, 125, 265, 271, n ? '#62C097' : '#2F8A62', n ? '#2F8A62' : '#134A33'), O = gr(190, 167, 215, 229, '#DD9A5E', '#B5652B');
+  const shade = (on) => { c.shadowColor = on ? `rgba(40,26,10,${n ? .5 : .3})` : 'transparent'; c.shadowBlur = on ? 9 * d : 0; c.shadowOffsetY = on ? 6 * d : 0; };
+  const bar = (x, w, h) => { const r = Math.min(w, h) / 2, y = 198 - h / 2; return new Path2D(`M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`); };
+  const E = (r) => { const x0 = 147, y0 = 125, y1 = 271, t = 31, R = 15.5, q = 14; r = Math.max(r, x0 + t + .01); if (r < x0 + t + R) r = x0 + t + R * ((r - x0 - t) / R); const k = r - R;
+    return new Path2D(`M${x0 + q} ${y0}H${k}A${R} ${R} 0 0 1 ${k} ${y0 + t}H${Math.min(x0 + t, k + R)}V${y1 - t}H${k}A${R} ${R} 0 0 1 ${k} ${y1}H${x0 + q}A${q} ${q} 0 0 1 ${x0} ${y1 - q}V${y0 + q}A${q} ${q} 0 0 1 ${x0 + q} ${y0}Z`); };
+  const TRI = new Path2D('M191 174.500V221.500L240.500 198Z'), L = [...cv.parentElement.querySelectorAll('.en i')], tag = cv.parentElement.querySelector('.tag');
+  const arrow = (x, rot, sx, sy, a) => { c.save(); c.globalAlpha = a; c.translate(215.7 + x, 198); c.rotate(rot * Math.PI / 180); c.scale(sx, sy); c.translate(-215.7, -198); c.fillStyle = c.strokeStyle = O; c.lineWidth = 14; c.lineJoin = 'round'; if (a === 1) { shade(true); c.stroke(TRI); shade(false); } else c.stroke(TRI); c.fill(TRI); c.restore(); };
+  return (t) => {
+    let kick = 0; for (const b of [H, 4]) if (t > b) kick += Math.exp(-(t - b) * 7) * Math.sin(Math.min(1, (t - b) * 14) * Math.PI / 2);
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, VH); const s = S * (1 + .03 * kick); c.translate(W / 2, VH / 2); c.scale(s, s); c.translate(-207, -198);
+    for (const b of [H, 4]) for (let j = 0; j < 2; j++) { const q = (t - b - j * .14) / .9; if (q > 0 && q < 1) { c.beginPath(); c.arc(b === H ? 222 : 207, 198, mix(30, 122, out(q)), 0, 7); c.lineWidth = 7 * (1 - q); c.globalAlpha = .42 * (1 - q); c.strokeStyle = '#C97F45'; c.stroke(); c.globalAlpha = 1; } }
+    const m = io(P(t, 1.85, 2.25)), h = t - H, co = h < 0 ? mix(mix(0, -36, io(P(t, 1.9, 2.4))), 0, P(t, 2.62, H) ** 2.2) : -26 * Math.exp(-7 * h) * Math.sin(13 * h);
+    // the arrow is under the letter, as in the logo
+    if (t > 2.3) {
+      const ax = u => mix(330, -6, P(u, 2.3, H) ** 1.05), tk = 1 + .1 * kick * (t > 3.9 ? 1 : 0);
+      if (h < 0) { for (let j = 5; j; j--) arrow(ax(t - j * .016), 180, 1, 1 - j * .08, .2 * (1 - j / 6)); arrow(ax(t), 180, 1.06, .95, 1); }
+      else { const k = P(h, .04, .66), g = Math.max(0, h - .66), q = .3 * Math.exp(-14 * h); arrow(-6 * Math.exp(-30 * h) - 31 * q + 46 * Math.sin(Math.PI * cl(h / .68) ** .75), 180 - 180 * (k < 1 ? io(k) : 1) - 8 * Math.exp(-7 * g) * Math.sin(15 * g), tk * (1 - q), tk * (1 + q * .7), 1); }
+    }
+    c.save(); c.translate(co, 0); c.fillStyle = G; shade(true);
+    if (m < 1) for (let i = 0; i < 4; i++) { const a = spring((t - .55 - i * .125) * 1.5, 6, 9); if (a <= 0) continue; const u = t * Math.PI * 2, h0 = 86 + 40 * Math.sin(u * 1.55 + i * 2.1) + 20 * Math.sin(u * 2.6 + i * 1.3); c.fill(bar(mix(150 + i * 31.3, 147, m), mix(21, 31, m), mix(Math.max(21, h0 * a), 146, m))); }
+    else c.fill(E(mix(178, 268, spring(t - 2.25, 8, 8.5))));
+    c.restore();
+    cv.style.transform = `translate3d(0,${(1 - io(P(t, 3.45, 4.1))) * 42}px,0)`;   // in the middle first, then up to make room for the name
+    L.forEach((x, i) => { const k = out(P(t, 3.55 + i * .07, 4.2 + i * .07)); x.style.opacity = cl(k * 2); x.style.transform = `translate3d(0,${((1 - k) * 105).toFixed(1)}%,0)`; });
+    const k = out(P(t, 4.2, 4.75)); tag.style.opacity = k; tag.style.transform = `translate3d(0,${((1 - k) * 8).toFixed(1)}px,0)`;
+  };
 }
 function epIntro(then) {
-  const sp = $('#splash'), [e, a] = sp.querySelectorAll('.epm div'), L = [...sp.querySelectorAll('.en i')], tag = sp.querySelector('.tag'); let over = false;
+  const sp = $('#splash'); let over = false, draw;
   const end = () => { if (over) return; over = true; sp.removeEventListener('pointerdown', end); then(); };
-  if (icCalm() || !e.animate) { [e, a, ...L, tag].forEach(x => { x.style.opacity = 1; }); return setTimeout(end, 900); }
-  const far = Math.round(innerWidth / 2 + 110), run = (x, f, o) => x.animate(f, { fill: 'both', ...o });
-  // the two pass their place by a hair and settle back together, as if they had clicked
-  const side = (x, d, k) => { run(x, [{ transform: `translate3d(${d * far}px,0,0) rotate(${d * 14}deg)`, easing: 'cubic-bezier(.16,.84,.3,1)' }, { transform: `translate3d(${-d * 5}px,0,0) rotate(0deg)`, offset: .78, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 1000, delay: k }); run(x, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: k }); };
-  const go = () => {
-    if (over) return; side(e, -1, 0); side(a, 1, 130);
-    L.forEach((x, i) => run(x, [{ opacity: 0, transform: 'translate3d(-10px,14px,0) scale(.86)' }, { opacity: 1, transform: 'none' }], { duration: 460, delay: 900 + i * 75, easing: 'cubic-bezier(.2,.8,.25,1)' }));
-    run(tag, [{ opacity: 0, transform: 'translate3d(0,8px,0)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 1560, easing: 'ease-out' }); setTimeout(end, 2350);
-  };
-  // sets off once the phone has gone quiet, so that the start is not skipped
-  let calm = 0, prev = 0; const t0 = performance.now(), w = (t) => { calm = prev && t - prev < 26 ? calm + 1 : 0; prev = t; if (calm > 3 || performance.now() - t0 > 600) go(); else requestAnimationFrame(w); }; requestAnimationFrame(w);
-  sp.addEventListener('pointerdown', end); setTimeout(end, 4200);
+  try { draw = epStage(sp.querySelector('.epm')); } catch (e) { return end(); }
+  if (icCalm()) { draw(6); return setTimeout(end, 900); }
+  // the film's own clock, a little quicker: the bars at 1.45 times, the rest at 1.18
+  const at = (s) => s < .9 ? .55 + s * 1.45 : 1.855 + (s - .9) * 1.18;
+  let t0 = 0, calm = 0, prev = 0; const w0 = performance.now(); draw(0);
+  const play = (t) => { if (over && sp.classList.contains('hide')) return; if (!t0) t0 = t; const x = at((t - t0) / 1000); draw(x); if (x < 5.1) requestAnimationFrame(play); else end(); };
+  const wait = (t) => { calm = prev && t - prev < 26 ? calm + 1 : 0; prev = t; requestAnimationFrame(calm > 3 || performance.now() - w0 > 600 ? play : wait); }; requestAnimationFrame(wait);   // sets off once the phone has gone quiet
+  sp.addEventListener('pointerdown', end); setTimeout(end, 6000);
 }
 /* turns every purple of the page into green (brown or cream where it is only a ground) and every orange into copper */
 function eRecolor() {
@@ -3767,9 +3795,9 @@ function eRecolor() {
   const walk = (L) => { for (const q of L) { if (q.cssRules && q.cssRules.length) walk(q.cssRules); if (q.style && q.selectorText) { const t = q.style.cssText; if (/#|rgb/.test(t)) { const n = fix(t); if (n !== t) q.style.cssText = n; } } } };
   for (const sh of [...document.styleSheets]) try { walk(sh.cssRules); } catch (e) {}
   document.querySelectorAll('linearGradient stop').forEach(x => x.setAttribute('stop-color', fix(x.getAttribute('stop-color') || '')));
-  // Ekramy's second (square) logo as bricks, each row half a step along
-  const MK = 'M482,0h73v503h-73ZM0,0h73v503h-73ZM86,0H469V73H159V86H469V245H159V331H86V172H396V159H86ZM172,258H469V417H159V430H277V503H86V344H172ZM245,331V344H396V331ZM386,430h83v73h-83ZM290,430h83v73h-83Z';
-  const pat = (c, a) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="143" height="260" viewBox="0 0 568 1032"><g fill="${c}" fill-opacity="${a}" fill-rule="evenodd"><path d="${MK}" transform="translate(6.5 6.5)"/><path d="${MK}" transform="translate(-277.5 522.5)"/><path d="${MK}" transform="translate(290.5 522.5)"/></g></svg>`)}")`, st = document.createElement('style');
+  // equaliser bars in rows, mirrored about a line
+  const BH = [14, 30, 48, 26, 58, 38, 18, 44, 62, 34, 20, 50, 28, 40, 16];
+  const pat = (c, a) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="180" height="144"><g fill="${c}" fill-opacity="${a}">${[[36, 0], [108, 7]].map(([y, o]) => BH.map((_, k) => { const b = BH[(k + o) % 15]; return `<rect x="${k * 12 + 3.5}" y="${y - b / 2}" width="5" height="${b}" rx="2.5"/>`; }).join('')).join('')}</g></svg>`)}")`, st = document.createElement('style');
   st.textContent = `:root{--purple:#1F6B4A;--purple-d:#154A33;--purple-l:#2F8A62;--orange:#BC6C33;--orange-l:#DD9A5E;--lav:#E7EEE2;--soft-or:#E7EEE2;--night:#211812;--bg:#F6F0E3;--surface:#FFFCF5;--text:#2B2118;--muted:#756853;--line:rgba(94,69,38,.14);--shadow:0 6px 22px rgba(70,48,22,.12)}
 [data-theme="dark"]{--bg:#211812;--surface:#30241A;--surface-2:#403123;--lav:#403123;--text:#F6EFE0;--muted:#BFAE95;--line:rgba(246,239,224,.1);--shadow:0 6px 22px rgba(0,0,0,.4)}
 .papp .topbar{box-shadow:0 2px 24px rgba(70,48,22,.14)}
@@ -3783,8 +3811,8 @@ function eRecolor() {
 .papp #v-player .prow.cur{background:rgba(31,107,74,.1)}[data-theme="dark"] .papp #v-player .prow.cur{background:rgba(143,208,172,.14)}.papp .btn.primary{background:linear-gradient(145deg,#2F8A62,#1A5C40);box-shadow:0 6px 16px rgba(21,74,51,.3)}
 .papp .brand b{letter-spacing:.04em}.papp .zsheet.show,.papp #sheet::before{background:rgba(28,18,9,.55)}.papp .shi.on,[data-theme="dark"] .papp .shi.on{background:#1F6B4A!important}.papp .brand small{font-family:Cairo,sans-serif;font-weight:600}.papp #splash .en{font-size:38px;line-height:1.2;font-weight:700;letter-spacing:.09em;padding-left:.09em;margin-top:22px;color:#1F6B4A!important;animation:none;direction:ltr}.papp #splash .en i{display:inline-block;font-style:normal;opacity:0}.papp #splash .tag{color:#9A5524!important;font-size:17px;animation:none;opacity:0}
 .papp #splash.epn .en{color:#8FD0AC!important}.papp #splash.epn .tag{color:#E8AA72!important}.papp #splash{overflow:hidden;contain:paint;gap:4px;transition:opacity .34s ease,visibility .34s}
-.epm{position:relative;width:150px;height:174.8px}.epm div{position:absolute;inset:0;opacity:0;will-change:transform,opacity}.epm svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 9px 9px rgba(58,42,24,.3))}`;
-  document.head.appendChild(st); const s2 = document.createElement('style'); s2.textContent = `:root{--pattern:${pat('#5E4526', .043)};--pcard:${pat('#5E4526', .04)}}:root[data-theme="dark"]{--pattern:${pat('#FFF0D8', .032)};--pcard:${pat('#FFF0D8', .03)}}`; document.head.appendChild(s2);
+.epm{display:block;flex:none;will-change:transform}.papp #splash .en{overflow:hidden;padding-bottom:2px;margin-top:-22px}`;
+  document.head.appendChild(st); const s2 = document.createElement('style'); s2.textContent = `:root{--pattern:${pat('#5E4526', .075)};--pcard:${pat('#5E4526', .062)}}:root[data-theme="dark"]{--pattern:${pat('#FFF0D8', .06)};--pcard:${pat('#FFF0D8', .055)}}`; document.head.appendChild(s2);
 }
 /* Ekramy Farouk's Kufic logo draws itself at the foot of the opening screen, in both apps */
 function spLogo(sp) {
