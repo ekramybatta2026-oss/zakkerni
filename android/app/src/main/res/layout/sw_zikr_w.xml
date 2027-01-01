@@ -22,7 +22,7 @@
 <ImageView android:id="@+id/z_n1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="5dp" android:adjustViewBounds="true" android:layout_gravity="center_vertical" android:scaleType="fitCenter" android:contentDescription="@null" />
 </LinearLayout>
 <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="horizontal" android:gravity="center" android:id="@+id/z_c2" android:background="@drawable/w_strip" android:layout_marginStart="7dp">
-<ImageView android:id="@+id/z_i2" android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/wi_after" android:scaleType="fitCenter" android:contentDescription="@null" />
+<ImageView android:id="@+id/z_i2" android:layout_width="21dp" android:layout_height="21dp" android:src="@drawable/wi_after" android:scaleType="fitCenter" android:contentDescription="@null" />
 <ImageView android:id="@+id/z_n2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingStart="5dp" android:adjustViewBounds="true" android:layout_gravity="center_vertical" android:scaleType="fitCenter" android:contentDescription="@null" />
 </LinearLayout>
 </LinearLayout>
