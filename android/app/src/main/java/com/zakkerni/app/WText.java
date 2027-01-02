@@ -112,6 +112,25 @@ final class WText {
         v.setContentDescription(id, b.isEmpty() ? a : a + " \u2014 " + b);
     }
 
+    /** The track over its artist, both centred, as one picture: the layout makes it smaller as a whole where the room is less than asked for. */
+    static void two(Context c, RemoteViews v, int id, String a, int colA, String b, int colB, float dp, float roomDp) {
+        a = a.trim(); b = b == null ? "" : b.trim();
+        float den = c.getResources().getDisplayMetrics().density, px = dp * den, max = roomDp * den * 1.5f;   // launchers often report less width than they give
+        TextPaint p = new TextPaint(TextPaint.ANTI_ALIAS_FLAG | TextPaint.SUBPIXEL_TEXT_FLAG), q = new TextPaint(p);
+        p.setTypeface(face(c, true)); p.setColor(colA); p.setTextSize(px); q.setTypeface(face(c, false)); q.setColor(colB); q.setTextSize(px * .82f);
+        float k = Math.max(.72f, Math.min(1, max / Math.max(1, p.measureText(a)))); px *= k; p.setTextSize(px); q.setTextSize(px * .82f);
+        a = TextUtils.ellipsize(a, p, max, TextUtils.TruncateAt.END).toString(); b = TextUtils.ellipsize(b, q, max, TextUtils.TruncateAt.END).toString();
+        int side = Math.round(px * .06f) + 1, w = (int) Math.ceil(Math.max(p.measureText(a), q.measureText(b))) + 2 * side, h = Math.round(px * (b.isEmpty() ? 1.48f : 2.72f));
+        p.setTextAlign(android.graphics.Paint.Align.CENTER); q.setTextAlign(android.graphics.Paint.Align.CENTER);
+        Bitmap o = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h), Bitmap.Config.ARGB_8888);
+        o.setDensity(c.getResources().getDisplayMetrics().densityDpi);
+        Canvas cv = new Canvas(o); cv.setDensity(Bitmap.DENSITY_NONE);
+        cv.drawText(a, w / 2f, px * 1.02f, p);
+        if (!b.isEmpty()) cv.drawText(b, w / 2f, px * 2.3f, q);
+        v.setImageViewBitmap(id, o);
+        v.setContentDescription(id, b.isEmpty() ? a : a + " \u2014 " + b);
+    }
+
     private static float widest(String[] l, TextPaint p) { float m = 0; for (String x : l) m = Math.max(m, p.measureText(x)); return m; }
 
     /** The text in n lines of about the same width, broken after a space, a dash or a low line; null when it has no such places. */

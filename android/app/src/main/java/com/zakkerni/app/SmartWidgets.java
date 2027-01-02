@@ -291,14 +291,19 @@ final class SmartWidgets {
             v.setViewVisibility(R.id.p_wave0, on ? View.GONE : View.VISIBLE);
             android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
             String nm = p != null ? p.title : sp.getString("title", ""), ar = p != null ? p.artist : sp.getString("artist", "");
-            if (g.wdp >= 170 && nm != null && !nm.isEmpty()) {
-                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - (k == WIDE ? 128 : 36));
+            if (k == WIDE) {   // beside the picture there is room for two lines
+                boolean none = nm == null || nm.isEmpty();
+                float user = g.font == 0 ? .88f : g.font == 2 ? 1.12f : 1f;
+                WText.two(c, v, R.id.p_title, L.t(none ? c.getString(R.string.app_name) : nm), main(g), L.t(none ? "اضغط لاختيار الملفات" : ar == null ? "" : ar), sub, 21 * user * Math.max(1, Math.min(1.3f, height(g) / 168f)), g.wdp > 0 ? Math.max(90, g.wdp - 128) : 190);
+                v.setViewVisibility(R.id.p_artist, View.GONE);
+            } else if (g.wdp >= 170 && nm != null && !nm.isEmpty()) {
+                WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - 36);
                 v.setViewVisibility(R.id.p_artist, View.GONE);
             }
         }
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
-        text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, 11 * s);
-        text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, 11 * s);
+        text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, k == WIDE ? 12.5f * Math.max(.95f, s) : 11 * s);
+        text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, k == WIDE ? 12.5f * Math.max(.95f, s) : 11 * s);
         buttons(c, v, g, k == WIDE, flat);
         return v;
     }
