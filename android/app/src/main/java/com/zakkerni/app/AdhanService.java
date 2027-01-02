@@ -165,6 +165,64 @@ public class AdhanService extends Service {
         } catch (Exception ignored) { }
     }
 
+    private android.media.AudioFocusRequest focus;
+    private final AudioManager.OnAudioFocusChangeListener focusL = change -> { };   // the adhan goes on to its end, whoever asks for the sound
+    private final android.os.Handler quietH = new android.os.Handler(android.os.Looper.getMainLooper());
+    private static final String KEY_MUTED = "adhan_muted_music";
+
+    /** Any other sound or video pauses until the adhan ends, then goes on by itself: the system asks the other apps to pause and tells them when they may
+        continue. What is still heard after that (an app that does not listen) has its volume muted until the end. A call is left alone. */
+    @SuppressWarnings("deprecation")
+    private void quietOthers() {
+        AudioManager au = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (au == null) return;
+        boolean was = au.isMusicActive();
+        if (au.getMode() == AudioManager.MODE_NORMAL) {
+            try {
+                if (Build.VERSION.SDK_INT >= 26) {
+                    focus = new android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+                            .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                            .setOnAudioFocusChangeListener(focusL, quietH).build();
+                    au.requestAudioFocus(focus);
+                } else au.requestAudioFocus(focusL, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
+                if (was) AdhanLog.add(this, "طُلب إيقاف الصوت الشغّال حتى ينتهي الأذان");
+            } catch (Exception ignored) { }
+        }
+        quietH.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (finished) return;
+                try {
+                    if (au.getMode() == AudioManager.MODE_NORMAL && au.isMusicActive() && !au.isStreamMute(AudioManager.STREAM_MUSIC)) {
+                        AdhanScheduler.prefs(AdhanService.this).edit().putBoolean(KEY_MUTED, true).commit();
+                        au.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
+                        AdhanLog.add(AdhanService.this, "تطبيق لم يتوقف، فكُتم صوته حتى ينتهي الأذان");
+                    }
+                } catch (Exception ignored) { }
+                quietH.postDelayed(this, 1000);
+            }
+        }, 1500);
+    }
+
+    /** Gives the sound back. Also called when the app opens, in case the phone closed the adhan before it could do so. */
+    static void unmute(Context c) {
+        try {
+            if (!AdhanScheduler.prefs(c).getBoolean(KEY_MUTED, false)) return;
+            AudioManager au = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+            au.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+            AdhanScheduler.prefs(c).edit().putBoolean(KEY_MUTED, false).apply();
+        } catch (Exception ignored) { }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void letOthers() {
+        quietH.removeCallbacksAndMessages(null);
+        unmute(this);
+        AudioManager au = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (au == null) return;
+        try { if (Build.VERSION.SDK_INT >= 26) { if (focus != null) au.abandonAudioFocusRequest(focus); } else au.abandonAudioFocus(focusL); } catch (Exception ignored) { }
+        focus = null;
+    }
+
     /** "user:myAdhan" = the user's own file, otherwise one of the app's. A missing one is replaced by the app's adhan. */
     private void source(String file) throws Exception {
         if (file.startsWith("user:")) {
@@ -207,6 +265,7 @@ public class AdhanService extends Service {
                 source(file.endsWith("Fajr") ? "adhan-fajr.mp3" : "adhan.mp3");
                 player.prepare();
             }
+            letOthers(); quietOthers();
             player.start();
             AdhanLog.add(this, "بدأ تشغيل الأذان (" + file + ")");
         } catch (Exception e) {
@@ -233,6 +292,7 @@ public class AdhanService extends Service {
             if (screenLock != null && screenLock.isHeld()) { try { screenLock.release(); } catch (Exception ignored) { } }
             AudioManager au = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             if (au != null && savedAlarmVol >= 0) { try { au.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarmVol, 0); } catch (Exception ignored) { } }
+            letOthers();
             running = false;
             AdhanBanner.hide();
             sendBroadcast(new Intent(ACTION_DONE).setPackage(getPackageName()));
