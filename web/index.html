@@ -1003,8 +1003,10 @@ body.ck1:not(.sec) #v-clock #ckBody{flex:1}
 .ad-go{background:var(--surface);box-shadow:0 4px 14px rgba(40,15,70,.2),0 1px 3px rgba(40,15,70,.16)}.ad-go.warn{color:#D9660F}
 /* a row with a choice beside its name: the name is never cut, the choice gives way */
 .set-row:has(>.seg)>.lbl{flex:1 0 auto}.set-row>.seg{flex:0 1 auto;flex-wrap:nowrap;min-width:0}.set-row>.seg button{padding-inline:clamp(6px,2.5vw,11px);white-space:nowrap}
+.adn{background:var(--surface);border-radius:16px;box-shadow:var(--card-sh);padding:10px 8px 11px;margin-top:10px}.adn h4{margin:0 6px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;line-height:1.5;font-weight:800}.adn h4 em{font-style:normal;font-size:12px;color:#D9641A;white-space:nowrap}[data-theme="dark"] .adn h4 em{color:#FFA75C}
+.adn .st{display:flex;position:relative}.adn .st::before{content:'';position:absolute;top:16px;inset-inline:calc(50%/var(--n));height:2px;border-radius:2px;background:linear-gradient(to left,#F28A32,var(--purple))}.adn .st button{flex:1 1 0;min-width:0;position:relative;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:center}.adn .st i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:var(--surface-2);color:var(--purple);box-shadow:0 0 0 4px var(--surface)}[data-theme="dark"] .adn .st i{color:#D9B8F5}.adn .st i svg.i{width:17px;height:17px}.adn .st .a i,[data-theme="dark"] .adn .st .a i{background:linear-gradient(135deg,#F79A3E,#DB5A12);color:#fff}.adn .st b{display:block;font-size:13.5px;line-height:1.5}.adn .st small{display:block;font-size:11px;font-weight:700;line-height:1.5;color:var(--muted);white-space:nowrap}.adn .st .dn b,.adn .st .dn small,.adn .st .dn i svg{opacity:.45}
 .azg.adg{margin-bottom:10px;background:none;box-shadow:none;overflow:visible;border-radius:0}.azg.adg>.ag{position:relative;isolation:isolate;margin-bottom:10px;border:0;transition:none;background:none!important}.adg .crd{background:var(--surface);border-radius:16px;overflow:hidden;transition:background .3s}.adg .ag.open:not(.shut) .crd{background:var(--surface-2)}.adg .shd{position:absolute;inset:0;z-index:-1;border-radius:16px;box-shadow:var(--card-sh);transform-origin:50% 0}
-.adg .agh .ti,.adg .agh b{transition:background .3s,color .3s}.adg .agh>svg.i{transition:transform .38s cubic-bezier(.3,.05,.1,1)}#v-adhan{overflow-anchor:none}.adg .agh{padding:6px 12px;min-height:54px;gap:10px;box-sizing:border-box}.adg .agh .ti{width:32px;height:32px;border-radius:10px;flex:none}.adg .agh .ti svg.i{width:18px;height:18px}.adg .agh .agt b{font-size:14.5px;line-height:1.4}.agt{flex:1;min-width:0}.agt b,.agt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt small{font-size:11.5px;line-height:1.45;color:var(--muted);font-weight:600}
+.adg .agh .ti,.adg .agh b{transition:background .3s,color .3s}.adg .agh>svg.i{transition:transform .38s cubic-bezier(.3,.05,.1,1)}#v-adhan{overflow-anchor:none}.adg .agh{padding:6px 12px;min-height:54px;gap:10px;box-sizing:border-box}.adg .agh .ti{width:32px;height:32px;border-radius:10px;flex:none}.adg .agh .ti svg.i{width:18px;height:18px}.adg .agh .agt b{font-size:14.5px;line-height:1.4}.agt{flex:1;min-width:0}.agt b,.agt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt b,.agt small{padding:3px 0 5px;margin:-3px 0 -5px}.agt small{font-size:11.5px;line-height:1.45;color:var(--muted);font-weight:600}
 .adb{display:none;padding:0 10px 12px;overflow:hidden}.ag.open .adb{display:block}.adb>div{background:var(--surface);border-radius:18px;padding:3px 13px;box-shadow:0 2px 8px rgba(40,15,70,.08)}
 .adb .set-row,.adb button.set-row{display:flex;width:100%;background:none;box-shadow:none;border-radius:0;padding:9px 0;min-height:52px;margin:0;border-bottom:1px solid var(--line);text-align:start;justify-content:flex-start}.adb>div>:last-child{border-bottom:0!important}.adb .set-row.rng{flex-wrap:wrap;row-gap:4px;padding:11px 0 13px}.adb .set-row .lbl b{font-size:14.5px;font-weight:700}.adb .lbl.two small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adb button.set-row>svg.i{width:17px;height:17px;color:var(--muted)}
 .adb .pplay{padding:7px 14px;border-radius:12px;background:var(--grad-or);font-size:12.5px;color:#fff}.adb .btn{background:var(--surface-2);width:100%}
@@ -3712,6 +3714,7 @@ function updateClock() {
   const hn = $('#hCd'); if (hn) { if (current === 'home' && homeKey !== n.key) { renderHome(); return; } hn.textContent = left; }
   const cd = $('#pCd'); if (cd) cd.textContent = left;
   const rc = $('#rmC'); if (rc && current === 'home') { const f = fastNext(); if (!f || f.w !== rc.dataset.w) renderHome(); else rc.textContent = countdown(f.at - Date.now()); }
+  const an = $('#adn'), am = Math.floor(Date.now() / 60000); if (an && adnAt !== am) { adnAt = am; an.innerHTML = adNext(); }
   if (current === 'adhan' && $('#pName') && $('#pName').dataset.key !== n.key) renderAdhan();
   checkAdhan();
 }
@@ -4076,7 +4079,7 @@ let adEnd = null;
 function adFold(g) {
   if (adEnd) adEnd();
   const v = $('#v-adhan'), on = !g.classList.contains('open'), old = v.querySelector('.adg .ag.open'), sc = /auto|scroll/.test(getComputedStyle(v).overflowY) ? v : document.scrollingElement;
-  const M = [...v.querySelectorAll('.adg>.ag,.ad-set .set-group>*')], at = () => M.map(e => e.getBoundingClientRect().top), put = (e, o) => e.classList.toggle('open', o);
+  const M = [...v.querySelectorAll('.adg>.ag,.ad-set .set-group>*,.adn')], at = () => M.map(e => e.getBoundingClientRect().top), put = (e, o) => e.classList.toggle('open', o);
   adOpen = on ? g.dataset.g : ''; tick('tap');
   const s0 = sc.scrollTop, a = at(), top = g.getBoundingClientRect().top;
   if (old) put(old, false); put(g, on);   // as it will be
@@ -4085,7 +4088,7 @@ function adFold(g) {
     const bar = $('#adBack').getBoundingClientRect().bottom + 10, nav = $('.nav-in') || $('.nav'), low = (nav ? nav.getBoundingClientRect().top : innerHeight) - 12, q = g.getBoundingClientRect(), up = q.top < bar ? q.top - bar : Math.max(0, Math.min(q.bottom - low, q.top - bar));
     if (up) sc.scrollTop += up;
   } else {   // all closed and short enough to be seen whole: back to the top, with nothing half hidden under the bar
-    const nav = $('.nav-in') || $('.nav'), end = Math.max(...M.map(e => e.getBoundingClientRect().bottom)) + sc.scrollTop;
+    const nav = $('.nav-in') || $('.nav'), end = Math.max(...M.filter(e => e.id !== 'adn').map(e => e.getBoundingClientRect().bottom)) + sc.scrollTop;
     if (end <= (nav ? nav.getBoundingClientRect().top : innerHeight)) sc.scrollTop = 0;
   }
   const s1 = sc.scrollTop, z = at();
@@ -4115,6 +4118,21 @@ function sndSum() {
   const a = !K.length ? T2('الأذان كاملًا', 'The whole adhan') : !F.length ? T2('تكبير', 'Takbir') : K.length <= F.length ? T2('كامل، والتكبير في: ', 'Full; takbir for ') + J(K) : T2('تكبير، والكامل في: ', 'Takbir; full for ') + J(F);
   return a + (N.length ? T2(' · بدون: ', ' · off: ') + J(N) : '');
 }
+/* under the advanced settings: what will happen at the next adhan with these settings, in order, until the phone rings again.
+   As in the phone's own scheduler: the reminder goes with the adhan, the silence comes even where the adhan is off */
+function adNext() {
+  const now = Date.now(), P = S.prayer, M = 60000;
+  const sil = (p) => NATIVE && P.silent && +P.sil[p.k] ? [+p.at + (P.sdelay ?? 5) * M, +p.at + ((P.sdelay ?? 5) + +P.sil[p.k]) * M] : null;
+  const p = [-1, 0, 1].flatMap(d => dayTimes(d)).find(p => p.adhan && (sil(p) || [0, +p.at])[1] > now); if (!p) return '';
+  const on = P.on && P.per[p.k], w = sil(p), after = +p.at <= now, x = [];
+  if (on && P.pre) x.push([+p.at - P.pre * M, 'bell', T2('تنبيه', 'Reminder'), 'pre']);
+  x.push([+p.at, on ? 'mosque' : 'bell-off', on ? lenOf(p.k) === 'takbir' ? T2('تكبير', 'Takbir') : T2('أذان كامل', 'Full adhan') : T2('بدون أذان', 'No adhan'), 'snd']);
+  if (w) x.push([w[0], 'vib', P.silmode === 'vibrate' ? T2('اهتزاز', 'Vibrate') : T2('صامت', 'Silent'), 'sil'], [w[1], 'sound', T2('يرجع الصوت', 'Sound back'), 'sil']);
+  const m = Math.ceil(((after ? w[1] : +p.at) - now) / M), l = nd([m >= 60 ? Math.floor(m / 60) + T2(' س', ' h') : '', m % 60 || m < 60 ? m % 60 + T2(' د', ' min') : ''].filter(Boolean).join(' '));
+  return `<h4><span>${after ? T2('الآن: ', 'Now: ') : on ? T2('الأذان القادم: ', 'Next adhan: ') : T2('الصلاة القادمة: ', 'Next prayer: ')}${p.name}</span><em>${after ? T2('يرجع الصوت بعد ', 'Sound back in ') : T2('باقي ', 'In ')}${l}</em></h4>
+    <div class="st" style="--n:${x.length}">${x.map(([t, ic, n, g]) => `<button data-go="${g}" class="${ic === 'mosque' ? 'a' : ''} ${t <= now ? 'dn' : ''}"><i>${ico(ic)}</i><b>${hm(new Date(t))}</b><small>${n}</small></button>`).join('')}</div>`;
+}
+let adnAt = 0;
 function adMore(on) {   // the advanced settings come in from the side over the times, and go back the same way
   const v = $('#v-adhan'), set = () => { document.querySelectorAll('.ic-bloom').forEach(x => x.remove()); v.classList.toggle('more', on); v.scrollTop = 0; };
   if (!vtOn() || vtPend || tabBusy) return set();
@@ -4189,7 +4207,8 @@ function renderAdhan() {
     </div>
     <div class="set-group">${permRows()}
       ${NATIVE ? '' : '<div class="note-s">يعمل الأذان التلقائي أثناء فتح التطبيق؛ وللأذان والتطبيق مغلق ثبّت نسخة الأندرويد.</div>'}
-    </div></div>`;
+    </div><div class="adn" id="adn">${adNext()}</div></div>`;
+  $('#adn').onclick = (e) => { const b = e.target.closest('[data-go]'), g = b && v.querySelector(`.adg [data-g="${b.dataset.go}"]`); if (g && !g.classList.contains('open')) adFold(g); };
   $('#adGo').onclick = () => adMore(true); $('#adBack').onclick = () => adMore(false); $('#pTune').onclick = tuneSheet;
   syncPreviewBtn();
   v.querySelectorAll('.adg .agh').forEach(b => b.onclick = () => adFold(b.closest('.ag')));
