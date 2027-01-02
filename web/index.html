@@ -1003,7 +1003,8 @@ body.ck1:not(.sec) #v-clock #ckBody{flex:1}
 .ad-go{background:var(--surface);box-shadow:0 4px 14px rgba(40,15,70,.2),0 1px 3px rgba(40,15,70,.16)}.ad-go.warn{color:#D9660F}
 /* a row with a choice beside its name: the name is never cut, the choice gives way */
 .set-row:has(>.seg)>.lbl{flex:1 0 auto}.set-row>.seg{flex:0 1 auto;flex-wrap:nowrap;min-width:0}.set-row>.seg button{padding-inline:clamp(6px,2.5vw,11px);white-space:nowrap}
-.adg{margin-bottom:12px}.adg .agh{padding:13px 14px;min-height:66px}.adg .agh .ti{width:40px;height:40px}.agt{flex:1;min-width:0}.agt b,.agt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt small{font-size:12.5px;line-height:1.6;color:var(--muted);font-weight:600}
+.azg.adg{margin-bottom:10px;background:none;box-shadow:none;overflow:visible;border-radius:0}.azg.adg>.ag{position:relative;isolation:isolate;margin-bottom:10px;border:0;transition:none;background:none!important}.adg .crd{background:var(--surface);border-radius:22px;overflow:hidden;transition:background .3s}.adg .ag.open:not(.shut) .crd{background:var(--surface-2)}.adg .shd{position:absolute;inset:0;z-index:-1;border-radius:22px;box-shadow:var(--card-sh);transform-origin:50% 0}
+.adg .agh .ti,.adg .agh b{transition:background .3s,color .3s}.adg .agh>svg.i{transition:transform .38s cubic-bezier(.3,.05,.1,1)}#v-adhan{overflow-anchor:none}.adg .agh{padding:13px 14px;min-height:66px}.adg .agh .ti{width:40px;height:40px}.agt{flex:1;min-width:0}.agt b,.agt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt small{font-size:12.5px;line-height:1.6;color:var(--muted);font-weight:600}
 .adb{display:none;padding:0 10px 12px;overflow:hidden}.ag.open .adb{display:block}.adb>div{background:var(--surface);border-radius:18px;padding:3px 13px;box-shadow:0 2px 8px rgba(40,15,70,.08)}
 .adb .set-row,.adb button.set-row{display:flex;width:100%;background:none;box-shadow:none;border-radius:0;padding:9px 0;min-height:52px;margin:0;border-bottom:1px solid var(--line);text-align:start;justify-content:flex-start}.adb>div>:last-child{border-bottom:0!important}.adb .set-row.rng{flex-wrap:wrap;row-gap:4px;padding:11px 0 13px}.adb .set-row .lbl b{font-size:14.5px;font-weight:700}.adb .lbl.two small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adb button.set-row>svg.i{width:17px;height:17px;color:var(--muted)}
 .adb .pplay{padding:7px 14px;border-radius:12px;background:var(--grad-or);font-size:12.5px;color:#fff}.adb .btn{background:var(--surface-2);width:100%}
@@ -3526,8 +3527,8 @@ function dayTimes(addDays = 0) {
   return PRAYERS.map(p => ({ ...p, at: new Date(base + (Math.round(h[p.k] * 60) + ((S.prayer.adj || {})[p.k] || 0)) * 60000), key: `${y}-${m}-${d}-${p.k}` }));
 }
 const fmtTime = (dt) => nd(new Intl.DateTimeFormat(EN ? 'en-US' : 'ar-EG', { timeZone: city().tz, hour: 'numeric', minute: '2-digit' }).format(dt));
-/* Duha: from 15 minutes after sunrise to 10 before Dhuhr. The last third: of the night from Maghrib to the next Fajr */
-function duhaOf(d = 0) { const t = Object.fromEntries(dayTimes(d).map(p => [p.k, +p.at])); return [t.sunrise + 15 * 60000, t.dhuhr - 10 * 60000]; }
+/* Duha: from 20 minutes after sunrise to 10 before Dhuhr. The last third: of the night from Maghrib to the next Fajr */
+function duhaOf(d = 0) { const t = Object.fromEntries(dayTimes(d).map(p => [p.k, +p.at])); return [t.sunrise + 20 * 60000, t.dhuhr - 10 * 60000]; }
 function thirdOf(d = 0) { const m = +dayTimes(d).find(p => p.k === 'maghrib').at, f = +dayTimes(d + 1).find(p => p.k === 'fajr').at; return [f - (f - m) / 3, f]; }
 const thirdNow = () => thirdOf(Date.now() < thirdOf(-1)[1] ? -1 : 0);   // before Fajr it is still last night
 /* ---------- Friday: Surat al-Kahf ---------- read apart, so the page he stopped at in the mushaf is kept (S.kRet) */
@@ -4069,6 +4070,36 @@ function tuneSheet() {
   sh.querySelectorAll('[data-iqn]').forEach(b => b.onclick = () => { S.prayer.iqn = +b.dataset.iqn; done(); });
   paint();
 }
+/* A group opens and the open one closes in a single movement. Where everything stands before and after is measured once; then the cards only slide (transform)
+   and the two groups are only uncovered and covered (clip), so the page is not laid out again on the way, and the scrolling is part of the same movement. */
+let adEnd = null;
+function adFold(g) {
+  if (adEnd) adEnd();
+  const v = $('#v-adhan'), on = !g.classList.contains('open'), old = v.querySelector('.adg .ag.open'), sc = /auto|scroll/.test(getComputedStyle(v).overflowY) ? v : document.scrollingElement;
+  const M = [...v.querySelectorAll('.adg>.ag,.ad-set .set-group>*')], at = () => M.map(e => e.getBoundingClientRect().top), put = (e, o) => e.classList.toggle('open', o);
+  adOpen = on ? g.dataset.g : ''; tick('tap');
+  const s0 = sc.scrollTop, a = at(), top = g.getBoundingClientRect().top;
+  if (old) put(old, false); put(g, on);   // as it will be
+  if (on) {
+    sc.scrollTop = s0 + g.getBoundingClientRect().top - top;
+    const bar = $('#adBack').getBoundingClientRect().bottom + 10, nav = $('.nav-in') || $('.nav'), low = (nav ? nav.getBoundingClientRect().top : innerHeight) - 12, q = g.getBoundingClientRect(), up = q.top < bar ? q.top - bar : Math.max(0, Math.min(q.bottom - low, q.top - bar));
+    if (up) sc.scrollTop += up;
+  }
+  const s1 = sc.scrollTop, z = at();
+  if (!g.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  if (old) put(old, true); sc.scrollTop = s1;   // while it moves, the one that closes is still there
+  const n = at(), A = [], T = on ? 420 : 340, E = 'cubic-bezier(.3,.05,.1,1)', go = (e, k, o) => { const x = e.animate(k, { duration: T, easing: E, fill: 'both', ...o }); A.push(x); return x; };
+  M.forEach((e, i) => { const f = a[i] - n[i], t = z[i] - n[i]; if (Math.abs(f) > .5 || Math.abs(t) > .5) go(e, [{ transform: `translate3d(0,${f}px,0)` }, { transform: `translate3d(0,${t}px,0)` }]); });
+  const cover = (e, open) => {
+    const c = e.querySelector('.crd'), b = e.querySelector('.adb'), H = c.offsetHeight, d = b.offsetHeight, K = [`inset(0 0 ${d}px round 22px)`, 'inset(0 0 0px round 22px)'], S = [(H - d) / H, 1]; if (!open) { K.reverse(); S.reverse(); }
+    go(c, K.map(x => ({ clipPath: x }))); go(e.querySelector('.shd'), S.map(x => ({ transform: `scaleY(${x})` })));
+    go(b.firstElementChild, open ? [{ opacity: 0, transform: 'translate3d(0,-14px,0)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0,-10px,0)' }], open ? { delay: 60, duration: T - 60 } : { duration: T * .7 });
+    e.classList.toggle('shut', !open);
+  };
+  if (on) cover(g, true); if (old) cover(old, false);
+  const end = adEnd = () => { if (adEnd !== end) return; adEnd = null; if (old) { put(old, false); old.classList.remove('shut'); } A.forEach(x => x.cancel()); if (old && v.isConnected) sc.scrollTop = s1; };
+  A[0] ? Promise.all(A.map(x => x.finished)).then(end, () => {}) : end();
+}
 let adOpen = '';   // the open group of the advanced settings
 const LN = [['full', T2('كامل', 'Full')], ['takbir', T2('تكبير', 'Takbir')], ['none', T2('بدون', 'Off')]];
 const PREO = [[0, 'بدون'], [5, 'قبل ٥ دقائق'], [10, 'قبل ١٠ دقائق'], [15, 'قبل ١٥ دقيقة'], [20, 'قبل ٢٠ دقيقة'], [30, 'قبل ٣٠ دقيقة']], SILO = [[0, 'مع الأذان مباشرة'], [5, 'بعد ٥ دقائق'], [10, 'بعد ١٠ دقائق'], [15, 'بعد ١٥ دقيقة'], [20, 'بعد ٢٠ دقيقة']], FULO = [['auto', 'تلقائي'], ['always', 'شاشة كاملة'], ['banner', 'شريط علوي']];
@@ -4101,7 +4132,7 @@ function renderAdhan() {
   const opts = (arr, cur) => arr.map(([val, label]) => `<option value="${val}" ${String(val) === String(cur) ? 'selected' : ''}>${nd(label)}</option>`).join('');
   const nq = iqNow() || n, fullM = S.prayer.fullmode || (S.prayer.full === false ? 'banner' : 'auto');
   // the advanced settings: five groups, each with what is chosen in it written under its name; one is open at a time
-  const grp = (k, ic, t, s, body) => `<div class="ag ${adOpen === k ? 'open' : ''}" data-g="${k}"><button class="agh"><span class="ti">${ico(ic)}</span><span class="agt"><b>${t}</b><small>${s}</small></span>${ico('chev-l')}</button><div class="adb"><div>${body}</div></div></div>`;
+  const grp = (k, ic, t, s, body) => `<div class="ag ${adOpen === k ? 'open' : ''}" data-g="${k}"><i class="shd"></i><div class="crd"><button class="agh"><span class="ti">${ico(ic)}</span><span class="agt"><b>${t}</b><small>${s}</small></span>${ico('chev-l')}</button><div class="adb"><div>${body}</div></div></div></div>`;
   v.innerHTML = `
     <div class="ad-main"><div class="sec-head" style="position:static"><h2>مواقيت الصلاة</h2></div>
     <div class="next-card">
@@ -4158,12 +4189,7 @@ function renderAdhan() {
     </div></div>`;
   $('#adGo').onclick = () => adMore(true); $('#adBack').onclick = () => adMore(false); $('#pTune').onclick = tuneSheet;
   syncPreviewBtn();
-  v.querySelectorAll('.adg .agh').forEach(b => b.onclick = () => {
-    const g = b.parentElement, on = !g.classList.contains('open') || g.classList.contains('shut'), sc = v.scrollHeight > v.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(v).overflowY) ? v : window, top = b.getBoundingClientRect().top;
-    v.querySelectorAll('.adg .ag.open').forEach(x => { if (x !== g) azFold(x, false); }); azFold(g, on); adOpen = on ? g.dataset.g : ''; tick('tap');
-    const t0 = performance.now(), hold = () => { if (!b.isConnected) return; const d = b.getBoundingClientRect().top - top; if (Math.abs(d) > .5) sc.scrollBy(0, d); if (performance.now() - t0 < 330) return requestAnimationFrame(hold); if (!on) return;
-      const bar = $('#adBack').getBoundingClientRect().bottom + 8, nav = $('.nav-in') || $('.nav'), low = (nav ? nav.getBoundingClientRect().top : innerHeight) - 12, q = g.getBoundingClientRect(), up = Math.min(q.bottom - low, q.top - bar); if (up > 4 || q.top < bar) sc.scrollBy({ top: q.top < bar ? q.top - bar : up, behavior: 'smooth' }); }; hold();
-  });
+  v.querySelectorAll('.adg .agh').forEach(b => b.onclick = () => adFold(b.closest('.ag')));
   v.querySelectorAll('[data-pl]').forEach(b => b.onclick = () => { const k = b.dataset.pl, on = !audio.paused && adPlay === k; stopAdhan(); if (!on) playAdhan(k); });
   const again = () => { save(); stopAdhan(); scheduleNative(); renderAdhan(); tick('tap'); };
   v.querySelectorAll('[data-len]').forEach(b => b.onclick = () => { const [k, m] = b.dataset.len.split(':'); S.prayer.per[k] = m !== 'none'; if (m !== 'none') S.prayer.lens[k] = m; again(); });
