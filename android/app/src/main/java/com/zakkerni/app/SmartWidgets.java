@@ -276,12 +276,15 @@ final class SmartWidgets {
     private static RemoteViews player(Context c, WidgetRenderer.Cfg g) {
         int k = shape(g);
         if (k == WIDE && height(g) > 0 && height(g) < 124) k = ROW;   // too low for the full set of buttons
-        if (k == SMALL) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_S);
+        if (k == SMALL && g.wdp >= 165 && height(g) > 0 && height(g) < 124) k = ROW;
         if (k == ROW) return WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER);
         if (k == BIG) k = height(g) >= 215 ? TALL : WIDE;
+        // three columns: the picture beside the names, the bar under both; two columns: the picture over the names, and three buttons
+        boolean mid = k == SMALL && g.wdp >= 165 || k == WIDE && g.wdp > 0 && g.wdp < 255, tiny = k == SMALL && !mid;
+        if (mid) k = WIDE;
         boolean flat = k == TALL && g.wdp >= 262 && height(g) < 330;   // all the buttons on one row: they sit lower and leave their room to the picture
-        float s = k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
-        RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, k == WIDE ? R.layout.sw_play_w : flat ? R.layout.sw_play_b : R.layout.sw_play_t, s);
+        float s = tiny ? 1 : mid ? scale(g, 200, 150, 1.25f) : k == WIDE ? scale(g, 310, 150, 1.25f) : scale(g, 155, 290, 1.5f);
+        RemoteViews v = WidgetRenderer.buildPlayer(c, g, WidgetRenderer.T_PLAYER_L, tiny ? R.layout.sw_play_q : mid ? R.layout.sw_play_m : k == WIDE ? R.layout.sw_play_w : flat ? R.layout.sw_play_b : R.layout.sw_play_t, s);
         PlayerService p = PlayerService.inst;
         int sub = sub(g);
         {
@@ -291,10 +294,10 @@ final class SmartWidgets {
             v.setViewVisibility(R.id.p_wave0, on ? View.GONE : View.VISIBLE);
             android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
             String nm = p != null ? p.title : sp.getString("title", ""), ar = p != null ? p.artist : sp.getString("artist", "");
-            if (k == WIDE) {   // beside the picture there is room for two lines
+            if (k == WIDE || tiny) {   // room for two lines
                 boolean none = nm == null || nm.isEmpty();
                 float user = g.font == 0 ? .88f : g.font == 2 ? 1.12f : 1f;
-                WText.two(c, v, R.id.p_title, L.t(none ? c.getString(R.string.app_name) : nm), main(g), L.t(none ? "اضغط لاختيار الملفات" : ar == null ? "" : ar), sub, 21 * user * Math.max(1, Math.min(1.3f, height(g) / 168f)), g.wdp > 0 ? Math.max(90, g.wdp - 128) : 190);
+                WText.two(c, v, R.id.p_title, L.t(none ? c.getString(R.string.app_name) : nm), main(g), L.t(none ? "اضغط لاختيار الملفات" : ar == null ? "" : ar), sub, (tiny ? 16 : mid ? 19 : 21) * user * Math.max(1, Math.min(1.3f, height(g) / 168f)), g.wdp <= 0 ? tiny ? 110 : 190 : tiny ? Math.max(80, g.wdp - 36) : Math.max(84, g.wdp - (mid ? 112 : 128)));
                 v.setViewVisibility(R.id.p_artist, View.GONE);
             } else if (g.wdp >= 170 && nm != null && !nm.isEmpty()) {
                 WText.pair(c, v, R.id.p_title, L.t(nm), main(g), L.t(ar == null ? "" : ar), sub, 17 * Math.min(1.25f, s), g.wdp - 36);
@@ -304,12 +307,12 @@ final class SmartWidgets {
         long dur = p != null ? p.durationMs() : 0, pos = p != null ? p.positionMs() : 0;
         text(c, v, R.id.p_pos, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, pos))), sub, k == WIDE ? 12.5f * Math.max(.95f, s) : 11 * s);
         text(c, v, R.id.p_dur, WidgetRenderer.digits(c, ClockWidgets.clock(Math.max(0, dur))), sub, k == WIDE ? 12.5f * Math.max(.95f, s) : 11 * s);
-        buttons(c, v, g, k == WIDE, flat);
+        buttons(c, v, g, k == WIDE, flat, tiny);
         return v;
     }
 
     /** The glass buttons. Their size comes from the widget's: as large as its width and height allow, with the gaps left equal by the layout. */
-    private static void buttons(Context c, RemoteViews v, WidgetRenderer.Cfg g, boolean wide, boolean flat) {
+    private static void buttons(Context c, RemoteViews v, WidgetRenderer.Cfg g, boolean wide, boolean flat, boolean tiny) {
         PlayerService p = PlayerService.inst;
         android.content.SharedPreferences sp = c.getSharedPreferences(PlayerService.PREFS, Context.MODE_PRIVATE);
         boolean sh = p != null ? p.shuffle : sp.getBoolean("shuffle", false), timer = p != null && (p.sleepAt > 0 || p.sleepEnd), on = p != null && p.isPlaying();
@@ -321,7 +324,8 @@ final class SmartWidgets {
         glass(c, v, R.id.p_rep, rep == 2 ? R.drawable.ic_p_repeat_one : R.drawable.ic_p_repeat, rep > 0 ? hi : off, false);
         glass(c, v, R.id.p_timer, R.drawable.ic_p_timer, timer ? hi : off, false);
         float w = (g.wdp > 0 ? g.wdp : wide || flat ? 300 : 150) - 33, h = height(g) > 0 ? height(g) : wide ? 150 : 230, f;
-        if (wide || flat) {
+        if (tiny) f = Math.max(.6f, Math.min(1.5f, Math.min((w - 6) / 134f, h * .27f / 50f)));
+        else if (wide || flat) {
             // at full size: three of 38, two of 42 and one of 50, and at least 5 between them
             boolean t = true, s = true;
             f = (w - 30) / 248f;
@@ -335,7 +339,7 @@ final class SmartWidgets {
         int[] id = {R.id.p_shuf, R.id.p_prev, R.id.p_toggle, R.id.p_next, R.id.p_rep, R.id.p_timer}; float[] z = {38, 42, 50, 42, 38, 38};
         for (int i = 0; i < id.length; i++) {
             v.setViewLayoutHeight(id[i], z[i] * f, android.util.TypedValue.COMPLEX_UNIT_DIP);
-            if (wide || flat) v.setViewLayoutWidth(id[i], z[i] * f, android.util.TypedValue.COMPLEX_UNIT_DIP);   // in two rows the columns share the width
+            if (wide || flat || tiny) v.setViewLayoutWidth(id[i], z[i] * f, android.util.TypedValue.COMPLEX_UNIT_DIP);   // in two rows the columns share the width
         }
     }
 
