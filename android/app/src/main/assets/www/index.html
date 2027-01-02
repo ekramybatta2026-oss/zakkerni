@@ -1003,8 +1003,8 @@ body.ck1:not(.sec) #v-clock #ckBody{flex:1}
 .ad-go{background:var(--surface);box-shadow:0 4px 14px rgba(40,15,70,.2),0 1px 3px rgba(40,15,70,.16)}.ad-go.warn{color:#D9660F}
 /* a row with a choice beside its name: the name is never cut, the choice gives way */
 .set-row:has(>.seg)>.lbl{flex:1 0 auto}.set-row>.seg{flex:0 1 auto;flex-wrap:nowrap;min-width:0}.set-row>.seg button{padding-inline:clamp(6px,2.5vw,11px);white-space:nowrap}
-.azg.adg{margin-bottom:10px;background:none;box-shadow:none;overflow:visible;border-radius:0}.azg.adg>.ag{position:relative;isolation:isolate;margin-bottom:10px;border:0;transition:none;background:none!important}.adg .crd{background:var(--surface);border-radius:22px;overflow:hidden;transition:background .3s}.adg .ag.open:not(.shut) .crd{background:var(--surface-2)}.adg .shd{position:absolute;inset:0;z-index:-1;border-radius:22px;box-shadow:var(--card-sh);transform-origin:50% 0}
-.adg .agh .ti,.adg .agh b{transition:background .3s,color .3s}.adg .agh>svg.i{transition:transform .38s cubic-bezier(.3,.05,.1,1)}#v-adhan{overflow-anchor:none}.adg .agh{padding:13px 14px;min-height:66px}.adg .agh .ti{width:40px;height:40px}.agt{flex:1;min-width:0}.agt b,.agt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt small{font-size:12.5px;line-height:1.6;color:var(--muted);font-weight:600}
+.azg.adg{margin-bottom:10px;background:none;box-shadow:none;overflow:visible;border-radius:0}.azg.adg>.ag{position:relative;isolation:isolate;margin-bottom:10px;border:0;transition:none;background:none!important}.adg .crd{background:var(--surface);border-radius:16px;overflow:hidden;transition:background .3s}.adg .ag.open:not(.shut) .crd{background:var(--surface-2)}.adg .shd{position:absolute;inset:0;z-index:-1;border-radius:16px;box-shadow:var(--card-sh);transform-origin:50% 0}
+.adg .agh .ti,.adg .agh b{transition:background .3s,color .3s}.adg .agh>svg.i{transition:transform .38s cubic-bezier(.3,.05,.1,1)}#v-adhan{overflow-anchor:none}.adg .agh{padding:6px 12px;min-height:54px;gap:10px;box-sizing:border-box}.adg .agh .ti{width:32px;height:32px;border-radius:10px;flex:none}.adg .agh .ti svg.i{width:18px;height:18px}.adg .agh .agt b{font-size:14.5px;line-height:1.4}.agt{flex:1;min-width:0}.agt b,.agt small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.agt small{font-size:11.5px;line-height:1.45;color:var(--muted);font-weight:600}
 .adb{display:none;padding:0 10px 12px;overflow:hidden}.ag.open .adb{display:block}.adb>div{background:var(--surface);border-radius:18px;padding:3px 13px;box-shadow:0 2px 8px rgba(40,15,70,.08)}
 .adb .set-row,.adb button.set-row{display:flex;width:100%;background:none;box-shadow:none;border-radius:0;padding:9px 0;min-height:52px;margin:0;border-bottom:1px solid var(--line);text-align:start;justify-content:flex-start}.adb>div>:last-child{border-bottom:0!important}.adb .set-row.rng{flex-wrap:wrap;row-gap:4px;padding:11px 0 13px}.adb .set-row .lbl b{font-size:14.5px;font-weight:700}.adb .lbl.two small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.adb button.set-row>svg.i{width:17px;height:17px;color:var(--muted)}
 .adb .pplay{padding:7px 14px;border-radius:12px;background:var(--grad-or);font-size:12.5px;color:#fff}.adb .btn{background:var(--surface-2);width:100%}
@@ -4084,6 +4084,9 @@ function adFold(g) {
     sc.scrollTop = s0 + g.getBoundingClientRect().top - top;
     const bar = $('#adBack').getBoundingClientRect().bottom + 10, nav = $('.nav-in') || $('.nav'), low = (nav ? nav.getBoundingClientRect().top : innerHeight) - 12, q = g.getBoundingClientRect(), up = q.top < bar ? q.top - bar : Math.max(0, Math.min(q.bottom - low, q.top - bar));
     if (up) sc.scrollTop += up;
+  } else {   // all closed and short enough to be seen whole: back to the top, with nothing half hidden under the bar
+    const nav = $('.nav-in') || $('.nav'), end = Math.max(...M.map(e => e.getBoundingClientRect().bottom)) + sc.scrollTop;
+    if (end <= (nav ? nav.getBoundingClientRect().top : innerHeight)) sc.scrollTop = 0;
   }
   const s1 = sc.scrollTop, z = at();
   if (!g.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -4091,7 +4094,7 @@ function adFold(g) {
   const n = at(), A = [], T = on ? 420 : 340, E = 'cubic-bezier(.3,.05,.1,1)', go = (e, k, o) => { const x = e.animate(k, { duration: T, easing: E, fill: 'both', ...o }); A.push(x); return x; };
   M.forEach((e, i) => { const f = a[i] - n[i], t = z[i] - n[i]; if (Math.abs(f) > .5 || Math.abs(t) > .5) go(e, [{ transform: `translate3d(0,${f}px,0)` }, { transform: `translate3d(0,${t}px,0)` }]); });
   const cover = (e, open) => {
-    const c = e.querySelector('.crd'), b = e.querySelector('.adb'), H = c.offsetHeight, d = b.offsetHeight, K = [`inset(0 0 ${d}px round 22px)`, 'inset(0 0 0px round 22px)'], S = [(H - d) / H, 1]; if (!open) { K.reverse(); S.reverse(); }
+    const c = e.querySelector('.crd'), b = e.querySelector('.adb'), H = c.offsetHeight, d = b.offsetHeight, K = [`inset(0 0 ${d}px round 16px)`, 'inset(0 0 0px round 16px)'], S = [(H - d) / H, 1]; if (!open) { K.reverse(); S.reverse(); }
     go(c, K.map(x => ({ clipPath: x }))); go(e.querySelector('.shd'), S.map(x => ({ transform: `scaleY(${x})` })));
     go(b.firstElementChild, open ? [{ opacity: 0, transform: 'translate3d(0,-14px,0)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translate3d(0,-10px,0)' }], open ? { delay: 60, duration: T - 60 } : { duration: T * .7 });
     e.classList.toggle('shut', !open);
@@ -4185,7 +4188,7 @@ function renderAdhan() {
       <div class="note-s">المواقيت محسوبة فلكيًا وقد تختلف دقيقة أو دقيقتين عن التقويم الرسمي.</div>`)}
     </div>
     <div class="set-group">${permRows()}
-      <div class="note-s">${NATIVE ? 'يُرفع الأذان في وقته حتى والتطبيق مغلق، ومعه إشعار فيه زر إيقاف.' : 'يعمل الأذان التلقائي أثناء فتح التطبيق؛ وللأذان والتطبيق مغلق ثبّت نسخة الأندرويد.'}</div>
+      ${NATIVE ? '' : '<div class="note-s">يعمل الأذان التلقائي أثناء فتح التطبيق؛ وللأذان والتطبيق مغلق ثبّت نسخة الأندرويد.</div>'}
     </div></div>`;
   $('#adGo').onclick = () => adMore(true); $('#adBack').onclick = () => adMore(false); $('#pTune').onclick = tuneSheet;
   syncPreviewBtn();
